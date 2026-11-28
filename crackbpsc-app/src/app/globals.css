@@ -26,14 +26,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-html, body {
+
+html, body, main, div.h-screen {
   height: auto !important;
   min-height: 100vh !important;
-  overflow-y: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
 }
-body > div:first-child {
-  padding-bottom: 140px !important;
+main, div.overflow-y-auto, body > div:first-child {
+  padding-bottom: 160px !important;
 }
+
+
 
 
 
