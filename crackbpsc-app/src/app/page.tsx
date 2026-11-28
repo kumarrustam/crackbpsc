@@ -8,6 +8,17 @@ const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go";
 
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
+  
+  const [isSecretAdmin, setIsSecretAdmin] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.search.includes("admin=0")) { localStorage.removeItem("cb_admin"); setIsSecretAdmin(false); setRole("STUDENT"); return; }
+    const ok = window.location.search.includes("admin=1") || localStorage.getItem("cb_admin") === "1";
+    if (ok) { localStorage.setItem("cb_admin", "1"); setIsSecretAdmin(true); }
+    else if (role !== "STUDENT") { setRole("STUDENT"); }
+  }, [role]);
+
+  
   const [goal, setGoal] = useState("BPSC");
   const [showLive, setShowLive] = useState(true);
   const [liveCount, setLiveCount] = useState(2485);
