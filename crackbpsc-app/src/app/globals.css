@@ -26,16 +26,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+div[class*="overflow-y-auto"]::after,
+main::after {
+  content: "";
+  display: block;
+  height: 160px !important;
+  width: 100%;
+  flex-shrink: 0;
+}
 
-html, body, main, div.h-screen {
-  height: auto !important;
-  min-height: 100vh !important;
-  max-height: none !important;
-  overflow-y: visible !important;
-}
-main, div.overflow-y-auto, body > div:first-child {
-  padding-bottom: 160px !important;
-}
+
+
+
 
 
 
