@@ -99,9 +99,21 @@ function SmartFlashcardsBox({ examId }: { examId?: string }) {
     </div>
   );
 }
+
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   
+const [syncTick, setSyncTick] = useState(0);
+useEffect(() => {
+  const refresh = () => setSyncTick((t) => t + 1);
+  window.addEventListener('crackbpscSync', refresh);
+  return () => window.removeEventListener('crackbpscSync', refresh);
+}, []);
+const liveCounts = {
+  attempted: getSyncData().attempted.length,
+  mistakes: getSyncData().mistakes.length,
+  flashcards: getSyncData().flashcards.length,
+};
   const [isSecretAdmin, setIsSecretAdmin] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -110,7 +122,6 @@ export default function CrackBPSC() {
     if (ok) { localStorage.setItem("cb_admin", "1"); setIsSecretAdmin(true); }
     else if (role !== "STUDENT") { setRole("STUDENT"); }
   }, [role]);
-
   
   const [goal, setGoal] = useState("BPSC");
   const [showLive, setShowLive] = useState(true);
