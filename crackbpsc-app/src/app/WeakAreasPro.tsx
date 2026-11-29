@@ -25,6 +25,23 @@ const playPresetSound = () => {
   } catch {}
 };
 
+const syncWeakToMaster = (examId: string, subject: string, title: string, qs: any[], userAnsMap: any) => {
+  if (typeof window === "undefined") return;
+  const v = JSON.parse(localStorage.getItem("crackbpsc_master_vault_v1") || '{"tests":[],"qs":[],"adminQs":[],"hasPass":false}');
+  let correct = 0;
+  qs.forEach((q, idx) => {
+    const picked = userAnsMap[idx];
+    if (picked === undefined) return;
+    const isCorrect = picked === q.ans;
+    if (isCorrect) correct++;
+    const entry = { id: `weak_${q.id}`, examId, subject, question: q.q_hi, options: q.opts_hi, correctAnswer: q.opts_hi[q.ans], userAnswer: q.opts_hi[picked], explanation: q.kp_hi, isCorrect, mastered: isCorrect, nextReview: isCorrect ? null : Date.now() };
+    const found = v.qs.findIndex((item: any) => item.id === entry.id);
+    found > -1 ? (v.qs[found] = entry) : v.qs.push(entry);
+  });
+  v.tests = [{ title, examId, subject, score: correct, total: qs.length, accuracy: Math.round((correct / qs.length) * 100), date: new Date().toLocaleDateString("hi-IN") }, ...v.tests];
+  localStorage.setItem("crackbpsc_master_vault_v1", JSON.stringify(v));
+  window.dispatchEvent(new Event("crackbpscSync"));
+};
 
 export interface WeakQuestion {
   id: number;
@@ -103,6 +120,13 @@ export default function WeakAreasPlayerModal({ examName, subjectName, onClose }:
     try { return JSON.parse(localStorage.getItem(`${sKey}_completed`) || "[]"); } catch { return []; }
   });
 
+
+useEffect(() => {
+  const mod = INITIAL_MODULES.find((m) => m.id === activeModId) || INITIAL_MODULES[0];
+  if (step === "SUMMARY" && Object.keys(answers).length > 0) syncWeakToMaster(examName, subjectName, mod.title, mod.questions, answers);
+}, [step]);
+
+  
   useEffect(() => {
     if (typeof window === "undefined") return;
     setVisited((v) => (v[qIdx] ? v : { ...v, [qIdx]: true }));
