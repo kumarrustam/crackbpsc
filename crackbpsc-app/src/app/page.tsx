@@ -1636,7 +1636,7 @@ useEffect(() => {
          
 {portalMode !== "PUBLIC" && (
   <div className="flex flex-wrap gap-1">
-    {(portalMode === "ADMIN" ? (["STUDENT", "WRITER", "MOD", "ADS", "ADMIN"] as const) : (["WRITER", "MOD", "ADS", "STUDENT"] as const)).map((r) => (
+    {(portalMode === "ADMIN" ? (["STUDENT", "WRITER", "MOD", "ADTEAM", "ADMIN"] as const) : (["WRITER", "MOD", "ADTEAM", "STUDENT"] as const)).map((r) => (
       <button key={r} onClick={() => setRole(r)} className="px-2 py-1 rounded font-bold text-[10px] bg-amber-400 text-slate-950">{r}</button>
     ))}
   </div>
@@ -3935,6 +3935,19 @@ useEffect(() => {
       )}
       {role === "ADMIN" && (
         <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 bg-white mt-3 rounded-xl border-2 border-indigo-200 space-y-3 text-xs"}>
+         
+{unlockedRole !== "ADMIN" ? (
+  <div className="p-4 bg-slate-100 rounded-xl space-y-2 border border-indigo-200">
+    <div className="font-black text-indigo-950 text-sm">🔐 Head Admin लॉगिन (केवल एडमिन के लिए)</div>
+    <div className="flex gap-2">
+      <input type="password" value={pinInput} onChange={(e) => setPinInput(e.target.value)} placeholder="Head Admin पासवर्ड डालें..." className="flex-1 px-3 py-1.5 rounded border text-sm" />
+      <button onClick={() => { if (pinInput === "Kr2026@") { setUnlockedRole("ADMIN"); setPinInput(""); } else alert("❌ गलत पासवर्ड!"); }} className="bg-indigo-600 text-white font-bold px-4 py-1.5 rounded text-sm">अनलॉक करें</button>
+    </div>
+  </div>
+) : (
+  <>
+
+    
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
             <span className="font-extrabold text-sm text-indigo-950">👑 Head Admin Command Center</span>
             <div className="flex gap-1.5">
