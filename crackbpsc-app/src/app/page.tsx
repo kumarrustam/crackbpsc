@@ -33,7 +33,28 @@ const updateCardStatus = (id: string, days = 0, mastered = false) => {
   v.qs = v.qs.map((q: any) => q.id === id ? { ...q, mastered, nextReview: Date.now() + days * 86400000 } : q);
   saveVault(v);
 };
-
+function InPlaceMistakes({ examId }: { examId?: string }) {
+  const [idx, setIdx] = useState(0);
+  const { mistakes } = getSyncData(examId);
+  if (!mistakes.length) return <div className="p-4 bg-white border border-gray-200 rounded-xl text-sm text-gray-500">कोई गलती नहीं बची है! 🎉</div>;
+  const q = mistakes[idx] || mistakes[0];
+  return (
+    <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-sm space-y-3">
+      <div className="flex justify-between items-center border-b border-gray-100 pb-2">
+        <span className="text-xs font-bold text-blue-600">{q.subject} • प्रश्न {idx + 1}/{mistakes.length}</span>
+        <button onClick={() => { updateCardStatus(q.id, 0, true); setIdx(0); }} className="text-xs bg-green-50 text-green-700 px-2.5 py-1 rounded border border-green-300 font-semibold">✓ याद हो गया</button>
+      </div>
+      <p className="font-semibold text-gray-900 text-sm">{q.question}</p>
+      <div className="space-y-2">{q.options?.map((opt: string, i: number) => (
+        <div key={i} className={`p-2.5 rounded-lg border text-sm flex justify-between ${opt === q.correctAnswer ? 'bg-green-50 border-green-500 text-green-900 font-semibold' : opt === q.userAnswer ? 'bg-red-50 border-red-400 text-red-800' : 'bg-white border-gray-200 text-gray-700'}`}>
+          <span>{opt}</span><span>{opt === q.correctAnswer ? '✓' : opt === q.userAnswer ? '✗' : ''}</span>
+        </div>))}
+      </div>
+      <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-lg text-xs text-gray-700"><b>व्याख्या:</b> {q.explanation || q.correctAnswer}</div>
+      <div className="flex justify-between pt-1"><button disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="px-3 py-1 bg-white border border-gray-200 rounded text-xs disabled:opacity-40">← पिछला</button><button disabled={idx === mistakes.length - 1} onClick={() => setIdx(idx + 1)} className="px-3 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-40">अगला →</button></div>
+    </div>
+  );
+}
 
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
