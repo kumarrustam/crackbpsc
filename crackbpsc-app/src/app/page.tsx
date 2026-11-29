@@ -2432,15 +2432,7 @@ useEffect(() => {
                         )}
             
 {activeWeakModalSub && (
-  <WeakAreasPlayerModal
-    examName={currentExam}
-    subjectName={activeWeakModalSub}
-    onClose={() => setActiveWeakModalSub(null)}
-    onComplete={(qs: any[] = []) => {
-      const correct = qs.filter((q) => q.isCorrect).length;
-      if (qs.length) syncAttemptToAll({ title: `${activeWeakModalSub} Practice`, examId: currentExam, subject: activeWeakModalSub, score: correct, total: qs.length, accuracy: Math.round((correct / qs.length) * 100) }, qs);
-    }}
-  />
+  <WeakAreasPlayerModal examName={currentExam} subjectName={activeWeakModalSub} onClose={() => setActiveWeakModalSub(null)} />
 )}
                   {showWeakFeedbackModal && (
                     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
