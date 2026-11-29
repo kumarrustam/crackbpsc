@@ -79,6 +79,26 @@ function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
   );
 }
 
+function SmartFlashcardsBox({ examId }: { examId?: string }) {
+  const [flipped, setFlipped] = useState(false);
+  const { flashcards } = getSyncData(examId);
+  if (!flashcards.length) return <div className="p-4 bg-white border border-gray-200 rounded-xl text-sm text-gray-500">आज कोई Flashcard Due नहीं है! ✨</div>;
+  const card = flashcards;
+  const rate = (days: number, done = false) => { updateCardStatus(card.id, days, done); setFlipped(false); };
+  return (
+    <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-sm space-y-3">
+      <div className="flex justify-between text-xs font-bold text-blue-600"><span>{card.subject} • Due Today</span><span>बाकी कार्ड: {flashcards.length}</span></div>
+      <div onClick={() => setFlipped(!flipped)} className="p-5 bg-gray-50 border border-gray-200 rounded-xl min-h-[120px] flex flex-col justify-center items-center text-center cursor-pointer">
+        {!flipped ? <><p className="font-semibold text-gray-900 text-sm">{card.question}</p><span className="text-[11px] text-blue-600 mt-2">सही उत्तर देखने के लिए कार्ड पर टैप करें ↻</span></> : <><p className="font-bold text-green-700 text-sm">✓ {card.correctAnswer}</p><p className="text-xs text-gray-600 mt-1">{card.explanation}</p></>}
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-xs font-semibold">
+        <button onClick={() => rate(1, false)} className="py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg">Hard (कल)</button>
+        <button onClick={() => rate(4, false)} className="py-2 bg-yellow-50 text-yellow-700 border border-yellow-200 rounded-lg">Good (4 दिन)</button>
+        <button onClick={() => rate(12, true)} className="py-2 bg-green-50 text-green-700 border border-green-200 rounded-lg">Easy (12 दिन)</button>
+      </div>
+    </div>
+  );
+}
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   
