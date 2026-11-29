@@ -113,16 +113,16 @@ const liveCounts = {
   attempted: getSyncData().attempted.length,
   mistakes: getSyncData().mistakes.length,
   flashcards: getSyncData().flashcards.length,
-};
-  const [isSecretAdmin, setIsSecretAdmin] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.location.search.includes("admin=0")) { localStorage.removeItem("cb_admin"); setIsSecretAdmin(false); setRole("STUDENT"); return; }
-    const ok = window.location.search.includes("admin=1") || localStorage.getItem("cb_admin") === "1";
-    if (ok) { localStorage.setItem("cb_admin", "1"); setIsSecretAdmin(true); }
-    else if (role !== "STUDENT") { setRole("STUDENT"); }
-  }, [role]);
-  
+};  
+const [portalMode, setPortalMode] = useState<"PUBLIC" | "TEAM" | "ADMIN">("PUBLIC");
+useEffect(() => {
+  if (typeof window === "undefined") return;
+  const p = window.location.pathname;
+  const m = p.startsWith("/admin") ? "ADMIN" : p.startsWith("/team") ? "TEAM" : "PUBLIC";
+  setPortalMode(m);
+  if (m === "PUBLIC" && role !== "STUDENT") setRole("STUDENT");
+  if (m === "TEAM" && role === "ADMIN") setRole("WRITER");
+}, [role]);
   const [goal, setGoal] = useState("BPSC");
   const [showLive, setShowLive] = useState(true);
   const [liveCount, setLiveCount] = useState(2485);
@@ -1633,7 +1633,15 @@ useEffect(() => {
 
  <div className="flex flex-wrap items-center gap-1">
           <button onClick={() => setNotifOpen(!notifOpen)} className="bg-slate-800 px-2 py-1 rounded-full">🔔 {notifs.length}</button>
-           </div>
+         
+{portalMode !== "PUBLIC" && (
+  <div className="flex flex-wrap gap-1">
+    {(portalMode === "ADMIN" ? (["STUDENT", "WRITER", "MOD", "ADS", "ADMIN"] as const) : (["WRITER", "MOD", "ADS", "STUDENT"] as const)).map((r) => (
+      <button key={r} onClick={() => setRole(r)} className="px-2 py-1 rounded font-bold text-[10px] bg-amber-400 text-slate-950">{r}</button>
+    ))}
+  </div>
+)}
+      </div>
       </div>
       {notifOpen && (
         <div className="fixed top-12 right-3 bg-white border shadow-xl rounded-xl p-3 w-64 z-50 text-xs space-y-2">
