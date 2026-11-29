@@ -56,6 +56,29 @@ function InPlaceMistakes({ examId }: { examId?: string }) {
   );
 }
 
+function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
+  const { attempted } = getSyncData(examId);
+  const doneNames = attempted.map((t: any) => t.subject);
+  const pending = allSubjects.filter((s: string) => !doneNames.includes(s));
+  return (
+    <div className="space-y-4 bg-white p-4 border border-gray-200 rounded-xl shadow-sm">
+      <div className="space-y-2">{attempted.length ? attempted.map((t: any, i: number) => (
+        <div key={i} className="p-3 bg-white border border-gray-200 rounded-xl flex justify-between items-center">
+          <div><span className="text-xs text-blue-600 font-bold">{t.subject} • {t.date}</span><h4 className="font-semibold text-gray-900 text-sm">{t.title}</h4><p className="text-xs text-gray-500">स्कोर: {t.score}/{t.total} • एक्यूरेसी: {t.accuracy}%</p></div>
+          <button onClick={() => onStartTest(t)} className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg">Re-Attempt →</button>
+        </div>)) : <p className="text-sm text-gray-500 p-3 bg-gray-50 rounded-xl">अभी तक कोई टेस्ट अटेम्प्ट नहीं किया गया है।</p>}
+      </div>
+      <div className="pt-3 border-t border-gray-100"><h3 className="text-sm font-bold text-gray-800 mb-2">अन्य विषय व टेस्ट भी मौजूद हैं, इन्हें भी आप देखें:</h3>
+        <div className="grid grid-cols-2 gap-2">{pending.map((sub: string, i: number) => (
+          <div key={i} onClick={() => onStartTest({ subject: sub })} className="p-2.5 bg-white border border-gray-200 rounded-lg flex justify-between items-center cursor-pointer hover:border-blue-500">
+            <span className="text-xs font-medium text-gray-800">{sub}</span><span className="text-xs text-blue-600 font-bold">Start →</span>
+          </div>))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   
