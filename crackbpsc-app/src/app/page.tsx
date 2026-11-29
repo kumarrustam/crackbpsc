@@ -4186,48 +4186,8 @@ useEffect(() => {
           </div> 
       )}
       
-   <WeakAreasAdminStudio isHeadAdmin={true} />
-    
-<footer className="mt-8 mb-28 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm space-y-2.5">
-  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-    <span className="font-bold text-slate-900 text-sm">CrackBPSC Official</span>
-    <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">100% Secure Learning Platform</span>
-  </div>
-
-  <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-    <summary className="cursor-pointer font-semibold text-slate-800">📜 Terms &amp; Conditions (नियम एवं शर्तें)</summary>
-    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-      CrackBPSC केवल शैक्षणिक एवं प्रतियोगी परीक्षाओं (BPSC, TRE 4.0, BSSC, SSC, Railway, UPSC आदि) की तैयारी हेतु मॉक टेस्ट और अध्ययन सामग्री प्रदान करता है। सभी टेस्ट सीरीज़ और डिजिटल सामग्री व्यक्तिगत उपयोग के लिए हैं; इनका व्यावसायिक पुनर्वितरण प्रतिबंधित है।
-    </p>
-  </details>
-
-  <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-    <summary className="cursor-pointer font-semibold text-slate-800">🔒 Privacy Policy (गोपनीयता नीति)</summary>
-    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-      हम आपकी व्यक्तिगत जानकारी (नाम, मोबाइल नंबर व टेस्ट प्रगति) को पूर्णतः सुरक्षित रखते हैं और किसी भी तृतीय पक्ष को साझा या विक्रय नहीं करते। सभी ऑनलाइन भुगतान अधिकृत एवं एन्क्रिप्टेड पेमेंट गेटवे के माध्यम से सुरक्षित रूप से संसाधित होते हैं।
-    </p>
-  </details>
-
-  <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-    <summary className="cursor-pointer font-semibold text-slate-800">💳 Refund &amp; Cancellation Policy (रिफंड नीति)</summary>
-    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-      चूँकि CrackBPSC Pass एक डिजिटल टेस्ट सीरीज़ सेवा है, एक बार Pass सक्रिय होने के बाद सामान्यतः शुल्क वापसी (Refund) लागू नहीं होती। यदि तकनीकी त्रुटि या दोहरे भुगतान (Duplicate Payment) के कारण राशि कट जाती है, तो 5–7 कार्यदिवसों में मूल भुगतान माध्यम पर पूर्ण रिफंड किया जाएगा।
-    </p>
-  </details>
-
-  <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-    <summary className="cursor-pointer font-semibold text-slate-800">📞 Contact &amp; Grievance Support (संपर्क एवं सहायता)</summary>
-    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-      किसी भी तकनीकी सहायता, कोर्स या भुगतान संबंधी प्रश्न के लिए हमें ईमेल करें: <strong>crackbpsc28@gmail.com</strong> (पटना, बिहार, भारत)। सभी प्रश्नों का उत्तर 24 कार्य-घंटों के भीतर दिया जाता है।
-    </p>
-  </details>
-
-  <p className="pt-1 text-center text-[11px] text-slate-400">
-    © {new Date().getFullYear()} CrackBPSC. All Rights Reserved.
-  </p>
-</footer>
-
-          
+   <WeakAreasAdminStudio isHeadAdmin={true} />  
+<div className="h-40 pb-24 shrink-0" />    
      </div>   
   )}
       {loginOpen && (
