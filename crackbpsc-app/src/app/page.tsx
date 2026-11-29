@@ -6,6 +6,35 @@ import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
+const VAULT_KEY = 'crackbpsc_master_vault_v1';
+const getVault = () => typeof window !== 'undefined' ? JSON.parse(localStorage.getItem(VAULT_KEY) || '{"tests":[],"qs":[],"adminQs":[],"hasPass":false}') : {tests:[],qs:[],adminQs:[],hasPass:false};
+const saveVault = (data: any) => { localStorage.setItem(VAULT_KEY, JSON.stringify(data)); window.dispatchEvent(new Event('crackbpscSync')); };
+
+const syncAttemptToAll = (quizInfo: any, attemptedQs: any[]) => {
+  const v = getVault();
+  v.tests = [{ ...quizInfo, date: new Date().toLocaleDateString('hi-IN') }, ...v.tests];
+  attemptedQs.forEach((q) => {
+    const idx = v.qs.findIndex((item: any) => item.id === q.id);
+    const updated = { ...q, mastered: q.isCorrect, nextReview: q.isCorrect ? null : Date.now() };
+    idx > -1 ? (v.qs[idx] = updated) : v.qs.push(updated);
+  });
+  saveVault(v);
+};
+
+const getSyncData = (examId?: string) => {
+  const v = getVault();
+  const tests = examId ? v.tests.filter((t: any) => t.examId === examId) : v.tests;
+  const qs = examId ? v.qs.filter((q: any) => q.examId === examId) : v.qs;
+  return { attempted: tests, mistakes: qs.filter((q: any) => !q.isCorrect && !q.mastered), flashcards: qs.filter((q: any) => (!q.isCorrect || q.bookmarked) && (q.nextReview || 0) <= Date.now()) };
+};
+
+const updateCardStatus = (id: string, days = 0, mastered = false) => {
+  const v = getVault();
+  v.qs = v.qs.map((q: any) => q.id === id ? { ...q, mastered, nextReview: Date.now() + days * 86400000 } : q);
+  saveVault(v);
+};
+
+
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   
