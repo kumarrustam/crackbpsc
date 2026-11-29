@@ -2883,29 +2883,138 @@ useEffect(() => {
               </div>
             );
           })()})          
-<footer className="mt-8 mb-28 border-t border-slate-200 pt-4 px-1 text-xs text-slate-600 space-y-2.5">
-  <h3 className="font-bold text-sm text-slate-900">Terms &amp; Conditions — CrackBPSC</h3>
 
-  <p className="text-[11px] leading-relaxed">
-    <strong className="text-slate-800">1. उपयोग की शर्तें:</strong> CrackBPSC केवल शैक्षणिक एवं प्रतियोगी परीक्षाओं (BPSC, TRE 4.0, BSSC, SSC, Railway, UPSC आदि) की तैयारी हेतु मॉक टेस्ट और अध्ययन सामग्री प्रदान करता है। सभी टेस्ट सीरीज़ व सामग्री व्यक्तिगत उपयोग के लिए हैं।
-  </p>
+        {/* Detailed Terms & Conditions + Permanent Bottom Footer Section */}
+        <footer className="w-full bg-slate-900 text-slate-200 border-t border-slate-800 mt-14 pt-10 pb-8 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto">
+            
+            {/* Centered Main Heading */}
+            <div className="text-center border-b border-slate-700 pb-6 mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-wide">
+                Terms & Conditions (नियम एवं शर्तें)
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 mt-2">
+                अंतिम अपडेट: 29 नवंबर 2026 | आधिकारिक प्लेटफॉर्म:{" "}
+                <span className="font-semibold text-blue-400">Crack BPSC</span>
+              </p>
+            </div>
 
-  <p className="text-[11px] leading-relaxed">
-    <strong className="text-slate-800">2. गोपनीयता नीति (Privacy Policy):</strong> आपकी व्यक्तिगत जानकारी (नाम, मोबाइल नंबर व टेस्ट प्रगति) पूर्णतः सुरक्षित रखी जाती है और किसी भी तृतीय पक्ष को साझा या विक्रय नहीं की जाती। सभी ऑनलाइन भुगतान अधिकृत एवं सुरक्षित पेमेंट गेटवे के माध्यम से संसाधित होते हैं।
-  </p>
+            {/* Detailed Terms Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm leading-relaxed text-slate-300">
+              
+              {/* Point 1 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  1. परिचय और स्वीकृति (Introduction & Acceptance)
+                </h3>
+                <p>
+                  <strong>Crack BPSC</strong> (<code>crackbpsc-ruddy.vercel.app</code>) पर आपका स्वागत है। इस वेबसाइट, टेस्ट सीरीज़, क्विज़ या किसी भी स्टडी मटेरियल का उपयोग करने से पहले कृपया इन सभी नियमों एवं शर्तों को ध्यानपूर्वक पढ़ें। इस प्लेटफॉर्म का उपयोग जारी रखने का अर्थ है कि आप इन सभी शर्तों से पूर्णतः सहमत हैं।
+                </p>
+              </div>
 
-  <p className="text-[11px] leading-relaxed">
-    <strong className="text-slate-800">3. रिफंड नीति (Refund Policy):</strong> डिजिटल टेस्ट सीरीज़ एवं Pass सक्रिय होने के बाद सामान्यतः शुल्क वापसी लागू नहीं होती। तकनीकी त्रुटि या दोहरे भुगतान (Duplicate Payment) की स्थिति में 5–7 कार्यदिवसों में मूल भुगतान माध्यम पर पूर्ण रिफंड किया जाएगा।
-  </p>
+              {/* Point 2 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  2. शैक्षणिक उद्देश्य एवं सटीकता (Educational Purpose & Accuracy)
+                </h3>
+                <p>
+                  इस प्लेटफॉर्म पर उपलब्ध सभी मॉक टेस्ट, प्रैक्टिस सेट, नोट्स और करंट अफेयर्स केवल <strong>BPSC तथा बिहार की अन्य प्रतियोगी परीक्षाओं</strong> की तैयारी हेतु बनाए गए हैं। हम सामग्री को 100% सटीक रखने का पूरा प्रयास करते हैं, किंतु किसी भी अनजाने में हुई टाइपिंग या तथ्यात्मक त्रुटि के लिए <strong>Crack BPSC</strong> कानूनी रूप से उत्तरदायी नहीं होगा। अंतिम पुष्टि के लिए आयोग (BPSC) की आधिकारिक अधिसूचना व उत्तर कुंजी को ही मान्य माना जाए।
+                </p>
+              </div>
 
-  <p className="text-[11px] leading-relaxed">
-    <strong className="text-slate-800">4. संपर्क एवं सहायता (Contact):</strong> किसी भी सहायता या भुगतान संबंधी प्रश्न के लिए ईमेल करें: <strong>crackbpsc28@gmail.com</strong> (पटना, बिहार, भारत)। सभी प्रश्नों का उत्तर 24 कार्य-घंटों के भीतर दिया जाता है।
-  </p>
+              {/* Point 3 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  3. बौद्धिक संपदा अधिकार (Intellectual Property Rights)
+                </h3>
+                <p>
+                  वेबसाइट पर मौजूद सभी प्रश्न पत्र, व्याख्याएं, पीडीएफ (PDF), लोगो, कोड और डिज़ाइन <strong>Crack BPSC</strong> की निजी बौद्धिक संपत्ति हैं। बिना लिखित अनुमति के हमारी सामग्री को कॉपी करना, स्क्रीनशॉट लेकर बेचना, या किसी अन्य टेलीग्राम चैनल/वेबसाइट/ऐप पर साझा करना कॉपीराइट कानून का उल्लंघन है। ऐसा पाए जाने पर आपका अकाउंट स्थायी रूप से बंद (Block) किया जा सकता है।
+                </p>
+              </div>
 
-  <p className="pt-2 text-[11px] text-slate-400">
-    © {new Date().getFullYear()} CrackBPSC. All Rights Reserved.
-  </p>
-</footer>            
+              {/* Point 4 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  4. यूज़र अकाउंट एवं सुरक्षा (User Account & Security)
+                </h3>
+                <p>
+                  छात्रों को अपने सही विवरण के साथ लॉगिन करना अनिवार्य है। एक ही लॉगिन अकाउंट को कई व्यक्तियों के साथ साझा करना (Account Sharing) सख्त मना है। यदि सिस्टम को किसी एक अकाउंट से असामान्य या संदिग्ध गतिविधि दिखाई देती है, तो <strong>Crack BPSC</strong> को बिना पूर्व सूचना के उस अकाउंट को निलंबित या बंद करने का पूरा अधिकार होगा।
+                </p>
+              </div>
+
+              {/* Point 5 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  5. भुगतान और रिफंड नीति (Payments & Refund Policy)
+                </h3>
+                <p>
+                  किसी भी पेड टेस्ट सीरीज़ या कोर्स को खरीदने से पहले उपलब्ध फ्री डेमो टेस्ट और कोर्स विवरण को ध्यान से देख लें। डिजिटल सामग्री होने के कारण एक बार कोर्स/टेस्ट सक्रिय (Activate) हो जाने के बाद <strong>कोई रिफंड (No Refund)</strong> नहीं दिया जाएगा। केवल तकनीकी खराबी के कारण एक ही कोर्स के लिए दो बार पैसा कटने (Double Payment) की स्थिति में जांच के बाद अतिरिक्त राशि वापस की जाएगी।
+                </p>
+              </div>
+
+              {/* Point 6 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  6. गोपनीयता और डेटा सुरक्षा (Privacy & Data Protection)
+                </h3>
+                <p>
+                  हम छात्रों की गोपनीयता का सम्मान करते हैं। लॉगिन के दौरान ली गई आपकी बुनियादी जानकारी (जैसे नाम, ईमेल, टेस्ट स्कोर और परफॉर्मेंस रिपोर्ट) केवल आपके परिणाम दिखाने और प्लेटफॉर्म को बेहतर बनाने के लिए सुरक्षित रखी जाती है। हम आपका व्यक्तिगत डेटा किसी भी थर्ड-पार्टी कंपनी को नहीं बेचते हैं।
+                </p>
+              </div>
+
+              {/* Point 7 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  7. अनुशासन एवं प्रतिबंधित गतिविधियाँ (Code of Conduct)
+                </h3>
+                <p>
+                  वेबसाइट को हैक करने का प्रयास करना, बॉट्स (Bots) का उपयोग करना, अनावश्यक स्पैम करना या अन्य छात्रों को भ्रमित करने वाली गलत जानकारी फैलाना सख्त वर्जित है। किसी भी प्रकार के तकनीकी दुरुपयोग पर कानूनी कार्रवाई की जा सकती है।
+                </p>
+              </div>
+
+              {/* Point 8 */}
+              <div className="bg-slate-800/60 p-5 rounded-xl border border-slate-700/70">
+                <h3 className="text-base font-semibold text-white mb-2">
+                  8. नियमों में संशोधन एवं अधिकार (Modification of Terms)
+                </h3>
+                <p>
+                  <strong>Crack BPSC</strong> प्रबंधन को यह अधिकार सुरक्षित है कि वह आवश्यकतानुसार बिना किसी पूर्व सूचना के इन नियमों, शर्तों, टेस्ट की कीमतों या वेबसाइट की सुविधाओं में बदलाव या अपडेट कर सकता है। सभी विवादों का न्यायक्षेत्र पटना (बिहार) होगा।
+                </p>
+              </div>
+
+            </div>
+
+            {/* Clickable Support Section */}
+            <div className="mt-8 bg-blue-950/60 border border-blue-800/80 rounded-xl p-5 text-center">
+              <h3 className="text-base sm:text-lg font-semibold text-white mb-1">
+                9. सहायता और संपर्क (Crack BPSC Support)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 mb-3">
+                किसी भी तकनीकी समस्या, प्रश्न में त्रुटि, पेमेंट सहायता या सुझाव के लिए नीचे दिए गए ईमेल पर क्लिक करके सीधे संपर्क करें:
+              </p>
+              <a
+                href="mailto:crackbpscsupport@://gmail.com"
+                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm px-5 py-2.5 rounded-lg transition-colors shadow-md"
+              >
+                <span>✉️</span>
+                <span className="underline underline-offset-2">
+                  crackbpscsupport@gmail.com
+                </span>
+              </a>
+            </div>
+
+            {/* Bottom Centered Copyright */}
+            <div className="mt-8 pt-6 border-t border-slate-800 text-center">
+              <p className="text-xs sm:text-sm text-slate-400 tracking-wide">
+                © 2026 All Rights Reserved for{" "}
+                <span className="font-bold text-white">Crack BPSC</span>
+              </p>
+            </div>
+
+          </div>
+        </footer>
+
+            
               </>
             )}
           </div>
