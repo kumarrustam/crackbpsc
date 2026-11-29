@@ -1897,22 +1897,10 @@ useEffect(() => {
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); openPage("HOME"); }} className="px-3 py-1.5 bg-[#0084FF] hover:bg-blue-600 text-white rounded-xl text-xs font-bold">▶ Practice All</button>
                 </div>
 
-                <div className="p-3.5 bg-white text-slate-900 rounded-2xl border border-slate-200 space-y-2.5 shadow-xs">
-                  {mistakesList.length === 0 ? (
-                    <div className="text-center py-8 text-sm text-emerald-600 font-extrabold">🎉 शाबाश! आपकी सभी पुरानी गलतियाँ साफ़ हो चुकी हैं।</div>
-                  ) : (
-                    mistakesList.map((m) => (
-                      <div key={m.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                        <div className="space-y-1">
-                          <span className="px-2 py-0.5 bg-rose-50 text-rose-600 border border-rose-200 rounded text-[10px] font-extrabold">{m.sub}</span>
-                          <div className="font-bold text-sm text-slate-900 leading-snug">{m.q}</div>
-                          <div className="text-xs text-emerald-700 font-bold">सही उत्तर: {m.ans}</div>
-                        </div>
-                        <button type="button" onClick={() => setMistakesList(mistakesList.filter((x) => x.id !== m.id))} className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 rounded-xl text-xs font-bold shrink-0 transition">✓ याद हो गया (Clear)</button>
-                      </div>
-                    ))
-                  )}
-                </div>
+               
+<InPlaceMistakes examId={currentExam} />
+
+                
               </div>
             )}
 
@@ -1926,30 +1914,8 @@ useEffect(() => {
                     <span className="font-extrabold text-sm text-slate-900">🔄 Smart Flashcards</span>
                   </div>
                   <span className="text-xs text-[#0084FF] font-extrabold">{flashcardsList.length} Cards</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {flashcardsList.map((fc) => {
-                    const isOpen = flippedFlashId === fc.id;
-                    return (
-                      <div key={fc.id} className="p-4 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
-                        <div onClick={() => setFlippedFlashId(isOpen ? "" : fc.id)} className="cursor-pointer space-y-2 min-h-[110px] flex flex-col justify-between">
-                          <div className="flex items-center justify-between text-[11px] font-bold">
-                            <span className="px-2 py-0.5 bg-sky-50 text-[#0084FF] border border-sky-200 rounded">{fc.sub}</span>
-                            <span className="text-amber-600">{fc.due}</span>
-                          </div>
-                          <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">{isOpen ? fc.back : fc.front}</div>
-                          <div className="text-[11px] text-[#0084FF] font-bold">{isOpen ? "↩ प्रश्न देखने के लिए टैप करें" : "👆 सही उत्तर देखने के लिए कार्ड पर टैप करें"}</div>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100 text-xs font-bold">
-                          <button type="button" onClick={() => setFlashcardsList(flashcardsList.map((x) => x.id === fc.id ? { ...x, due: "Tomorrow" } : x))} className="py-1.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl hover:bg-rose-600 hover:text-white transition">Hard (कल)</button>
-                          <button type="button" onClick={() => setFlashcardsList(flashcardsList.map((x) => x.id === fc.id ? { ...x, due: "In 4 Days" } : x))} className="py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-xl hover:bg-amber-500 hover:text-white transition">Good (4 दिन)</button>
-                          <button type="button" onClick={() => setFlashcardsList(flashcardsList.map((x) => x.id === fc.id ? { ...x, due: "In 12 Days" } : x))} className="py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-600 hover:text-white transition">Easy (12 दिन)</button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                </div>             
+<SmartFlashcardsBox examId={currentExam} />
               </div>
             )}
 
@@ -1965,21 +1931,8 @@ useEffect(() => {
                   <span className="text-xs text-slate-500 font-bold">कुल: {attemptedList.length}</span>
                 </div>
 
-                <div className="p-3.5 bg-white text-slate-900 rounded-2xl border border-slate-200 space-y-2.5 shadow-xs">
-                  {attemptedList.map((at) => (
-                    <div key={at.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-2 text-[10px] font-bold">
-                          <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded">{at.sub}</span>
-                          <span className="text-slate-500">📅 {at.date}</span>
-                        </div>
-                        <div className="font-extrabold text-sm text-slate-900 truncate">{at.title}</div>
-                        <div className="text-xs text-amber-700 font-bold">स्कोर: {at.score} • एक्यूरेसी: {at.accuracy}</div>
-                      </div>
-                      <button type="button" onClick={() => { setSelSection(at.sub === "PYQs" ? "PYQs" : "Practice Test"); setDrillStep(3); openPage("HOME"); }} className="px-3.5 py-2 bg-[#0084FF] hover:bg-blue-600 text-white rounded-xl font-bold text-xs shrink-0 transition active:scale-95">Re-Attempt ➔</button>
-                    </div>
-                  ))}
-                </div>
+               
+<AttemptedSection examId={currentExam} allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
               </div>
             )}
              
