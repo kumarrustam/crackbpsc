@@ -1898,7 +1898,7 @@ useEffect(() => {
                 </div>
 
                
-<InPlaceMistakes examId={currentExam} />
+<InPlaceMistakes/>
 
                 
               </div>
@@ -1915,7 +1915,7 @@ useEffect(() => {
                   </div>
                   <span className="text-xs text-[#0084FF] font-extrabold">{flashcardsList.length} Cards</span>
                 </div>             
-<SmartFlashcardsBox examId={currentExam} />
+<SmartFlashcardsBox/>
               </div>
             )}
 
@@ -1932,7 +1932,7 @@ useEffect(() => {
                 </div>
 
                
-<AttemptedSection examId={currentExam} allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
+<AttemptedSection allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
               </div>
             )}
              
