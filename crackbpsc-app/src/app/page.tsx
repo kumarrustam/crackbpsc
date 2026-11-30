@@ -6,6 +6,19 @@ import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
+const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
+  "BPSC": ["72वीं BPSC CCE", "71वीं BPSC CCE", "BPSC Assistant", "BPSC CDPO", "BPSC Auditor", "BPSC Judicial"],
+  "Bihar Teacher": ["BPSC TRE 4.0 (PRT 1-5)", "BPSC TRE 4.0 (Middle 6-8)", "BPSC TRE 4.0 (TGT 9-10)", "BPSC TRE 4.0 (PGT 11-12)", "BPSC Head Teacher"],
+  "Teaching Eligibility Test (TET)": ["CTET Paper 1 (Class 1-5)", "CTET Paper 2 (Class 6-8)", "Bihar STET Paper 1 & 2", "BTET (Bihar TET)", "UPTET Paper 1 & 2", "JTET (Jharkhand TET)", "REET (Rajasthan)", "HTET (Haryana)", "Super TET"],
+  "Bihar Police": ["Bihar Police SI (दरोगा)", "Bihar Police Constable", "Bihar Prohibition SI", "Bihar Fireman"],
+  "BSSC & State": ["BSSC CGL-4", "BSSC Inter Level", "Bihar Civil Court Clerk/Peon", "Bihar Vidhan Sabha"],
+  "UPSC": ["UPSC Civil Services (IAS/IPS)", "UPSC EPFO", "UPSC CAPF AC"],
+  "SSC": ["SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD Constable", "SSC CPO", "SSC JE"],
+  "Railway": ["RRB NTPC", "RRB ALP", "RRB Technician", "RRC Group D", "RRB JE", "RPF SI & Constable"],
+  "Banking": ["IBPS PO", "IBPS Clerk", "SBI PO", "SBI Clerk", "RBI Assistant"],
+  "Defence": ["NDA", "CDS", "AFCAT", "Airforce Group X & Y", "Agniveer Army"],
+};
+
 const VAULT_KEY = 'crackbpsc_master_vault_v1';
 const getVault = () => typeof window !== 'undefined' ? JSON.parse(localStorage.getItem(VAULT_KEY) || '{"tests":[],"qs":[],"adminQs":[],"hasPass":false}') : {tests:[],qs:[],adminQs:[],hasPass:false};
 const saveVault = (data: any) => { localStorage.setItem(VAULT_KEY, JSON.stringify(data)); window.dispatchEvent(new Event('crackbpscSync')); };
