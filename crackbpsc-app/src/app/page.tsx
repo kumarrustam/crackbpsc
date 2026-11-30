@@ -1665,44 +1665,52 @@ useEffect(() => {
       {role === "STUDENT" && (
           <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
 
-{bottomTab === "HOME" && (
+            {bottomTab === "HOME" && (
   <div className="p-3 sm:p-4 space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60">
+    <div className="space-y-2">
       <div>
-        <div className="text-[10px] font-bold text-indigo-600 uppercase">🎯 आपकी मुख्य परीक्षा</div>
-        <div className="text-base sm:text-lg font-black text-slate-900">{selSubExam || "72वीं BPSC CCE"}</div>
+        <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
+        <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; sections</p>
       </div>
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setBottomTab("TESTS")} className="px-3.5 py-1.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">📝 टेस्ट सीरीज़ खोलें</button>
-        <button type="button" onClick={() => setShowMyExamsModal(true)} className="px-3.5 py-1.5 bg-slate-100 text-slate-800 font-bold text-xs rounded-xl">+ My Exams ({myExams?.length || 1})</button>
+      <div className="flex flex-wrap gap-2">
+        {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
+          <button
+            key={actEx}
+            type="button"
+            onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
+            className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition"
+          >
+            🎯 {actEx} →
+          </button>
+        ))}
       </div>
     </div>
 
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <span className="w-1 h-4 bg-emerald-500 rounded-full" />
-        <h3 className="font-extrabold text-sm text-slate-900">इन्हें भी देखें — अन्य परीक्षाएं भी उपलब्ध हैं</h3>
+    <div className="space-y-2.5">
+      <div>
+        <h2 className="font-black text-base text-slate-900">Ready to Attempt</h2>
+        <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; quizzes</p>
       </div>
-      <span className="text-[11px] font-semibold text-slate-400">चुनने के लिए टैप करें</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
+          <div key={actEx + "_card"} className="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
+            <div>
+              <div className="text-[10px] font-bold text-emerald-600 uppercase">Live Series</div>
+              <div className="font-extrabold text-sm text-slate-900">{actEx} — Full Mock &amp; PYQ Set</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
+              className="px-3 py-1.5 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0"
+            >
+              Start Test →
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
-
-    {Object.entries(CENTRAL_EXAM_CATALOG).map(([boardName, examsList]) => (
-      <div key={boardName} className="space-y-2">
-        <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">{boardName}</div>
-        <div className="flex flex-wrap gap-2">
-          {examsList.map((exItem) => {
-            const isSelected = selSubExam === exItem;
-            return (
-              <button
-                key={exItem}
-                type="button"
-                onClick={() => { setSelSubExam(exItem); setWeakExam(exItem); if (!myExams.includes(exItem)) setMyExams([...myExams, exItem]); setBottomTab("TESTS"); }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${isSelected ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}`}
-              >
-                {exItem}
-              </button>
-            );
-          })}
+  </div>
+)}
         </div>
       </div>
     ))}
@@ -2781,62 +2789,37 @@ useEffect(() => {
                   {drillStep > 1 && (
                     <button onClick={() => setDrillStep(drillStep === 5 && !isMultiTier ? 2 : drillStep - 1)} className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-black">⬅ पीछे</button>
                   )}
-                </div>
+                </div>                
+<div className="space-y-4 pt-2">
+  <div className="flex items-center justify-between">
+    <div className="flex items-center gap-2">
+      <span className="w-1 h-4 bg-emerald-500 rounded-full" />
+      <h3 className="font-extrabold text-sm text-slate-900">Explore More Exams &amp; Categories</h3>
+    </div>
+    <span className="text-[11px] font-semibold text-slate-400">चुनने के लिए टैप करें</span>
+  </div>
 
-                {drillStep === 1 && (
-                  <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
-                    <div className="font-extrabold text-sm text-slate-900">1. Select Exam Category (परीक्षा बोर्ड चुनें)</div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {Object.keys(examTree)
-                        .filter((c) => !hiddenCats.includes(c))
-                        .sort((a, b) => (catOrder.indexOf(a) === -1 ? 999 : catOrder.indexOf(a)) - (catOrder.indexOf(b) === -1 ? 999 : catOrder.indexOf(b)))
-                        .map((cat) => (
-                          <button key={cat} onClick={() => { setSelCat(cat); const first = examTree[cat] ? examTree[cat][0] : ""; if (first) { setSelSubExam(first); setGoal(first); } setDrillStep(2); }} className="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50 flex items-center justify-between text-left transition shadow-xs">
-                            <div>
-                              <div className="font-black text-xs sm:text-sm text-slate-900">🏛️ {cat}</div>
-                              <div className="text-[10px] font-bold text-slate-500">{(examTree[cat] || []).length} Exams</div>
-                            </div>
-                            <span className="text-slate-400 font-black">›</span>
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                )}
-
-                {drillStep === 2 && (
-                  <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
-                    <div className="font-extrabold text-sm text-slate-900">2. Select {selCat} Exam (उप-परीक्षा चुनें)</div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {(examTree[selCat] || []).map((subEx: string) => (
-                        <button key={subEx} onClick={() => { setSelSubExam(subEx); setGoal(subEx); const multi = subEx.toLowerCase().includes("tre") || subEx.toLowerCase().includes("teacher") || (customTierSubs[subEx] && customTierSubs[subEx].length > 0); setDrillStep(multi ? 3 : 5); }} className="p-3 rounded-xl border border-slate-200 hover:border-purple-500 bg-slate-50/70 hover:bg-purple-50 flex items-center justify-between text-left transition shadow-xs">
-                          <div>
-                            <div className="font-black text-xs sm:text-sm text-slate-900">🎯 {subEx}</div>
-                            <div className="text-[10px] font-bold text-purple-600">7 Test Sections ›</div>
-                          </div>
-                          <span className="text-slate-400 font-black">›</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {drillStep === 3 && isMultiTier && (
-                  <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
-                    <div className="font-extrabold text-sm text-slate-900">3. Select Class / Level ({selSubExam} वर्ग चुनें)</div>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {tierList.map((tr) => (
-                        <button key={tr} onClick={() => { setSelTier(tr); setDrillStep(4); }} className="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-100/70 flex items-center justify-between text-left">
-                          <div>
-                            <div className="font-black text-xs sm:text-sm text-indigo-950">🎓 {tr}</div>
-                            <div className="text-[10px] font-bold text-slate-500">सभी विषय उपलब्ध</div>
-                          </div>
-                          <span className="text-indigo-500 font-black">›</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
+  {Object.entries(CENTRAL_EXAM_CATALOG).map(([boardName, examsList]) => (
+    <div key={boardName} className="space-y-2">
+      <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">{boardName}</div>
+      <div className="flex flex-wrap gap-2">
+        {examsList.map((exItem) => {
+          const isSelected = checkedExams.includes(exItem);
+          return (
+            <button
+              key={exItem}
+              type="button"
+              onClick={() => { setSelSubExam(exItem); setWeakExam(exItem); if (!checkedExams.includes(exItem)) setCheckedExams([...checkedExams, exItem]); setBottomTab("TESTS"); }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${isSelected ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}`}
+            >
+              {exItem}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</div>             
                 {drillStep === 4 && isMultiTier && (
                   <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
                     <div className="font-extrabold text-sm text-slate-900">4. Select Subject ({selTier} विषय चुनें)</div>
