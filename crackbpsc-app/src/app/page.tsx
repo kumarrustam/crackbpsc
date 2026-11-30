@@ -402,6 +402,9 @@ const [weakView, setWeakView] = useState<string>(() =>
     sessionStorage.setItem("cb_weakSubject", weakSubject);
   }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);
 
+const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
+  try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
+});
 
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
@@ -3054,9 +3057,12 @@ useEffect(() => {
               <button type="button" onClick={() => setAdminStudioTab("LIVE")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "LIVE" ? "bg-rose-600 text-white" : "text-slate-400 hover:text-white")}>🔴 Live Test</button>
               <button type="button" onClick={() => setAdminStudioTab("ALERTS")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "ALERTS" ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>📢 Job Alerts ({jobAlerts.length})</button>
               <button type="button" onClick={() => setAdminStudioTab("FLASH")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "FLASH" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white")}>🧠 Flashcards ({flashcardsList.length})</button>
+            
+<button type="button" onClick={() => setAdminStudioTab("EXAMS")} className={`px-3 py-1 rounded-lg font-bold text-xs ${adminStudioTab === "EXAMS" ? "bg-emerald-500 text-slate-950" : "text-slate-300"}`}>🎯 Exams Show/Hide</button>
+
+              
             </div>
           </div>
-
           {adminStudioTab === "LIVE" && (
             <div className="space-y-2.5 text-xs">
               <div className="text-slate-400 font-bold">होम पेज की ऊपरी LIVE पट्टी को यहाँ से तुरंत अपडेट करें:</div>
@@ -3067,7 +3073,6 @@ useEffect(() => {
               </div>
             </div>
           )}
-
           {adminStudioTab === "ALERTS" && (
             <div className="space-y-2.5 text-xs">
               <div className="flex flex-col sm:flex-row gap-2">
@@ -3085,7 +3090,6 @@ useEffect(() => {
               </div>
             </div>
           )}
-
           {adminStudioTab === "FLASH" && (
             <div className="space-y-2.5 text-xs">
               <div className="flex flex-col sm:flex-row gap-2">
