@@ -1665,52 +1665,7 @@ useEffect(() => {
       {role === "STUDENT" && (
           <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
 
-            {bottomTab === "HOME" && (
-  <div className="p-3 sm:p-4 space-y-5">
-    <div className="space-y-2">
-      <div>
-        <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
-        <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; sections</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
-          <button
-            key={actEx}
-            type="button"
-            onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
-            className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition"
-          >
-            🎯 {actEx} →
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div className="space-y-2.5">
-      <div>
-        <h2 className="font-black text-base text-slate-900">Ready to Attempt</h2>
-        <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; quizzes</p>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
-          <div key={actEx + "_card"} className="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
-            <div>
-              <div className="text-[10px] font-bold text-emerald-600 uppercase">Live Series</div>
-              <div className="font-extrabold text-sm text-slate-900">{actEx} — Full Mock &amp; PYQ Set</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
-              className="px-3 py-1.5 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0"
-            >
-              Start Test →
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-)}
+          
       
             {bottomTab === "TESTS" && (
               <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
@@ -2773,19 +2728,49 @@ useEffect(() => {
             const totalSeries = Math.max(1, seriesCounts[baseKey] || seriesCounts[`${selSubExam}_${selSection}`] || 5);
             return (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border shadow-sm text-xs font-bold">
-                  <div className="flex flex-wrap items-center gap-1 text-slate-700">
-                    <button onClick={() => setDrillStep(1)} className="text-indigo-700 hover:underline">🏠 All Exams</button>
-                    {drillStep >= 2 && <><span>›</span><button onClick={() => setDrillStep(2)} className="text-indigo-700 hover:underline">{selCat}</button></>}
-                    {drillStep >= 3 && <><span>›</span><button onClick={() => setDrillStep(3)} className="text-indigo-700 hover:underline">{selSubExam}</button></>}
-                    {drillStep >= 4 && isMultiTier && <><span>›</span><button onClick={() => setDrillStep(4)} className="text-indigo-700 hover:underline">{selTier}</button></>}
-                    {drillStep >= 5 && isMultiTier && <><span>›</span><button onClick={() => setDrillStep(5)} className="text-indigo-700 hover:underline">{selTierSub}</button></>}
-                    {drillStep >= 6 && <><span>›</span><span className="text-amber-700 font-black">{selSection}{selSection === "Current Affairs" ? ` (${selCaMode})` : ""}</span></>}
-                  </div>
-                  {drillStep > 1 && (
-                    <button onClick={() => setDrillStep(drillStep === 5 && !isMultiTier ? 2 : drillStep - 1)} className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-black">⬅ पीछे</button>
-                  )}
-                </div>                
+            
+  <div className="space-y-2">
+    <div>
+      <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
+      <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; sections</p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
+        <button
+          key={actEx}
+          type="button"
+          onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
+          className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition"
+        >
+          🎯 {actEx} →
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div className="space-y-2.5">
+    <div>
+      <h2 className="font-black text-base text-slate-900">Ready to Attempt</h2>
+      <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; quizzes</p>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
+        <div key={actEx + "_card"} className="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div className="text-[10px] font-bold text-emerald-600 uppercase">Live Series</div>
+            <div className="font-extrabold text-sm text-slate-900">{actEx} — Full Mock &amp; PYQ Set</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
+            className="px-3 py-1.5 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0"
+          >
+            Start Test →
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>             
 <div className="space-y-4 pt-2">
   <div className="flex items-center justify-between">
     <div className="flex items-center gap-2">
