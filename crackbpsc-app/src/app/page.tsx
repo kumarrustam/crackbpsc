@@ -1665,7 +1665,49 @@ useEffect(() => {
       {role === "STUDENT" && (
           <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
 
+{bottomTab === "HOME" && (
+  <div className="p-3 sm:p-4 space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60">
+      <div>
+        <div className="text-[10px] font-bold text-indigo-600 uppercase">🎯 आपकी मुख्य परीक्षा</div>
+        <div className="text-base sm:text-lg font-black text-slate-900">{selSubExam || "72वीं BPSC CCE"}</div>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setBottomTab("TESTS")} className="px-3.5 py-1.5 bg-indigo-600 text-white font-bold text-xs rounded-xl">📝 टेस्ट सीरीज़ खोलें</button>
+        <button type="button" onClick={() => setShowMyExamsModal(true)} className="px-3.5 py-1.5 bg-slate-100 text-slate-800 font-bold text-xs rounded-xl">+ My Exams ({myExams?.length || 1})</button>
+      </div>
+    </div>
 
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <span className="w-1 h-4 bg-emerald-500 rounded-full" />
+        <h3 className="font-extrabold text-sm text-slate-900">इन्हें भी देखें — अन्य परीक्षाएं भी उपलब्ध हैं</h3>
+      </div>
+      <span className="text-[11px] font-semibold text-slate-400">चुनने के लिए टैप करें</span>
+    </div>
+
+    {Object.entries(CENTRAL_EXAM_CATALOG).map(([boardName, examsList]) => (
+      <div key={boardName} className="space-y-2">
+        <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">{boardName}</div>
+        <div className="flex flex-wrap gap-2">
+          {examsList.map((exItem) => {
+            const isSelected = selSubExam === exItem;
+            return (
+              <button
+                key={exItem}
+                type="button"
+                onClick={() => { setSelSubExam(exItem); setWeakExam(exItem); if (!myExams.includes(exItem)) setMyExams([...myExams, exItem]); setBottomTab("TESTS"); }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${isSelected ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}`}
+              >
+                {exItem}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </div>
+)}
             {bottomTab === "TESTS" && (
               <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-2.5 bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl text-white flex items-center justify-between shadow-lg">
