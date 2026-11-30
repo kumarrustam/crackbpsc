@@ -1696,9 +1696,11 @@ useEffect(() => {
           {notifs.map((n, i) => <div key={i} className="p-2 bg-slate-50 rounded border">{n}</div>)}
         </div>
       )}
-      {role === "STUDENT" && (
       
 <StudentAuthGate externalOpen={authModalOpen} onCloseExternal={() => setAuthModalOpen(false)} onProfileChange={setStudentProfile} />
+
+
+      {role === "STUDENT" && (
           <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
             {bottomTab === "TESTS" && (
               <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
