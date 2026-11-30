@@ -3063,6 +3063,38 @@ useEffect(() => {
               
             </div>
           </div>
+          
+{adminStudioTab === "EXAMS" && (
+  <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-slate-800">
+    <div className="font-bold text-emerald-300">🎯 सभी बोर्ड्स व परीक्षाओं को Show / Hide करें:</div>
+    <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+      {Object.entries(CENTRAL_EXAM_CATALOG).map(([bName, eList]) => (
+        <div key={bName} className="space-y-1.5 border-b border-slate-800 pb-2">
+          <div className="font-extrabold text-amber-300 uppercase">{bName}</div>
+          <div className="flex flex-wrap gap-1.5">
+            {eList.map((exN) => {
+              const isHid = hiddenCatalogExams.includes(exN);
+              return (
+                <button
+                  key={exN}
+                  type="button"
+                  onClick={() => {
+                    const upd = isHid ? hiddenCatalogExams.filter((x) => x !== exN) : [...hiddenCatalogExams, exN];
+                    setHiddenCatalogExams(upd);
+                    try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(upd)); } catch {}
+                  }}
+                  className={`px-2.5 py-1 rounded-lg font-bold border ${isHid ? "bg-rose-950/60 text-rose-300 border-rose-700 line-through" : "bg-emerald-950/60 text-emerald-200 border-emerald-700"}`}
+                >
+                  {isHid ? `🚫 ${exN} (Hidden)` : `✅ ${exN} (Visible)`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
           {adminStudioTab === "LIVE" && (
             <div className="space-y-2.5 text-xs">
               <div className="text-slate-400 font-bold">होम पेज की ऊपरी LIVE पट्टी को यहाँ से तुरंत अपडेट करें:</div>
