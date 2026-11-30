@@ -2757,7 +2757,7 @@ useEffect(() => {
       {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
         <div key={actEx + "_card"} className="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
           <div>
-            <div className="text-[10px] font-bold text-emerald-600 uppercase">Live Series</div>
+            <div className="text-[10px] font-bold text-emerald-600 uppercase">Test Series</div>
             <div className="font-extrabold text-sm text-slate-900">{actEx} — Full Mock &amp; PYQ Set</div>
           </div>
           <button
@@ -2961,7 +2961,7 @@ useEffect(() => {
                 )}
               </div>
             );
-          })()})          
+          })()}          
                                                        
 <footer className="pt-4 pb-6 px-3 border-t border-slate-200 text-slate-500 text-[10px] leading-relaxed space-y-2 text-center">
   <div className="font-bold text-slate-800 text-xs">Terms &amp; Conditions (नियम एवं शर्तें)</div>
