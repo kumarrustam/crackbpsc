@@ -1711,11 +1711,7 @@ useEffect(() => {
     </div>
   </div>
 )}
-        </div>
-    
-    ))}
-  </div>
-)}
+      
             {bottomTab === "TESTS" && (
               <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-2.5 bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl text-white flex items-center justify-between shadow-lg">
