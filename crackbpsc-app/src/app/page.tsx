@@ -1473,8 +1473,8 @@ useEffect(() => {
                   <div className="p-2.5 space-y-1.5 text-xs font-bold">
                     <div className="bg-indigo-50/80 border-2 border-indigo-200 rounded-xl overflow-hidden">
                       <button type="button" onClick={() => setShowGoalPicker(!showGoalPicker)} className="w-full p-2.5 flex items-center justify-between text-left bg-indigo-600 text-white">
-                        <div>
-                          <div className="text-[9px] text-indigo-200 uppercase">🎯 आपकी परीक्षा (Testbook Selector)</div>
+                        <div>              
+                        <div className="text-[9px] text-indigo-200 uppercase">🎯 आपकी परीक्षा (MY EXAMS)</div>                      
                           <div className="font-black text-xs">{goalRegion === "CENTRAL" ? "All-India" : selectedState} ➔ {selSubExam}</div>
                         </div>
                         <span className="text-xs font-black">{showGoalPicker ? "▲" : "▼"}</span>
