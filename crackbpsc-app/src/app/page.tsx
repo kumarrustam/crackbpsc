@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import WeakAreasPlayerModal from "./WeakAreasPro"; 
 import WeakAreasAdminStudio from "./WeakAreasAdminStudio";
 import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
+import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
@@ -405,7 +406,8 @@ const [weakView, setWeakView] = useState<string>(() =>
 const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
   try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
 });
-
+const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
+const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
   const [weakQIdx, setWeakQIdx] = useState<number>(0);
@@ -1596,15 +1598,44 @@ useEffect(() => {
                     <button type="button" onClick={() => { setMenuOpen(false); setSelSection("Current Affairs"); setDrillStep(3); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2.5"><span>📰 Daily Current Affairs</span></button>
                     <button type="button" onClick={() => { setMenuOpen(false); setNotifOpen(true); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2.5"><span>🔔 सूचना व अपडेट्स (Alerts)</span></button>
                   </div>
-                </div>
-                <div className="p-3 border-t bg-slate-50 text-[11px]">
-                  {user ? (
-                    <button type="button" onClick={() => { setUser(""); setMenuOpen(false); }} className="w-full py-2 bg-rose-600 text-white rounded-lg font-black">🚪 लॉगआउट करें (Logout)</button>
-                  ) : (
-                    <div className="text-center text-slate-500 font-bold">लॉगिन करें और अपनी रैंक ट्रैक करें</div>
-                  )}
-                </div>
-              </div>
+                </div>               
+<div className="p-3 border-t bg-white text-[11px]">
+  {studentProfile?.loggedIn ? (
+    <div className="flex items-center justify-between gap-2">
+      <button
+        type="button"
+        onClick={() => { setMenuOpen(false); setAuthModalOpen(true); }}
+        className="text-left font-bold text-slate-800 truncate"
+      >
+        👤 {studentProfile.name}{studentProfile.district ? ` (${studentProfile.district})` : ""}
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            const updated = { ...studentProfile, loggedIn: false };
+            localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
+          } catch {}
+          setStudentProfile(null);
+          setMenuOpen(false);
+          setAuthModalOpen(true);
+        }}
+        className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 font-bold shrink-0"
+      >
+        Logout
+      </button>
+    </div>
+  ) : (
+    <button
+      type="button"
+      onClick={() => { setMenuOpen(false); setAuthModalOpen(true); }}
+      className="w-full py-2 rounded-xl bg-slate-900 text-white font-bold text-xs text-center"
+    >
+      👤 Login
+    </button>
+  )}
+</div>
+           </div>
             </div>
           )}
           
@@ -1666,10 +1697,9 @@ useEffect(() => {
         </div>
       )}
       {role === "STUDENT" && (
-          <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
-
-          
       
+<StudentAuthGate externalOpen={authModalOpen} onCloseExternal={() => setAuthModalOpen(false)} onProfileChange={setStudentProfile} />
+          <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
             {bottomTab === "TESTS" && (
               <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-2.5 bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl text-white flex items-center justify-between shadow-lg">
