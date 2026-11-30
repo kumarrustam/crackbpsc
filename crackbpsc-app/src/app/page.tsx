@@ -130,8 +130,8 @@ const liveCounts = {
 const [portalMode, setPortalMode] = useState<"PUBLIC" | "TEAM" | "ADMIN">("PUBLIC");
 useEffect(() => {
   if (typeof window === "undefined") return;
-  const p = window.location.pathname;
-  const m = p.startsWith("/admin") ? "ADMIN" : p.startsWith("/team") ? "TEAM" : "PUBLIC";
+  const p = window.location.pathname;  
+const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TEAM" : "PUBLIC";
   setPortalMode(m);
   if (m === "PUBLIC" && role !== "STUDENT") setRole("STUDENT");
   if (m === "TEAM" && role === "ADMIN") setRole("WRITER");
