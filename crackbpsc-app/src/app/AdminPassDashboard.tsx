@@ -48,7 +48,6 @@ export function AdminPassDashboard() {
   const [districtFilter, setDistrictFilter] = useState("ALL");
   const [examFilter, setExamFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-
   const [newPlan, setNewPlan] = useState<PassPlanRow>({
     name: "",
     subtitle: "",
@@ -57,7 +56,6 @@ export function AdminPassDashboard() {
     duration_hours: 720,
     is_active: true,
   });
-
   const [newCoupon, setNewCoupon] = useState<CouponRow>({
     code: "",
     discount_type: "percent",
@@ -65,30 +63,24 @@ export function AdminPassDashboard() {
     max_uses: 500,
     is_active: true,
   });
-
   const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-
   const loadAll = async () => {
-    if (!sbUrl || !sbKey) return;
     setLoading(true);
     try {
-      const headers = { apikey: sbKey, Authorization: `Bearer ${sbKey}` };
-      const [pRes, plRes, cRes] = await Promise.all([
-        fetch(`${sbUrl}/rest/v1/user_passes?select=*&order=created_at.desc`, { headers }),
-        fetch(`${sbUrl}/rest/v1/pass_plans?select=*&order=price_inr.asc`, { headers }),
-        fetch(`${sbUrl}/rest/v1/coupons?select=*&order=code.asc`, { headers }),
-      ]);
-      if (pRes.ok) setPasses(await pRes.json());
-      if (plRes.ok) setPlans(await plRes.json());
-      if (cRes.ok) setCoupons(await cRes.json());
+      const res = await fetch("/api/pass-admin", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.passes)) setPasses(json.passes);
+        if (Array.isArray(json.plans)) setPlans(json.plans);
+        if (Array.isArray(json.coupons)) setCoupons(json.coupons);
+      }
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     loadAll();
   }, []);
