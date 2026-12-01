@@ -61,44 +61,36 @@ const [picked, setPicked] = useState<PassPlanItem>(livePlans.at(1) || livePlans.
       s.async = true;
       document.body.appendChild(s);
     }
-    const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (sbUrl && sbKey && (!p.plans || !p.plans.length)) {
-      fetch(`${sbUrl}/rest/v1/pass_plans?is_active=eq.true&order=price_inr.asc`, {
-        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+    
+    fetch("/api/pass-admin", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((json: { plans?: any[] }) => {
+        const rows = Array.isArray(json.plans) ? json.plans : [];
+        if (rows.length > 0) {
+          const mapped: PassPlanItem[] = rows.map((r) => ({
+            id: r.id,
+            label: r.name,
+            days: Math.max(1, Math.round(Number(r.duration_hours || 720) / 24)),
+            price: Number(r.price_inr || 149),
+            examScope: r.exam_scope || "All Bihar Exams",
+            tag: r.tag || undefined,
+          }));
+          setLivePlans(mapped);
+          setPicked(mapped[0]);
+        }
       })
-        .then((r) => (r.ok ? r.json() : []))
-        .then((rows: any[]) => {
-          if (Array.isArray(rows) && rows.length > 0) {
-            const mapped: PassPlanItem[] = rows.map((r) => ({
-              id: r.id,
-              label: r.name,
-              days: Math.max(1, Math.round(Number(r.duration_hours || 720) / 24)),
-              price: Number(r.price_inr || 149),
-              examScope: r.exam_scope || "All Bihar Exams",
-              tag: r.tag || undefined,
-            }));
-            setLivePlans(mapped);
-            setPicked(mapped[0]);
-          }
-        })
-        .catch(() => {});
-    }
+      .catch(() => {});
   }, []);
+
   const applyCoupon = async () => {
     const code = couponCode.trim().toUpperCase();
     if (!code) return;
     setCouponMsg("");
-    const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!sbUrl || !sbKey) return;
     try {
-      const res = await fetch(
-        `${sbUrl}/rest/v1/coupons?code=eq.${encodeURIComponent(code)}&is_active=eq.true&select=*`,
-        { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } }
-      );      
-    const rows: any[] = await res.json();
-    const c: any = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+      const res = await fetch("/api/pass-admin", { cache: "no-store" });
+      const json = await res.json();
+      const rows: any[] = Array.isArray(json.coupons) ? json.coupons : [];
+      const c = rows.find((item) => String(item.code || "").toUpperCase() === code && item.is_active !== false) || null;
       if (!c) {
         setDiscountAmt(0);
         setCouponMsg("❌ अमान्य या एक्सपायर्ड कूपन कोड");
