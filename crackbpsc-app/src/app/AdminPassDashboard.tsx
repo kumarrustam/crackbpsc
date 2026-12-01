@@ -137,37 +137,49 @@ export function AdminPassDashboard() {
     });
     return Object.entries(map).sort((a, b) => b[1] - a[1]);
   }, [passes]);  
-  const handleAddPlan = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newPlan.name.trim()) return;
+  
+  const handleAddPlan = async (e?: React.FormEvent) => {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    if (!newPlan.name.trim()) {
+      alert("कृपया पहले Pass Name भरें!");
+      return;
+    }
     if (!sbUrl || !sbKey) {
-      alert("Vercel में NEXT_PUBLIC_SUPABASE_URL या ANON_KEY सेट नहीं है!");
+      alert("Vercel में Supabase Key सेट नहीं है!");
       return;
     }
-    const res = await fetch(`${sbUrl}/rest/v1/pass_plans`, {
-      method: "POST",
-      headers: {
-        apikey: sbKey,
-        Authorization: `Bearer ${sbKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify(newPlan),
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      alert("Supabase Error: " + errText);
-      return;
+    try {
+      const res = await fetch(`${sbUrl}/rest/v1/pass_plans`, {
+        method: "POST",
+        headers: {
+          apikey: sbKey,
+          Authorization: `Bearer ${sbKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify(newPlan),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        alert("Supabase Error: " + errText);
+        return;
+      }
+      const saved = await res.json();
+      if (Array.isArray(saved) && saved.length > 0) {
+        setPlans((prev) => [saved[0], ...prev]);
+      }
+      setNewPlan({
+        name: "",
+        subtitle: "",
+        exam_scope: "All Bihar Exams",
+        price_inr: 149,
+        duration_hours: 720,
+        is_active: true,
+      });
+      loadAll();
+    } catch (err: unknown) {
+      alert("Network Error: " + String(err));
     }
-    setNewPlan({
-      name: "",
-      subtitle: "",
-      exam_scope: "All Bihar Exams",
-      price_inr: 149,
-      duration_hours: 720,
-      is_active: true,
-    });
-    loadAll();
   };
   const handleAddCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
