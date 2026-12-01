@@ -2,7 +2,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Home from "../page";
-
+import { AdminPassDashboard } from "../AdminPassDashboard";
 const ALLOWED_ADMIN_EMAILS = ["kumarrustam9661@gmail.com"];
 const SECRET_MASTER_KEY = "cb-kr-1996@∆";
 
@@ -35,7 +35,16 @@ export default function SecretAdminPortal() {
     setUnlocked(true);
   };
 
-  if (unlocked) return <Home />;
+  if (unlocked) {
+    return (
+      <div>
+        <div className="max-w-6xl mx-auto px-4 pt-4">
+          <AdminPassDashboard />
+        </div>
+        <Home />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
