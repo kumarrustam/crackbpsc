@@ -37,23 +37,19 @@ export function PassCheckoutModal(p: {
     p.userState?.trim() && p.userDistrict?.trim() && p.targetExam?.trim()
   );
   const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
-  const [picked, setPicked] = useState<PassPlanItem>(DEFAULT_PLANS);
+  useEffect(() => {
+    if (p.userState) setStateVal(p.userState);
+const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
+  const [picked, setPicked] = useState<PassPlanItem>(DEFAULT_PLANS[0]);
+  const [couponCode, setCouponCode] = useState("");
+  const [discountAmt, setDiscountAmt] = useState(0);
+  const [couponMsg, setCouponMsg] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errMsg, setErrMsg] = useState("");
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");
   const [examVal, setExamVal] = useState(p.targetExam || "All Bihar Exams");
-    
-    if (p.userState) setStateVal(p.userState);
-  useEffect(() => {
-    if (p.userState) setStateVal(p.userState);
-    if (p.userDistrict) setDistrictVal(p.userDistrict);
-    if (p.targetExam) setExamVal(p.targetExam);
-  }, [p.userState, p.userDistrict, p.targetExam]);
-  useEffect(() => {
-    if (typeof window !== "undefined" && !window.Razorpay) {
-      const s = document.createElement("script");
-      s.src = "https://razorpay.com";
-      s.async = true;
-      document.body.appendChild(s);
+body.appendChild(s);
     }
     
     fetch("/api/pass-admin", { cache: "no-store" })
