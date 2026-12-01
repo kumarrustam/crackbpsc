@@ -137,6 +137,7 @@ export function AdminPassDashboard() {
     });
     return Object.entries(map).sort((a, b) => b[1] - a[1]);
   }, [passes]);  
+
   
   const handleAddPlan = async (e?: React.FormEvent) => {
     if (e && typeof e.preventDefault === "function") e.preventDefault();
@@ -144,29 +145,19 @@ export function AdminPassDashboard() {
       alert("कृपया पहले Pass Name भरें!");
       return;
     }
-    if (!sbUrl || !sbKey) {
-      alert("Vercel में Supabase Key सेट नहीं है!");
-      return;
-    }
     try {
-      const res = await fetch(`${sbUrl}/rest/v1/pass_plans`, {
+      const res = await fetch("/api/pass-admin", {
         method: "POST",
-        headers: {
-          apikey: sbKey,
-          Authorization: `Bearer ${sbKey}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify(newPlan),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ table: "pass_plans", payload: newPlan }),
       });
+      const json = await res.json();
       if (!res.ok) {
-        const errText = await res.text();
-        alert("Supabase Error: " + errText);
+        alert("Error: " + (json.error || "Save failed"));
         return;
       }
-      const saved = await res.json();
-      if (Array.isArray(saved) && saved.length > 0) {
-        setPlans((prev) => [saved[0], ...prev]);
+      if (Array.isArray(json.data) && json.data.length > 0) {
+        setPlans((prev) => [json.data[0], ...prev]);
       }
       setNewPlan({
         name: "",
@@ -176,11 +167,12 @@ export function AdminPassDashboard() {
         duration_hours: 720,
         is_active: true,
       });
-      loadAll();
     } catch (err: unknown) {
       alert("Network Error: " + String(err));
     }
   };
+
+
   const handleAddCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCoupon.code.trim()) return;
