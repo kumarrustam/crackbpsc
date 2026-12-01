@@ -88,24 +88,22 @@ export default function CrackBpscStudentApp() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       {menuOpen && <WhiteSideMenu userName={profile.name} isLoggedIn={true} hasPass={hasPass} daysLeft={daysLeft} onClose={() => setMenuOpen(false)} onOpenPass={() => { setMenuOpen(false); setPassOpen(true); }} onNav={(t) => { setNav(t); setMenuOpen(false); }} />}
-
       {passOpen && (
         <PassCheckoutModal
           userId={profile.id}
           userEmail={profile.email}
           userName={profile.name}
-          defaultState={profile.state}
-          defaultDistrict={profile.district}
-          examName={profile.examName}
+          userState={profile.state}
+          userDistrict={profile.district}
+          targetExam={profile.examName}
           onClose={() => setPassOpen(false)}
-          onSuccess={() => {
+          onActivate={() => {
             setHasPass(true);
             setPassOpen(false);
             checkLivePass(profile.id, profile.email);
           }}
         />
       )}
-
       <header className="bg-white border-b px-4 py-3 flex justify-between items-center sticky top-0 z-30">
         <button type="button" onClick={() => setMenuOpen(true)} className="w-8 h-8 rounded-lg bg-slate-100 font-bold">☰</button>
         <div className="font-black text-base text-[#0084FF]">CrackBPSC <span className="text-[10px] text-slate-500 font-semibold">• {profile.district}</span></div>
