@@ -519,7 +519,7 @@ export function AdminPassDashboard() {
           </div>
         </div>
       )}
-    
+    </div>
   );
 }
 
