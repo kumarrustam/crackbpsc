@@ -1,6 +1,34 @@
-
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+async function sbSelect(table: string, query: string) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+async function sbInsert(table: string, payload: Record<string, any>) {
+  await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify(payload),
+  });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,48 +50,39 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseServiceKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
     let finalAmount = 0;
     let itemTitle = '';
     let targetId = '';
 
-    
+    // 1. डेटाबेस से असली कीमत निकालें
     if (orderType === 'single_test') {
       targetId = String(testId || '');
-      const { data: rule } = await supabase
-        .from('test_pricing_rules')
-        .select('*')
-        .eq('test_id', targetId)
-        .eq('is_active', true)
-        .maybeSingle();
+      const rules = await sbSelect(
+        'test_pricing_rules',
+        `test_id=eq.${encodeURIComponent(targetId)}&is_active=eq.true&limit=1`
+      );
+      const rule = rules?.[0];
 
       if (rule) {
         finalAmount = Number(rule.single_price ?? 1);
         itemTitle = rule.test_title || testTitle || 'Single Test (24 Hrs)';
       } else {
-        const { data: setting } = await supabase
-          .from('pass_settings')
-          .select('value')
-          .eq('key', 'default_single_test_price')
-          .maybeSingle();
-        finalAmount = Number(setting?.value ?? 1);
+        const settings = await sbSelect(
+          'pass_settings',
+          `key=eq.default_single_test_price&limit=1`
+        );
+        finalAmount = Number(settings?.[0]?.value ?? 1);
         itemTitle = testTitle || 'Single Test (24 Hrs)';
       }
     } else {
       targetId = String(planId || '');
-      const { data: plan, error: planErr } = await supabase
-        .from('pass_plans')
-        .select('*')
-        .eq('id', targetId)
-        .eq('is_active', true)
-        .single();
+      const plans = await sbSelect(
+        'pass_plans',
+        `id=eq.${encodeURIComponent(targetId)}&is_active=eq.true&limit=1`
+      );
+      const plan = plans?.[0];
 
-      if (planErr || !plan) {
+      if (!plan) {
         return NextResponse.json(
           { error: 'यह प्लान अभी उपलब्ध नहीं है' },
           { status: 404 }
@@ -72,15 +91,16 @@ export async function POST(req: NextRequest) {
       finalAmount = Number(plan.price);
       itemTitle = plan.name;
     }
+
+    // 2. कूपन कोड चेक करें
     let appliedCoupon: string | null = null;
     if (couponCode && couponCode.trim()) {
       const cleanCode = couponCode.trim().toUpperCase();
-      const { data: coupon } = await supabase
-        .from('pass_coupons')
-        .select('*')
-        .eq('code', cleanCode)
-        .eq('is_active', true)
-        .maybeSingle();
+      const coupons = await sbSelect(
+        'pass_coupons',
+        `code=eq.${encodeURIComponent(cleanCode)}&is_active=eq.true&limit=1`
+      );
+      const coupon = coupons?.[0];
 
       if (coupon) {
         const now = new Date();
@@ -102,7 +122,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-
+    // 3. Razorpay Order बनाएं
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
@@ -141,8 +161,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-  
-    await supabase.from('payment_orders').insert({
+    // 4. Supabase में ऑर्डर रिकॉर्ड सेव करें
+    await sbInsert('payment_orders', {
       user_id: userId,
       user_email: userEmail || null,
       order_type: orderType,
