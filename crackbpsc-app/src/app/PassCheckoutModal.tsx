@@ -41,7 +41,7 @@ export function PassCheckoutModal(p: {
   const [livePlans, setLivePlans] = useState<PassPlanItem[]>(
     p.plans && p.plans.length ? p.plans : DEFAULT_PLANS
   );
-  const [picked, setPicked] = useState<PassPlanItem>(livePlans || livePlans);
+  const [picked, setPicked] = useState<PassPlanItem>(livePlans || livePlans[0]);
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "");
   const [examVal, setExamVal] = useState(p.targetExam || "");
@@ -83,13 +83,12 @@ export function PassCheckoutModal(p: {
               tag: r.tag || undefined,
             }));
             setLivePlans(mapped);
-            setPicked(mapped);
+            setPicked(mapped[0]);
           }
         })
         .catch(() => {});
     }
   }, []);
-
   const applyCoupon = async () => {
     const code = couponCode.trim().toUpperCase();
     if (!code) return;
@@ -101,9 +100,9 @@ export function PassCheckoutModal(p: {
       const res = await fetch(
         `${sbUrl}/rest/v1/coupons?code=eq.${encodeURIComponent(code)}&is_active=eq.true&select=*`,
         { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } }
-      );
-      const rows = await res.json();
-      const c = Array.isArray(rows) ? rows : null;
+      );      
+    const rows: any[] = await res.json();
+    const c: any = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
       if (!c) {
         setDiscountAmt(0);
         setCouponMsg("❌ अमान्य या एक्सपायर्ड कूपन कोड");
@@ -119,9 +118,7 @@ export function PassCheckoutModal(p: {
       setCouponMsg("कूपन चेक नहीं हो पाया");
     }
   };
-
   const finalPrice = Math.max(1, picked.price - discountAmt);
-
   const handlePay = async () => {
     if (!stateVal.trim() || !districtVal.trim() || !examVal.trim()) {
       setErrMsg("कृपया राज्य, जिला और लक्ष्य परीक्षा भरें (Mandatory)");
@@ -130,7 +127,6 @@ export function PassCheckoutModal(p: {
     try {
       setErrMsg("");
       setLoading(true);
-
       const orderRes = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -153,11 +149,9 @@ export function PassCheckoutModal(p: {
       if (!orderRes.ok || !orderData?.orderId) {
         throw new Error(orderData?.error || "Order creation failed");
       }
-
       if (!window.Razorpay) {
         throw new Error("Razorpay SDK लोड नहीं हुआ, कृपया दोबारा प्रयास करें");
       }
-
       const rzp = new window.Razorpay({
         key: orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: orderData.amount,
@@ -199,14 +193,12 @@ export function PassCheckoutModal(p: {
           },
         },
       });
-
       rzp.open();
     } catch (e: any) {
       setErrMsg(e?.message || "Payment start nahi ho paya");
       setLoading(false);
     }
   };
-
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-white text-slate-900 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3.5 my-auto">
@@ -220,7 +212,6 @@ export function PassCheckoutModal(p: {
             ✕
           </button>
         </div>
-
         <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
           {livePlans.map((pl) => (
             <button
@@ -254,7 +245,6 @@ export function PassCheckoutModal(p: {
             </button>
           ))}
         </div>
-
         {!hasSavedProfile && (
           <div className="space-y-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <div className="text-[10px] font-bold text-slate-500">
