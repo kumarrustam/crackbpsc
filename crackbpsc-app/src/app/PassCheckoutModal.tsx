@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useEffect } from "react";
 
@@ -43,6 +42,8 @@ export function PassCheckoutModal(p: {
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");
   const [examVal, setExamVal] = useState(p.targetExam || "All Bihar Exams");
     
+    if (p.userState) setStateVal(p.userState);
+  useEffect(() => {
     if (p.userState) setStateVal(p.userState);
     if (p.userDistrict) setDistrictVal(p.userDistrict);
     if (p.targetExam) setExamVal(p.targetExam);
