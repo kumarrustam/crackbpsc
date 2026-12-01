@@ -65,11 +65,7 @@ export function AdminPassDashboard() {
   });
   const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-  const loadAll = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/pass-admin", { cache: "no-store" });
-      
+  
   const loadAll = async () => {
     setLoading(true);
     try {
