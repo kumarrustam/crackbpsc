@@ -372,3 +372,61 @@ export function AdminPassDashboard() {
                 <div className="font-black text-sm text-[#0084FF]">₹{pl.price_inr}</div>
 
                 
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "coupons" && (
+        <div className="space-y-4">
+          <form onSubmit={handleAddCoupon} className="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl">
+            <input
+              type="text"
+              required
+              placeholder="Code (e.g. BPSC20)"
+              value={newCoupon.code}
+              onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })}
+              className="px-3 py-2 border rounded-lg text-xs uppercase"
+            />
+            <select
+              value={newCoupon.discount_type}
+              onChange={(e) => setNewCoupon({ ...newCoupon, discount_type: e.target.value as "percent" | "flat" })}
+              className="px-3 py-2 border rounded-lg text-xs"
+            >
+              <option value="percent">Percent (%)</option>
+              <option value="flat">Flat (₹)</option>
+            </select>
+            <input
+              type="number"
+              required
+              placeholder="Discount Value"
+              value={newCoupon.discount_value}
+              onChange={(e) => setNewCoupon({ ...newCoupon, discount_value: Number(e.target.value) })}
+              className="px-3 py-2 border rounded-lg text-xs"
+            />
+            <button type="submit" className="bg-[#0084FF] text-white font-bold rounded-lg text-xs py-2">
+              + Add Coupon
+            </button>
+          </form>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {coupons.map((c) => (
+              <div key={c.id} className="p-3 border rounded-xl flex justify-between items-center">
+                <div>
+                  <div className="font-black text-xs text-emerald-700">{c.code}</div>
+                  <div className="text-[11px] text-slate-500">Used: {c.used_count || 0} / {c.max_uses}</div>
+                </div>
+                <div className="font-bold text-xs">
+                  {c.discount_type === "percent" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
