@@ -119,10 +119,17 @@ export function AdminPassDashboard() {
   }, [coupons]);
 
   useEffect(() => {
-    loadAll();
-  }, []);
-            .filter((x) => stateFilter === "ALL" || x.state === stateFilter)
-            .map((x) => x.district)
+    
+  const states = useMemo(
+    () => Array.from(new Set(passes.map((x) => x.state).filter(Boolean))) as string[],
+    [passes]
+  );
+  const districts = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          passes
+ .map((x) => x.district)
             .filter(Boolean)
         )
       ) as string[],
