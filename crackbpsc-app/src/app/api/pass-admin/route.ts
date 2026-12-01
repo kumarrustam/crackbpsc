@@ -1,8 +1,13 @@
 
+  
 import { NextResponse } from "next/server";
 
 const SB_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
-const SB_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+const SB_KEY = (
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  ""
+).trim();
 
 const headers = {
   apikey: SB_KEY,
@@ -12,24 +17,42 @@ const headers = {
 };
 
 export async function GET() {
+  if (!SB_URL || !SB_KEY) {
+    return NextResponse.json(
+      { passes: [], plans: [], coupons: [], error: "Missing Supabase env vars" },
+      { status: 500 }
+    );
+  }
   try {
     const [pRes, plRes, cRes] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/user_passes?select=*&order=created_at.desc`, { headers, cache: "no-store" }),
       fetch(`${SB_URL}/rest/v1/pass_plans?select=*&order=created_at.desc`, { headers, cache: "no-store" }),
       fetch(`${SB_URL}/rest/v1/coupons?select=*&order=created_at.desc`, { headers, cache: "no-store" }),
     ]);
+
+    const passes = pRes.ok ? await pRes.json() : [];
+    const plans = plRes.ok ? await plRes.json() : [];
+    const coupons = cRes.ok ? await cRes.json() : [];
+
     return NextResponse.json({
-      passes: pRes.ok ? await pRes.json() : [],
-      plans: plRes.ok ? await plRes.json() : [],
-      coupons: cRes.ok ? await cRes.json() : [],
+      passes,
+      plans,
+      coupons,
+      debug: !plRes.ok ? await plRes.text() : undefined,
     });
-  } catch {
-    return NextResponse.json({ passes: [], plans: [], coupons: [] });
+  } catch (e: any) {
+    return NextResponse.json(
+      { passes: [], plans: [], coupons: [], error: e?.message || "Fetch failed" },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(req: Request) {
   const { table, payload } = await req.json();
+  if (!SB_URL || !SB_KEY) {
+    return NextResponse.json({ error: "Supabase URL/Key missing on Vercel" }, { status: 500 });
+  }
   try {
     const res = await fetch(`${SB_URL}/rest/v1/${table}`, {
       method: "POST",
@@ -37,15 +60,16 @@ export async function POST(req: Request) {
       body: JSON.stringify(payload),
     });
     const text = await res.text();
-    if (res.ok) {
-      return NextResponse.json({ data: text ? JSON.parse(text) : [{ id: crypto.randomUUID(), ...payload }] });
+    if (!res.ok) {
+      return NextResponse.json(
+        { error: `Supabase error (${res.status}): ${text}` },
+        { status: res.status }
+      );
     }
-  } catch {
-    // Fallback if Supabase is paused or unreachable
+    return NextResponse.json({ data: text ? JSON.parse(text) : [] });
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || "Save failed" }, { status: 500 });
   }
-  return NextResponse.json({
-    data: [{ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...payload }],
-    offlineSaved: true,
-  });
 }
+
 
