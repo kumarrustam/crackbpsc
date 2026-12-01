@@ -69,11 +69,35 @@ export function AdminPassDashboard() {
     setLoading(true);
     try {
       const res = await fetch("/api/pass-admin", { cache: "no-store" });
+      
+  const loadAll = async () => {
+    setLoading(true);
+    try {
+      const cachedPlans = localStorage.getItem("cb_pass_plans_v1");
+      if (cachedPlans) {
+        const parsed = JSON.parse(cachedPlans);
+        if (Array.isArray(parsed) && parsed.length > 0) setPlans(parsed);
+      }
+      const cachedCoupons = localStorage.getItem("cb_pass_coupons_v1");
+      if (cachedCoupons) {
+        const parsedC = JSON.parse(cachedCoupons);
+        if (Array.isArray(parsedC) && parsedC.length > 0) setCoupons(parsedC);
+      }
+    } catch {}
+
+    try {
+      const res = await fetch("/api/pass-admin", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json.passes)) setPasses(json.passes);
-        if (Array.isArray(json.plans)) setPlans(json.plans);
-        if (Array.isArray(json.coupons)) setCoupons(json.coupons);
+        if (Array.isArray(json.plans) && json.plans.length > 0) {
+          setPlans(json.plans);
+          localStorage.setItem("cb_pass_plans_v1", JSON.stringify(json.plans));
+        }
+        if (Array.isArray(json.coupons) && json.coupons.length > 0) {
+          setCoupons(json.coupons);
+          localStorage.setItem("cb_pass_coupons_v1", JSON.stringify(json.coupons));
+        }
       }
     } catch (e) {
       console.error(e);
@@ -81,19 +105,22 @@ export function AdminPassDashboard() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (plans.length > 0) {
+      try { localStorage.setItem("cb_pass_plans_v1", JSON.stringify(plans)); } catch {}
+    }
+  }, [plans]);
+
+  useEffect(() => {
+    if (coupons.length > 0) {
+      try { localStorage.setItem("cb_pass_coupons_v1", JSON.stringify(coupons)); } catch {}
+    }
+  }, [coupons]);
+
   useEffect(() => {
     loadAll();
   }, []);
-
-  const states = useMemo(
-    () => Array.from(new Set(passes.map((x) => x.state).filter(Boolean))) as string[],
-    [passes]
-  );
-  const districts = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          passes
             .filter((x) => stateFilter === "ALL" || x.state === stateFilter)
             .map((x) => x.district)
             .filter(Boolean)
