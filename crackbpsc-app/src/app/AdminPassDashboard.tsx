@@ -331,10 +331,9 @@ export function AdminPassDashboard() {
 
       {tab === "plans" && (
         <div className="space-y-4">
-          <form onSubmit={handleAddPlan} className="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border">
             <input
               type="text"
-              required
               placeholder="Pass Name (e.g. 71st BPSC Pro)"
               value={newPlan.name}
               onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
@@ -349,7 +348,6 @@ export function AdminPassDashboard() {
             />
             <input
               type="number"
-              required
               placeholder="Price (₹)"
               value={newPlan.price_inr}
               onChange={(e) => setNewPlan({ ...newPlan, price_inr: Number(e.target.value) })}
@@ -357,16 +355,19 @@ export function AdminPassDashboard() {
             />
             <input
               type="number"
-              required
               placeholder="Hours (720 = 30d)"
               value={newPlan.duration_hours}
               onChange={(e) => setNewPlan({ ...newPlan, duration_hours: Number(e.target.value) })}
               className="px-3 py-2 border rounded-lg text-xs"
             />
-            <button type="submit" className="bg-[#0084FF] text-white font-bold rounded-lg text-xs py-2">
+            <button
+              type="button"
+              onClick={(e) => handleAddPlan(e as unknown as React.FormEvent)}
+              className="bg-[#0084FF] active:bg-blue-700 text-white font-bold rounded-lg text-xs py-2.5 cursor-pointer"
+            >
               + Create Pass
             </button>
-          </form>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {plans.map((pl) => (
