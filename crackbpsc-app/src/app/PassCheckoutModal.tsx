@@ -37,11 +37,10 @@ export function PassCheckoutModal(p: {
   const hasSavedProfile = Boolean(
     p.userState?.trim() && p.userDistrict?.trim() && p.targetExam?.trim()
   );
-
   const [livePlans, setLivePlans] = useState<PassPlanItem[]>(
     p.plans && p.plans.length ? p.plans : DEFAULT_PLANS
-  );
-  const [picked, setPicked] = useState<PassPlanItem>(livePlans || livePlans[0]);
+  );  
+const [picked, setPicked] = useState<PassPlanItem>(livePlans.at(1) || livePlans.at(0)!);
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "");
   const [examVal, setExamVal] = useState(p.targetExam || "");
@@ -50,13 +49,11 @@ export function PassCheckoutModal(p: {
   const [couponMsg, setCouponMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [errMsg, setErrMsg] = useState("");
-
   useEffect(() => {
     if (p.userState) setStateVal(p.userState);
     if (p.userDistrict) setDistrictVal(p.userDistrict);
     if (p.targetExam) setExamVal(p.targetExam);
   }, [p.userState, p.userDistrict, p.targetExam]);
-
   useEffect(() => {
     if (typeof window !== "undefined" && !window.Razorpay) {
       const s = document.createElement("script");
@@ -64,7 +61,6 @@ export function PassCheckoutModal(p: {
       s.async = true;
       document.body.appendChild(s);
     }
-
     const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (sbUrl && sbKey && (!p.plans || !p.plans.length)) {
