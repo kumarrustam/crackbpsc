@@ -136,20 +136,29 @@ export function AdminPassDashboard() {
       map[key] = (map[key] || 0) + 1;
     });
     return Object.entries(map).sort((a, b) => b[1] - a[1]);
-  }, [passes]);
-
+  }, [passes]);  
   const handleAddPlan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPlan.name.trim()) return;
-    await fetch(`${sbUrl}/rest/v1/pass_plans`, {
+    if (!sbUrl || !sbKey) {
+      alert("Vercel में NEXT_PUBLIC_SUPABASE_URL या ANON_KEY सेट नहीं है!");
+      return;
+    }
+    const res = await fetch(`${sbUrl}/rest/v1/pass_plans`, {
       method: "POST",
       headers: {
         apikey: sbKey,
         Authorization: `Bearer ${sbKey}`,
         "Content-Type": "application/json",
+        Prefer: "return=representation",
       },
       body: JSON.stringify(newPlan),
     });
+    if (!res.ok) {
+      const errText = await res.text();
+      alert("Supabase Error: " + errText);
+      return;
+    }
     setNewPlan({
       name: "",
       subtitle: "",
@@ -160,7 +169,6 @@ export function AdminPassDashboard() {
     });
     loadAll();
   };
-
   const handleAddCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCoupon.code.trim()) return;
