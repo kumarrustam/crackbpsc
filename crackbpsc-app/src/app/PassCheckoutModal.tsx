@@ -39,12 +39,10 @@ export function PassCheckoutModal(p: {
   );
   const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
   const [picked, setPicked] = useState<PassPlanItem>(DEFAULT_PLANS);
-  const [couponCode, setCouponCode] = useState("");
-  const [discountAmt, setDiscountAmt] = useState(0);
-  const [couponMsg, setCouponMsg] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [errMsg, setErrMsg] = useState("");
-  useEffect(() => {
+  const [stateVal, setStateVal] = useState(p.userState || "Bihar");
+  const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");
+  const [examVal, setExamVal] = useState(p.targetExam || "All Bihar Exams");
+    
     if (p.userState) setStateVal(p.userState);
     if (p.userDistrict) setDistrictVal(p.userDistrict);
     if (p.targetExam) setExamVal(p.targetExam);
