@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useEffect, useMemo } from "react";
 
@@ -333,60 +332,142 @@ export function AdminPassDashboard() {
         </div>
       )}
 
-      {tab === "plans" && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border">
-            <input
-              type="text"
-              placeholder="Pass Name (e.g. 71st BPSC Pro)"
-              value={newPlan.name}
-              onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
-              className="px-3 py-2 border rounded-lg text-xs"
-            />
-            <input
-              type="text"
-              placeholder="Exam Name (e.g. BPSC TRE 4.0)"
-              value={newPlan.exam_scope}
-              onChange={(e) => setNewPlan({ ...newPlan, exam_scope: e.target.value })}
-              className="px-3 py-2 border rounded-lg text-xs"
-            />
-            <input
-              type="number"
-              placeholder="Price (₹)"
-              value={newPlan.price_inr}
-              onChange={(e) => setNewPlan({ ...newPlan, price_inr: Number(e.target.value) })}
-              className="px-3 py-2 border rounded-lg text-xs"
-            />
-            <input
-              type="number"
-              placeholder="Hours (720 = 30d)"
-              value={newPlan.duration_hours}
-              onChange={(e) => setNewPlan({ ...newPlan, duration_hours: Number(e.target.value) })}
-              className="px-3 py-2 border rounded-lg text-xs"
-            />
-            <button
-              type="button"
-              onClick={(e) => handleAddPlan(e as unknown as React.FormEvent)}
-              className="bg-[#0084FF] active:bg-blue-700 text-white font-bold rounded-lg text-xs py-2.5 cursor-pointer"
-            >
-              + Create Pass
-            </button>
+      
+          <div className="bg-slate-50 p-3 rounded-xl border space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-500 mr-1">Quick Preset:</span>
+              {[
+                { label: "1 Day", name: "1 Day Trial Pass", price: 19, hours: 24 },
+                { label: "Weekly (7d)", name: "Weekly Pro Pass", price: 49, hours: 168 },
+                { label: "Monthly (30d)", name: "Monthly Pro Pass", price: 149, hours: 720 },
+                { label: "Quarterly (90d)", name: "Quarterly Pro Pass", price: 299, hours: 2160 },
+                { label: "Half-Yearly (180d)", name: "Half-Yearly Pro Pass", price: 449, hours: 4320 },
+                { label: "Yearly (365d)", name: "Yearly All-Exam Pass", price: 599, hours: 8760 },
+                { label: "18 Months (540d)", name: "18 Months Super Pass", price: 799, hours: 12960 },
+                { label: "2 Years (730d)", name: "2 Years Master Pass", price: 999, hours: 17520 },
+                { label: "Custom", name: "", price: 99, hours: 48 },
+              ].map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() =>
+                    setNewPlan({
+                      ...newPlan,
+                      name: p.name || newPlan.name,
+                      price_inr: p.price,
+                      duration_hours: p.hours,
+                    })
+                  }
+                  className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-slate-200 hover:border-[#0084FF] hover:text-[#0084FF] active:bg-blue-50"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <input
+                type="text"
+                placeholder="Pass Name (e.g. Monthly Pro)"
+                value={newPlan.name}
+                onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
+                className="px-3 py-2 border rounded-lg text-xs font-semibold bg-white"
+              />
+              <input
+                type="text"
+                placeholder="Exam Scope (e.g. All Bihar Exams)"
+                value={newPlan.exam_scope}
+                onChange={(e) => setNewPlan({ ...newPlan, exam_scope: e.target.value })}
+                className="px-3 py-2 border rounded-lg text-xs bg-white"
+              />
+              <input
+                type="number"
+                placeholder="Price (₹)"
+                value={newPlan.price_inr}
+                onChange={(e) => setNewPlan({ ...newPlan, price_inr: Number(e.target.value) })}
+                className="px-3 py-2 border rounded-lg text-xs font-bold bg-white"
+              />
+              <input
+                type="number"
+                placeholder="Hours (24=1d, 720=30d)"
+                value={newPlan.duration_hours}
+                onChange={(e) => setNewPlan({ ...newPlan, duration_hours: Number(e.target.value) })}
+                className="px-3 py-2 border rounded-lg text-xs bg-white"
+              />
+              <button
+                type="button"
+                onClick={(e) => handleAddPlan(e as unknown as React.FormEvent)}
+                className="bg-[#0084FF] active:bg-blue-700 text-white font-bold rounded-lg text-xs py-2.5 cursor-pointer"
+              >
+                + Create Pass
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {plans.map((pl) => (
-              <div key={pl.id} className="p-3 border rounded-xl flex justify-between items-center">
-                <div>
-                  <div className="font-bold text-xs">{pl.name}</div>
-                  <div className="text-[11px] text-slate-500">
-                    {pl.exam_scope || "All Exams"} • {Math.round((pl.duration_hours || 720) / 24)} Days
+            {plans.map((pl) => {
+              const hrs = pl.duration_hours || 720;
+              const validityText = hrs < 24 ? `${hrs} Hours` : `${Math.round(hrs / 24)} Days (${hrs}h)`;
+              return (
+                <div key={pl.id} className="p-3 border rounded-xl bg-white shadow-sm flex flex-col justify-between gap-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <div className="font-bold text-xs text-slate-900">{pl.name}</div>
+                      <div className="text-[11px] text-slate-500">
+                        {pl.exam_scope || "All Bihar Exams"} • {validityText}
+                      </div>
+                    </div>
+                    <div className="font-black text-sm text-[#0084FF]">₹{pl.price_inr}</div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const nextName = window.prompt("Edit Pass Name:", pl.name);
+                        if (nextName === null) return;
+                        const nextScope = window.prompt("Edit Exam Scope:", pl.exam_scope || "All Bihar Exams");
+                        if (nextScope === null) return;
+                        const nextPrice = window.prompt("Edit Price (₹):", String(pl.price_inr));
+                        if (nextPrice === null) return;
+                        const nextHours = window.prompt("Edit Hours (24=1d, 168=7d, 720=30d, 8760=365d, 12960=18m, 17520=2y):", String(hrs));
+                        if (nextHours === null) return;
+                        const updated = {
+                          name: nextName.trim() || pl.name,
+                          exam_scope: nextScope.trim() || "All Bihar Exams",
+                          price_inr: Number(nextPrice) || pl.price_inr,
+                          duration_hours: Number(nextHours) || hrs,
+                        };
+                        setPlans((prev) => prev.map((item) => (item.id === pl.id ? { ...item, ...updated } : item)));
+                        await fetch("/api/pass-admin", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ table: "pass_plans", id: pl.id, payload: updated }),
+                        });
+                      }}
+                      className="flex-1 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold active:bg-amber-100"
+                    >
+                      ✏️ Edit / Customize
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!window.confirm(`Delete "${pl.name}"?`)) return;
+                        setPlans((prev) => prev.filter((item) => item.id !== pl.id));
+                        await fetch("/api/pass-admin", {
+                          method: "DELETE",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ table: "pass_plans", id: pl.id }),
+                        });
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold active:bg-rose-100"
+                    >
+                      🗑️
+                    </button>
                   </div>
                 </div>
-                <div className="font-black text-sm text-[#0084FF]">₹{pl.price_inr}</div>
-
-                
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
