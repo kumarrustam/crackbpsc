@@ -332,7 +332,8 @@ export function AdminPassDashboard() {
         </div>
       )}
 
-      
+      {tab === "plans" && (
+        <div className="space-y-4">     
           <div className="bg-slate-50 p-3 rounded-xl border space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-bold text-slate-500 mr-1">Quick Preset:</span>
