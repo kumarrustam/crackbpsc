@@ -37,10 +37,8 @@ export function PassCheckoutModal(p: {
   const hasSavedProfile = Boolean(
     p.userState?.trim() && p.userDistrict?.trim() && p.targetExam?.trim()
   );
-  const [livePlans, setLivePlans] = useState<PassPlanItem[]>(
-    p.plans && p.plans.length ? p.plans : DEFAULT_PLANS
-  );  
-const [picked, setPicked] = useState<PassPlanItem>(livePlans.at(1) || livePlans.at(0)!);
+const [livePlans, setLivePlans] = useState<PassPlanItem[]>([]);
+const [picked, setPicked] = useState<PassPlanItem | null>(null);
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "");
   const [examVal, setExamVal] = useState(p.targetExam || "");
