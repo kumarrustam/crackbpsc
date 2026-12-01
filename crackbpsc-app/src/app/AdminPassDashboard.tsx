@@ -113,8 +113,6 @@ export function AdminPassDashboard() {
       try { localStorage.setItem("cb_pass_coupons_v1", JSON.stringify(coupons)); } catch {}
     }
   }, [coupons]);
-
-  useEffect(() => {
     
   const states = useMemo(
     () => Array.from(new Set(passes.map((x) => x.state).filter(Boolean))) as string[],
