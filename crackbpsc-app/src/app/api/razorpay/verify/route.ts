@@ -17,7 +17,7 @@ async function sbSelect(table: string, query: string): Promise<any[]> {
   return res.json();
 }
 
-async function sbInsert(table: string, payload: Record<string, any>) {
+async function sbInsert(table: string, payload: Record<string, any>): Promise<any> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
     method: 'POST',
     headers: {
@@ -44,23 +44,20 @@ async function sbUpdate(table: string, query: string, payload: Record<string, an
     body: JSON.stringify(payload),
   });
 }
-
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
+  try {  
+    const body: any = await req.json();
     const {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
     } = body;
-
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return NextResponse.json(
         { error: 'Missing payment verification details' },
         { status: 400 }
       );
     }
-
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keySecret) {
       return NextResponse.json(
