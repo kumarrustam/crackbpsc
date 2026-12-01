@@ -36,10 +36,8 @@ export function PassCheckoutModal(p: {
   const hasSavedProfile = Boolean(
     p.userState?.trim() && p.userDistrict?.trim() && p.targetExam?.trim()
   );
+  
   const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
-  useEffect(() => {
-    if (p.userState) setStateVal(p.userState);
-const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
   const [picked, setPicked] = useState<PassPlanItem>(DEFAULT_PLANS[0]);
   const [couponCode, setCouponCode] = useState("");
   const [discountAmt, setDiscountAmt] = useState(0);
@@ -49,8 +47,14 @@ const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");
   const [examVal, setExamVal] = useState(p.targetExam || "All Bihar Exams");
-body.appendChild(s);
-    }
+
+  useEffect(() => {
+    if (p.userState) setStateVal(p.userState);
+    if (p.userDistrict) setDistrictVal(p.userDistrict);
+    if (p.targetExam) setExamVal(p.targetExam);
+  }, [p.userState, p.userDistrict, p.targetExam]);
+
+  useEffect(() => {
     
     fetch("/api/pass-admin", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : {}))
