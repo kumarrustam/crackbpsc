@@ -1157,14 +1157,14 @@ export default function AdminPassDashboard() {
                     })}
                   </tbody>
                 </table>
-              </div>
-            )}
-          </div>
-        
-    </div>
-  );
-}
-
+              
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+      
 
           
           
