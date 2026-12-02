@@ -7,7 +7,8 @@ type UserPassRow = {
   id: string;
   user_id?: string;
   user_name?: string;
-  user_email?: string;
+  user_phone?: string;
+  user_email: string
   state?: string;
   district?: string;
   exam_name?: string;
@@ -272,7 +273,8 @@ export function AdminPassDashboard() {
   const [stateFilter, setStateFilter] = useState("ALL");
   const [districtFilter, setDistrictFilter] = useState("ALL");
   const [examFilter, setExamFilter] = useState("ALL");
-
+  const selectedExam = examFilter === "ALL" ? "" : examFilter;
+  const setSelectedExam = (val: string) => setExamFilter(val || "ALL");
   const [newPlan, setNewPlan] = useState({
     code: "",
     label: "",
@@ -549,6 +551,17 @@ export function AdminPassDashboard() {
     [districtStatsForSelectedState]
   );
 
+  const isRowActive = (p: UserPassRow) => {
+    if (p.is_active === false) return false;
+    if (p.expires_at && new Date(p.expires_at) < new Date()) return false;
+    return true;
+  };
+
+  const handleRevokePass = async (id: string) => {
+    if (!confirm("Revoke this pass?")) return;
+    await handleAction({ action: "revoke_pass", id });
+  };
+  
   if (loading) {
     return (
       <div className="p-6 text-center text-sm text-gray-500">
@@ -882,7 +895,8 @@ export function AdminPassDashboard() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                 <div>
                   <h2 className="text-lg font-bold text-gray-900">
-                    Active Districts Breakdown ({allActiveDistrictStats.length} Districts)
+               Active Districts Breakdown ({allDistrictsSummary.length} Districts)
+
                   </h2>
                   <p className="text-xs text-gray-500">
                     Click any district to inspect students from that district
@@ -898,7 +912,7 @@ export function AdminPassDashboard() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[520px] overflow-y-auto pr-1">
-                {allActiveDistrictStats.map((d) => (
+                   {allDistrictsSummary.map((d) => (
                   <button
                     key={`${d.state}-${d.district}`}
                     type="button"
@@ -938,7 +952,7 @@ export function AdminPassDashboard() {
                   <h2 className="text-lg font-bold text-gray-900">
                     {selectedExam
                       ? `${selectedExam} — Active Pass Holders`
-                      : `Exam-wise Active Passes (${examStats.length} Exams)`}
+                      : `Exam-wise Active Passes (${examSummary.length} Exams)`}
                   </h2>
                   <p className="text-xs text-gray-500">
                     {selectedExam
@@ -963,7 +977,7 @@ export function AdminPassDashboard() {
 
               {!selectedExam ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[520px] overflow-y-auto pr-1">
-                  {examStats.map((ex) => (
+                  {examSummary.map((ex) => (
                     <button
                       key={ex.exam}
                       type="button"
@@ -1071,7 +1085,7 @@ export function AdminPassDashboard() {
                   className="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white"
                 >
                   <option value="">All Exams</option>
-                  {examStats.map((ex) => (
+                  {examSummary.map((ex) => (
                     <option key={ex.exam} value={ex.exam}>
                       {ex.exam}
                     </option>
