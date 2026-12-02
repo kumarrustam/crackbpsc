@@ -4,6 +4,7 @@ import WeakAreasPlayerModal from "./WeakAreasPro";
 import WeakAreasAdminStudio from "./WeakAreasAdminStudio";
 import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
+import { PassCheckoutModal } from "./PassCheckoutModal";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
@@ -116,7 +117,7 @@ function SmartFlashcardsBox({ examId }: { examId?: string }) {
 
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
-  
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 const [syncTick, setSyncTick] = useState(0);
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
@@ -1818,12 +1819,23 @@ useEffect(() => {
                     <div className="p-3 bg-white/10 rounded-xl">✅ <b>All-India & State Exams</b> के सभी फुल मॉक टेस्ट अनलॉक</div>
                     <div className="p-3 bg-white/10 rounded-xl">✅ <b>Previous Year Papers (PYQs)</b> और विस्तृत 4-विकल्प व्याख्या</div>
                     <div className="p-3 bg-white/10 rounded-xl">✅ <b>Daily / Weekly / Monthly CA</b> Flip Cards व लाइव रैंक</div>
-                  </div>
-                  <button type="button" onClick={() => openPage("TESTS")} className="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-sm">अभी टेस्ट शुरू करें (Start Mock Test) ➔</button>
+                  </div>             
+<button type="button" onClick={() => setCheckoutOpen(true)} className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg">CrackBPSC Pass खरीदें / Unlock All Tests</button>
+               
                 </div>
               </div>
             )}
-
+{checkoutOpen && (
+  <PassCheckoutModal
+    plans={[]}
+    userName={user || "Student"}
+    userState="Bihar"
+    userDistrict="Patna"
+    targetExam={selSubExam || "All Bihar Exams"}
+    onClose={() => setCheckoutOpen(false)}
+    onActivate={() => setCheckoutOpen(false)}
+  />
+)}
             {bottomTab === "CA" && (
               <div className="fixed inset-x-0 top-12 bottom-14 z-30 bg-slate-950 text-white flex flex-col overflow-hidden overscroll-contain">
                 <div className="shrink-0 p-2.5 bg-slate-900 border-b border-slate-800 space-y-2 shadow-lg">
@@ -2734,7 +2746,7 @@ useEffect(() => {
                   </div>
                   <div className="font-extrabold text-sm sm:text-base text-white">{passTitle}</div>
                 </div>
-                <button onClick={() => alert(passMsg)} className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-lg shadow shrink-0">
+                <button onClick={() => setCheckoutOpen(true)} className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-lg shadow shrink-0">
                   {passBtn}
                 </button>
               </div>
