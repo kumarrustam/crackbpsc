@@ -1,221 +1,516 @@
-"use client";
-import React, { useState, useEffect, useMemo } from "react";
 
-interface UserPassRow {
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+
+type UserPassRow = {
   id: string;
   user_id?: string;
-  user_email?: string;
   user_name?: string;
+  user_email?: string;
   state?: string;
   district?: string;
   exam_name?: string;
   pass_name?: string;
-  plan_type?: string;
+  amount_paid?: number;
   expires_at?: string;
   is_active?: boolean;
-  payment_order_id?: string;
   created_at?: string;
-}
+};
 
-interface PassPlanRow {
-  id?: string;
-  name: string;
-  subtitle?: string;
-  exam_scope?: string;
-  price_inr: number;
-  duration_hours: number;
-  is_active?: boolean;
-}
+type PassPlanRow = {
+  id: string;
+  code: string;
+  label: string;
+  days: number;
+  price: number;
+  original_price?: number;
+  badge?: string;
+  is_active: boolean;
+};
 
-interface CouponRow {
-  id?: string;
+type PassCouponRow = {
+  id: string;
   code: string;
   discount_type: "percent" | "flat";
   discount_value: number;
   max_uses: number;
   used_count?: number;
-  is_active?: boolean;
-}
-export function AdminPassDashboard() {  
-  const [tab, setTab] = useState<"students" | "plans" | "coupons">(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("cb_admin_active_tab");
-      if (saved === "students" || saved === "plans" || saved === "coupons") return saved;
-    }
-    return "students";
-  });
+  is_active: boolean;
+};
+
+const INDIA_DATA: Record<string, string[]> = {
+  "Andaman & Nicobar Islands": [
+    "Nicobar", "North and Middle Andaman", "South Andaman"
+  ],
+  "Andhra Pradesh": [
+    "Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor",
+    "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna",
+    "Kurnool", "Nandyal", "NTR", "Palnadu", "Parvathipuram Manyam", "Prakasam",
+    "Sri Potti Sriramulu Nellore", "Sri Sathya Sai", "Srikakulam", "Tirupati",
+    "Visakhapatnam", "Vizianagaram", "West Godavari", "YSR Kadapa"
+  ],
+  "Arunachal Pradesh": [
+    "Anjaw", "Bichom", "Changlang", "Dibang Valley", "East Kameng", "East Siang",
+    "Itanagar Capital Complex", "Kamle", "Keyi Panyor", "Kra Daadi", "Kurung Kumey",
+    "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang",
+    "Lower Subansiri", "Namsai", "Pakke Kessang", "Papum Pare", "Shi Yomi", "Siang",
+    "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"
+  ],
+  "Assam": [
+    "Bajali", "Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo",
+    "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara",
+    "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan",
+    "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon",
+    "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar",
+    "Tamulpur", "Tinsukia", "Udalguri", "West Karbi Anglong"
+  ],
+  "Bihar": [
+    "Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar",
+    "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur",
+    "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger",
+    "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa",
+    "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul",
+    "Vaishali", "West Champaran"
+  ],
+  "Chandigarh": [
+    "Chandigarh"
+  ],
+  "Chhattisgarh": [
+    "Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur",
+    "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa",
+    "Jashpur", "Kabirdham", "Kanker", "Khairagarh-Chhuikhadan-Gandai", "Kondagaon", "Korba",
+    "Korea", "Mahasamund", "Manendragarh-Chirmiri-Bharatpur", "Mohla-Manpur-Ambagarh Chowki",
+    "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sakti",
+    "Sarangarh-Bilaigarh", "Sukma", "Surajpur", "Surguja"
+  ],
+
+  "Dadra & Nagar Haveli and Daman & Diu": [
+    "Dadra and Nagar Haveli", "Daman", "Diu"
+  ],
+  "Delhi": [
+    "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
+    "North West Delhi", "Shahdara", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"
+  ],
+  "Goa": [
+    "North Goa", "South Goa"
+  ],
+  "Gujarat": [
+    "Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar",
+    "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhoomi Dwarka", "Gandhinagar",
+    "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana",
+    "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot",
+    "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"
+  ],
+  "Haryana": [
+    "Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar",
+    "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh",
+    "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"
+  ],
+  "Himachal Pradesh": [
+    "Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti",
+    "Mandi", "Shimla", "Sirmaur", "Solan", "Una"
+  ],
+  "Jammu & Kashmir": [
+    "Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu",
+    "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri",
+    "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"
+  ],
+  "Jharkhand": [
+    "Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa",
+    "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma",
+    "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahibganj",
+    "Seraikela Kharsawan", "Simdega", "West Singhbhum"
+  ],
+  "Karnataka": [
+    "Bagalkot", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar",
+    "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada",
+    "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu",
+    "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga",
+    "Tumakuru", "Udupi", "Uttara Kannada", "Vijayanagara", "Vijayapura", "Yadgir"
+  ],
+
+  "Kerala": [
+    "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam",
+    "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram",
+    "Thrissur", "Wayanad"
+  ],
+  "Ladakh": [
+    "Kargil", "Leh"
+  ],
+  "Lakshadweep": [
+    "Lakshadweep"
+  ],
+  "Madhya Pradesh": [
+    "Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul",
+    "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas",
+    "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Indore", "Jabalpur", "Jhabua", "Katni",
+    "Khandwa", "Khargone", "Maihar", "Mandla", "Mandsaur", "Mauganj", "Morena",
+    "Narmadapuram", "Narsinghpur", "Neemuch", "Niwari", "Pandhurna", "Panna", "Raisen",
+    "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol",
+    "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain",
+    "Umaria", "Vidisha"
+  ],
+  "Maharashtra": [
+    "Ahilyanagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur",
+    "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia", "Hingoli",
+    "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur",
+    "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri",
+    "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane", "Wardha", "Washim", "Yavatmal"
+  ],
+  "Manipur": [
+    "Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam",
+    "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong",
+    "Tengnoupal", "Thoubal", "Ukhrul"
+  ],
+  "Meghalaya": [
+    "East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills",
+    "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills",
+    "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"
+  ],
+  "Mizoram": [
+    "Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei",
+    "Mamit", "Saiha", "Saitual", "Serchhip"
+  ],
+  "Nagaland": [
+    "Chümoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon",
+    "Niuland", "Noklak", "Peren", "Phek", "Shamator", "Tseminyü", "Tuensang", "Wokha", "Zünheboto"
+  ],
+  "Odisha": [
+    "Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Deogarh",
+    "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi",
+    "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj",
+    "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundargarh"
+  ],
+
+  "Puducherry": [
+    "Karaikal", "Mahe", "Puducherry", "Yanam"
+  ],
+  "Punjab": [
+    "Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka",
+    "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana",
+    "Malerkotla", "Mansa", "Moga", "Pathankot", "Patiala", "Rupnagar",
+    "Sahibzada Ajit Singh Nagar", "Sangrur", "Shaheed Bhagat Singh Nagar",
+    "Sri Muktsar Sahib", "Tarn Taran"
+  ],
+  "Rajasthan": [
+    "Ajmer", "Alwar", "Anupgarh", "Balotra", "Banswara", "Baran", "Barmer", "Beawar",
+    "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa",
+    "Deeg", "Dholpur", "Didwana-Kuchaman", "Dudu", "Dungarpur", "Gangapur City",
+    "Hanumangarh", "Jaipur", "Jaipur Rural", "Jaisalmer", "Jalore", "Jhalawar",
+    "Jhunjhunu", "Jodhpur", "Jodhpur Rural", "Karauli", "Kekri", "Khairthal-Tijara",
+    "Kota", "Kotputli-Behror", "Nagaur", "Neem Ka Thana", "Pali", "Phalodi",
+    "Pratapgarh", "Rajsamand", "Salumbar", "Sanchore", "Sawai Madhopur", "Shahpura",
+    "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"
+  ],
+  "Sikkim": [
+    "Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"
+  ],
+  "Tamil Nadu": [
+    "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri",
+    "Dindigul", "Erode", "Kallakurichi", "Kanchipuram", "Kanyakumari", "Karur",
+    "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris",
+    "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga",
+    "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+    "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore",
+    "Viluppuram", "Virudhunagar"
+  ],
+  "Telangana": [
+    "Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial",
+    "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar",
+    "Khammam", "Kumuram Bheem Asifabad", "Mahabubabad", "Mahabubnagar", "Mancherial",
+    "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet",
+    "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Rangareddy", "Sangareddy",
+    "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"
+  ],
+  "Tripura": [
+    "Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura",
+    "Unakoti", "West Tripura"
+  ],
+  "Uttar Pradesh": [
+    "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya",
+    "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki",
+    "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli",
+    "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad",
+    "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur",
+    "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj",
+    "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kushinagar",
+    "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri",
+    "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit",
+    "Pratapgarh", "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal",
+    "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar",
+    "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"
+  ],
+  "Uttarakhand": [
+    "Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital",
+    "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar",
+    "Uttarkashi"
+  ],
+  "West Bengal": [
+    "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling",
+    "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda",
+    "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur",
+    "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"
+  ]
+};
+
+const ALL_STATES_AZ = Object.keys(INDIA_DATA).sort((a, b) => a.localeCompare(b));
+
+export default function AdminPassDashboard() {
+  const [tab, setTab] = useState<"students" | "plans" | "coupons">("students");
+  const [drillView, setDrillView] = useState<"overview" | "states" | "districts" | "exams">("overview");
+  const [selectedState, setSelectedState] = useState<string>("");
+  const [selectedDistrict, setSelectedDistrict] = useState<string>("");
+
   const [passes, setPasses] = useState<UserPassRow[]>([]);
   const [plans, setPlans] = useState<PassPlanRow[]>([]);
-  const [coupons, setCoupons] = useState<CouponRow[]>([]);
+  const [coupons, setCoupons] = useState<PassCouponRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
+  const [searchQuery, setSearchQuery] = useState("");
   const [stateFilter, setStateFilter] = useState("ALL");
   const [districtFilter, setDistrictFilter] = useState("ALL");
   const [examFilter, setExamFilter] = useState("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [newPlan, setNewPlan] = useState<PassPlanRow>({
-    name: "",
-    subtitle: "",
-    exam_scope: "All Bihar Exams",
-    price_inr: 149,
-    duration_hours: 720,
+
+  const [newPlan, setNewPlan] = useState({
+    code: "",
+    label: "",
+    days: 365,
+    price: 599,
+    original_price: 999,
+    badge: "",
     is_active: true,
   });
-  const [newCoupon, setNewCoupon] = useState<CouponRow>({
+
+  const [newCoupon, setNewCoupon] = useState({
     code: "",
-    discount_type: "percent",
+    discount_type: "percent" as "percent" | "flat",
     discount_value: 20,
     max_uses: 500,
     is_active: true,
   });
-  const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-  
+
+  const [editingCouponId, setEditingCouponId] = useState<string | null>(null);
+  const [editCouponData, setEditCouponData] = useState<Partial<PassCouponRow>>({});
+
+  const [feeSettings, setFeeSettings] = useState({
+    platform_fee_enabled: true,
+    platform_fee_amount: 5,
+    gst_enabled: true,
+    gst_percent: 18,
+  });
+
   const loadAll = async () => {
     setLoading(true);
     try {
-      const cachedPlans = localStorage.getItem("cb_pass_plans_v1");
-      if (cachedPlans) {
-        const parsed = JSON.parse(cachedPlans);
-        if (Array.isArray(parsed) && parsed.length > 0) setPlans(parsed);
-      }
-      const cachedCoupons = localStorage.getItem("cb_pass_coupons_v1");
-      if (cachedCoupons) {
-        const parsedC = JSON.parse(cachedCoupons);
-        if (Array.isArray(parsedC) && parsedC.length > 0) setCoupons(parsedC);
-      }
-    } catch {}
-
-    try {
       const res = await fetch("/api/pass-admin", { cache: "no-store" });
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json.passes)) setPasses(json.passes);
-        if (Array.isArray(json.plans) && json.plans.length > 0) {
-          setPlans(json.plans);
-          localStorage.setItem("cb_pass_plans_v1", JSON.stringify(json.plans));
-        }
-        if (Array.isArray(json.coupons) && json.coupons.length > 0) {
-          setCoupons(json.coupons);
-          localStorage.setItem("cb_pass_coupons_v1", JSON.stringify(json.coupons));
-        }
+      const data = await res.json();
+      setPasses(Array.isArray(data.passes) ? data.passes : []);
+      setPlans(Array.isArray(data.plans) ? data.plans : []);
+      setCoupons(Array.isArray(data.coupons) ? data.coupons : []);
+      if (data.feeSettings) {
+        setFeeSettings((prev) => ({ ...prev, ...data.feeSettings }));
       }
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      console.error("Failed to load admin pass data:", err);
     } finally {
       setLoading(false);
     }
   };
-useEffect(() => {
-  loadAll();
-},[]);
-  
-  useEffect(() => {
-    try { localStorage.setItem("cb_admin_active_tab", tab); } catch {}
-  }, [tab]);
 
-  
   useEffect(() => {
-    if (plans.length > 0) {
-      try { localStorage.setItem("cb_pass_plans_v1", JSON.stringify(plans)); } catch {}
-    }
+    loadAll();
+  }, []);
+
+  const planPriceMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    plans.forEach((p) => {
+      if (p.label) map[p.label.toLowerCase()] = Number(p.price) || 0;
+      if (p.code) map[p.code.toLowerCase()] = Number(p.price) || 0;
+    });
+    return map;
   }, [plans]);
 
-  useEffect(() => {
-    if (coupons.length > 0) {
-      try { localStorage.setItem("cb_pass_coupons_v1", JSON.stringify(coupons)); } catch {}
-    }
-  }, [coupons]);
-    
-  const states = useMemo(
-    () => Array.from(new Set(passes.map((x) => x.state).filter(Boolean))) as string[],
-    [passes]
-  );
-  const districts = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          passes
- .map((x) => x.district)
-            .filter(Boolean)
-        )
-      ) as string[],
-    [passes, stateFilter]
-  );
-  const exams = useMemo(
-    () => Array.from(new Set(passes.map((x) => x.exam_name).filter(Boolean))) as string[],
+  const getRowAmount = (row: UserPassRow) => {
+    if (typeof row.amount_paid === "number" && row.amount_paid > 0) return row.amount_paid;
+    const key = (row.pass_name || "").toLowerCase();
+    return planPriceMap[key] || 0;
+  };
+
+  const activePasses = useMemo(
+    () => passes.filter((p) => p.is_active !== false),
     [passes]
   );
 
+  const totalRevenue = useMemo(
+    () => activePasses.reduce((sum, r) => sum + getRowAmount(r), 0),
+    [activePasses, planPriceMap]
+  );
+
+  const stateStats = useMemo(() => {
+    const map: Record<string, { state: string; count: number; revenue: number; districts: Set<string> }> = {};
+    ALL_STATES_AZ.forEach((st) => {
+      map[st] = { state: st, count: 0, revenue: 0, districts: new Set<string>() };
+    });
+    activePasses.forEach((p) => {
+      const st = (p.state || "Unknown").trim();
+      if (!map[st]) {
+        map[st] = { state: st, count: 0, revenue: 0, districts: new Set<string>() };
+      }
+      map[st].count += 1;
+      map[st].revenue += getRowAmount(p);
+      if (p.district) map[st].districts.add(p.district.trim());
+    });
+    return Object.values(map).sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.state.localeCompare(b.state);
+    });
+  }, [activePasses, planPriceMap]);
+
+  const activeStatesCount = useMemo(
+    () => stateStats.filter((s) => s.count > 0).length,
+    [stateStats]
+  );
+
+  const districtStatsForSelectedState = useMemo(() => {
+    if (!selectedState) return [];
+    const baseList = INDIA_DATA[selectedState] || [];
+    const map: Record<string, { district: string; count: number; revenue: number }> = {};
+    baseList.forEach((d) => {
+      map[d] = { district: d, count: 0, revenue: 0 };
+    });
+    activePasses
+      .filter((p) => (p.state || "").trim().toLowerCase() === selectedState.toLowerCase())
+      .forEach((p) => {
+        const d = (p.district || "Other").trim();
+        if (!map[d]) map[d] = { district: d, count: 0, revenue: 0 };
+        map[d].count += 1;
+        map[d].revenue += getRowAmount(p);
+      });
+    return Object.values(map).sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.district.localeCompare(b.district);
+    });
+  }, [selectedState, activePasses, planPriceMap]);
+
+  const allDistrictsSummary = useMemo(() => {
+    const map: Record<string, { district: string; state: string; count: number; revenue: number }> = {};
+    activePasses.forEach((p) => {
+      const d = (p.district || "").trim();
+      const s = (p.state || "").trim();
+      if (!d) return;
+      const key = `${d}__${s}`;
+      if (!map[key]) map[key] = { district: d, state: s, count: 0, revenue: 0 };
+      map[key].count += 1;
+      map[key].revenue += getRowAmount(p);
+    });
+    return Object.values(map).sort((a, b) => b.count - a.count || a.district.localeCompare(b.district));
+  }, [activePasses, planPriceMap]);
+
+  const examSummary = useMemo(() => {
+    const map: Record<string, { exam: string; count: number; revenue: number }> = {};
+    activePasses.forEach((p) => {
+      const ex = (p.exam_name || "All Exams").trim();
+      if (!map[ex]) map[ex] = { exam: ex, count: 0, revenue: 0 };
+      map[ex].count += 1;
+      map[ex].revenue += getRowAmount(p);
+    });
+    return Object.values(map).sort((a, b) => b.count - a.count || a.exam.localeCompare(b.exam));
+  }, [activePasses, planPriceMap]);
+
+  const availableStatesFilter = useMemo(() => {
+    const set = new Set<string>(ALL_STATES_AZ);
+    passes.forEach((p) => {
+      if (p.state) set.add(p.state.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [passes]);
+
+  const availableDistrictsFilter = useMemo(() => {
+    const set = new Set<string>();
+    if (stateFilter !== "ALL" && INDIA_DATA[stateFilter]) {
+      INDIA_DATA[stateFilter].forEach((d) => set.add(d));
+    }
+    passes.forEach((p) => {
+      if (stateFilter === "ALL" || (p.state || "").trim() === stateFilter) {
+        if (p.district) set.add(p.district.trim());
+      }
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [passes, stateFilter]);
+
+  const availableExamsFilter = useMemo(() => {
+    const set = new Set<string>();
+    passes.forEach((p) => {
+      if (p.exam_name) set.add(p.exam_name.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [passes]);
+
   const filteredPasses = useMemo(() => {
-    return passes.filter((row) => {
-      if (stateFilter !== "ALL" && (row.state || "") !== stateFilter) return false;
-      if (districtFilter !== "ALL" && (row.district || "") !== districtFilter) return false;
-      if (examFilter !== "ALL" && (row.exam_name || "") !== examFilter) return false;
+    return passes.filter((p) => {
+      if (stateFilter !== "ALL" && (p.state || "").trim() !== stateFilter) return false;
+      if (districtFilter !== "ALL" && (p.district || "").trim() !== districtFilter) return false;
+      if (examFilter !== "ALL" && (p.exam_name || "").trim() !== examFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const hay = `${row.user_name || ""} ${row.user_email || ""} ${row.district || ""} ${row.pass_name || ""} ${row.exam_name || ""}`.toLowerCase();
+        const hay = `${p.user_name || ""} ${p.user_email || ""} ${p.state || ""} ${p.district || ""} ${p.exam_name || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }, [passes, stateFilter, districtFilter, examFilter, searchQuery]);
 
-  const districtSummary = useMemo(() => {
-    const map: Record<string, number> = {};
-    passes.forEach((p) => {
-      const key = p.district ? `${p.district} (${p.state || "India"})` : "Unknown Location";
-      map[key] = (map[key] || 0) + 1;
-    });
-    return Object.entries(map).sort((a, b) => b[1] - a[1]);
-  }, [passes]);  
-
-  
-  const handleAddPlan = async (e?: React.FormEvent) => {
-    if (e && typeof e.preventDefault === "function") e.preventDefault();
-    if (!newPlan.name.trim()) {
-      alert("कृपया पहले Pass Name भरें!");
-      return;
-    }
+  const handleAction = async (payload: Record<string, any>) => {
+    setSaving(true);
     try {
       const res = await fetch("/api/pass-admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ table: "pass_plans", payload: newPlan }),
+        body: JSON.stringify(payload),
       });
-      const json = await res.json();
       if (!res.ok) {
-        alert("Error: " + (json.error || "Save failed"));
-        return;
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Action failed");
+      } else {
+        await loadAll();
       }
-      if (Array.isArray(json.data) && json.data.length > 0) {
-        setPlans((prev) => [json.data[0], ...prev]);
-      }
-      setNewPlan({
-        name: "",
-        subtitle: "",
-        exam_scope: "All Bihar Exams",
-        price_inr: 149,
-        duration_hours: 720,
-        is_active: true,
-      });
-    } catch (err: unknown) {
-      alert("Network Error: " + String(err));
+    } catch (e) {
+      console.error(e);
+      alert("Network error");
+    } finally {
+      setSaving(false);
     }
   };
 
+  const handleAddPlan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPlan.code.trim() || !newPlan.label.trim()) return;
+    await handleAction({
+      action: "create_plan",
+      ...newPlan,
+      code: newPlan.code.trim().toUpperCase(),
+      label: newPlan.label.trim(),
+    });
+    setNewPlan({
+      code: "",
+      label: "",
+      days: 365,
+      price: 599,
+      original_price: 999,
+      badge: "",
+      is_active: true,
+    });
+  };
 
   const handleAddCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCoupon.code.trim()) return;
-    await fetch(`${sbUrl}/rest/v1/coupons`, {
-      method: "POST",
-      headers: {
-        apikey: sbKey,
-        Authorization: `Bearer ${sbKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ ...newCoupon, code: newCoupon.code.toUpperCase().trim() }),
+    await handleAction({
+      action: "create_coupon",
+      ...newCoupon,
+      code: newCoupon.code.trim().toUpperCase(),
     });
     setNewCoupon({
       code: "",
@@ -224,438 +519,655 @@ useEffect(() => {
       max_uses: 500,
       is_active: true,
     });
-    loadAll();
   };
 
+  const handleSaveCouponEdit = async (id: string) => {
+    await handleAction({
+      action: "update_coupon",
+      id,
+      ...editCouponData,
+      code: (editCouponData.code || "").trim().toUpperCase(),
+    });
+    setEditingCouponId(null);
+    setEditCouponData({});
+  };
+
+  const handleSaveFeeSettings = async () => {
+    await handleAction({
+      action: "update_fee_settings",
+      ...feeSettings,
+    });
+  };
+
+  const maxStateCount = useMemo(
+    () => Math.max(1, ...stateStats.map((s) => s.count)),
+    [stateStats]
+  );
+
+  const maxDistrictCount = useMemo(
+    () => Math.max(1, ...districtStatsForSelectedState.map((d) => d.count)),
+    [districtStatsForSelectedState]
+  );
+
+  if (loading) {
+    return (
+      <div className="p-6 text-center text-sm text-gray-500">
+        Loading Admin Pass Dashboard...
+      </div>
+    );
+  }
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5 shadow-sm">
-      <div className="flex flex-wrap justify-between items-center gap-3 border-b pb-3">
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-4">
         <div>
-          <h2 className="text-lg font-black text-slate-900">Pass & Student Location Analytics</h2>
-          <p className="text-xs text-slate-500">
-            किस राज्य व जिले के छात्र ने किस परीक्षा के लिए कौन-सा पास लिया है
+          <h1 className="text-2xl font-bold text-gray-900">Pass & Analytics Admin</h1>
+          <p className="text-xs text-gray-500 mt-0.5">
+            All-India District Analytics, Pass Plans, Coupons & Tax Controls
           </p>
         </div>
-        <div className="flex gap-2">
-          {(["students", "plans", "coupons"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize ${
-                tab === t ? "bg-[#0084FF] text-white" : "bg-slate-100 text-slate-700"
-              }`}
-            >
-              {t === "students" ? `Students (${passes.length})` : t === "plans" ? `Plans (${plans.length})` : `Coupons (${coupons.length})`}
-            </button>
-          ))}
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => {
+              setTab("students");
+              setDrillView("overview");
+              setSelectedState("");
+              setSelectedDistrict("");
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              tab === "students"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            Students & Analytics ({activePasses.length})
+          </button>
+          <button
+            onClick={() => setTab("plans")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              tab === "plans"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            Pass Plans ({plans.length})
+          </button>
+          <button
+            onClick={() => setTab("coupons")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              tab === "coupons"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            Coupons & Tax ({coupons.length})
+          </button>
         </div>
       </div>
 
       {tab === "students" && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="p-3 rounded-xl bg-blue-50 border border-blue-100">
-              <div className="text-[11px] font-bold text-blue-600">Total Active Passes</div>
-              <div className="text-xl font-black text-slate-900">{passes.length}</div>
-            </div>
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-              <div className="text-[11px] font-bold text-emerald-600">Top District</div>
-              <div className="text-sm font-black text-slate-900 truncate">
-                {districtSummary[0] ? `${districtSummary[0][0]} (${districtSummary[0][1]})` : "No Data"}
-              </div>
-            </div>
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-100">
-              <div className="text-[11px] font-bold text-amber-600">Total Districts</div>
-              <div className="text-xl font-black text-slate-900">{districts.length}</div>
-            </div>
-            <div className="p-3 rounded-xl bg-purple-50 border border-purple-100">
-              <div className="text-[11px] font-bold text-purple-600">Target Exams</div>
-              <div className="text-xl font-black text-slate-900">{exams.length}</div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input
-              type="text"
-              placeholder="Search student / district / exam..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="px-3 py-2 border rounded-lg text-xs"
-            />
-            <select
-              value={stateFilter}
-              onChange={(e) => {
-                setStateFilter(e.target.value);
-                setDistrictFilter("ALL");
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                setDrillView("overview");
+                setSelectedState("");
+                setSelectedDistrict("");
               }}
-              className="px-3 py-2 border rounded-lg text-xs"
+              className={`text-left p-4 rounded-xl border transition shadow-sm ${
+                drillView === "overview"
+                  ? "border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-200"
+                  : "border-gray-200 bg-white hover:border-indigo-300"
+              }`}
             >
-              <option value="ALL">All States</option>
-              {states.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-            <select
-              value={districtFilter}
-              onChange={(e) => setDistrictFilter(e.target.value)}
-              className="px-3 py-2 border rounded-lg text-xs"
-            >
-              <option value="ALL">All Districts</option>
-              {districts.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-            <select
-              value={examFilter}
-              onChange={(e) => setExamFilter(e.target.value)}
-              className="px-3 py-2 border rounded-lg text-xs"
-            >
-              <option value="ALL">All Exams</option>
-              {exams.map((ex) => (
-                <option key={ex} value={ex}>{ex}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="overflow-x-auto border rounded-xl">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 font-bold">
-                <tr>
-                  <th className="p-2.5">Student</th>
-                  <th className="p-2.5">State & District</th>
-                  <th className="p-2.5">Target Exam</th>
-                  <th className="p-2.5">Pass Purchased</th>
-                  <th className="p-2.5">Valid Till</th>
-                  <th className="p-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {loading ? (
-                  <tr><td colSpan={6} className="p-4 text-center text-slate-400">Loading data...</td></tr>
-                ) : filteredPasses.length === 0 ? (
-                  <tr><td colSpan={6} className="p-4 text-center text-slate-400">अभी कोई पास रिकॉर्ड नहीं है</td></tr>
-                ) : (
-                  filteredPasses.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      <td className="p-2.5">
-                        <div className="font-bold text-slate-900">{row.user_name || "Student"}</div>
-                        <div className="text-[11px] text-slate-500">{row.user_email || row.user_id}</div>
-                      </td>
-                      <td className="p-2.5">
-                        <span className="font-bold text-slate-800">{row.district || "—"}</span>
-                        <div className="text-[11px] text-slate-500">{row.state || "—"}</div>
-                      </td>
-                      <td className="p-2.5 font-semibold text-blue-700">{row.exam_name || "All Exams"}</td>
-                      <td className="p-2.5 font-bold">{row.pass_name || "Pass"}</td>
-                      <td className="p-2.5 text-slate-600">
-                        {row.expires_at ? new Date(row.expires_at).toLocaleDateString("en-IN") : "—"}
-                      </td>
-                      <td className="p-2.5">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
-                          {row.is_active ? "Active" : "Expired"}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {tab === "plans" && (
-        <div className="space-y-4">     
-          <div className="bg-slate-50 p-3 rounded-xl border space-y-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 mr-1">Quick Preset:</span>
-              {[
-                { label: "1 Day", name: "1 Day Trial Pass", price: 19, hours: 24 },
-                { label: "Weekly (7d)", name: "Weekly Pro Pass", price: 49, hours: 168 },
-                { label: "Monthly (30d)", name: "Monthly Pro Pass", price: 149, hours: 720 },
-                { label: "Quarterly (90d)", name: "Quarterly Pro Pass", price: 299, hours: 2160 },
-                { label: "Half-Yearly (180d)", name: "Half-Yearly Pro Pass", price: 449, hours: 4320 },
-                { label: "Yearly (365d)", name: "Yearly All-Exam Pass", price: 599, hours: 8760 },
-                { label: "18 Months (540d)", name: "18 Months Super Pass", price: 799, hours: 12960 },
-                { label: "2 Years (730d)", name: "2 Years Master Pass", price: 999, hours: 17520 },
-                { label: "Custom", name: "", price: 99, hours: 48 },
-              ].map((p) => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() =>
-                    setNewPlan({
-                      ...newPlan,
-                      name: p.name || newPlan.name,
-                      price_inr: p.price,
-                      duration_hours: p.hours,
-                    })
-                  }
-                  className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-slate-200 hover:border-[#0084FF] hover:text-[#0084FF] active:bg-blue-50"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
-              <input
-                type="text"
-                placeholder="Pass Name (e.g. Monthly Pro)"
-                value={newPlan.name}
-                onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
-                className="px-3 py-2 border rounded-lg text-xs font-semibold bg-white"
-              />
-              <input
-                type="text"
-                placeholder="Exam Scope (e.g. All Bihar Exams)"
-                value={newPlan.exam_scope}
-                onChange={(e) => setNewPlan({ ...newPlan, exam_scope: e.target.value })}
-                className="px-3 py-2 border rounded-lg text-xs bg-white"
-              />
-              <input
-                type="number"
-                placeholder="Price (₹)"
-                value={newPlan.price_inr}
-                onChange={(e) => setNewPlan({ ...newPlan, price_inr: Number(e.target.value) })}
-                className="px-3 py-2 border rounded-lg text-xs font-bold bg-white"
-              />
-              <input
-                type="number"
-                placeholder="Hours (24=1d, 720=30d)"
-                value={newPlan.duration_hours}
-                onChange={(e) => setNewPlan({ ...newPlan, duration_hours: Number(e.target.value) })}
-                className="px-3 py-2 border rounded-lg text-xs bg-white"
-              />
-              <button
-                type="button"
-                onClick={(e) => handleAddPlan(e as unknown as React.FormEvent)}
-                className="bg-[#0084FF] active:bg-blue-700 text-white font-bold rounded-lg text-xs py-2.5 cursor-pointer"
-              >
-                + Create Pass
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {plans.map((pl) => {
-              const hrs = pl.duration_hours || 720;
-              const validityText = hrs < 24 ? `${hrs} Hours` : `${Math.round(hrs / 24)} Days (${hrs}h)`;
-              return (
-                <div key={pl.id} className="p-3 border rounded-xl bg-white shadow-sm flex flex-col justify-between gap-2">
-                  <div className="flex justify-between items-start gap-2">
-                    <div>
-                      <div className="font-bold text-xs text-slate-900">{pl.name}</div>
-                      <div className="text-[11px] text-slate-500">
-                        {pl.exam_scope || "All Bihar Exams"} • {validityText}
-                      </div>
-                    </div>
-                    <div className="font-black text-sm text-[#0084FF]">₹{pl.price_inr}</div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const nextName = window.prompt("Edit Pass Name:", pl.name);
-                        if (nextName === null) return;
-                        const nextScope = window.prompt("Edit Exam Scope:", pl.exam_scope || "All Bihar Exams");
-                        if (nextScope === null) return;
-                        const nextPrice = window.prompt("Edit Price (₹):", String(pl.price_inr));
-                        if (nextPrice === null) return;
-                        const nextHours = window.prompt("Edit Hours (24=1d, 168=7d, 720=30d, 8760=365d, 12960=18m, 17520=2y):", String(hrs));
-                        if (nextHours === null) return;
-                        const updated = {
-                          name: nextName.trim() || pl.name,
-                          exam_scope: nextScope.trim() || "All Bihar Exams",
-                          price_inr: Number(nextPrice) || pl.price_inr,
-                          duration_hours: Number(nextHours) || hrs,
-                        };
-                        setPlans((prev) => prev.map((item) => (item.id === pl.id ? { ...item, ...updated } : item)));
-                        await fetch("/api/pass-admin", {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ table: "pass_plans", id: pl.id, payload: updated }),
-                        });
-                      }}
-                      className="flex-1 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold active:bg-amber-100"
-                    >
-                      ✏️ Edit / Customize
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (!window.confirm(`Delete "${pl.name}"?`)) return;
-                        setPlans((prev) => prev.filter((item) => item.id !== pl.id));
-                        await fetch("/api/pass-admin", {
-                          method: "DELETE",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ table: "pass_plans", id: pl.id }),
-                        });
-                      }}
-                      className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold active:bg-rose-100"
-                    >
-                      🗑️
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {tab === "coupons" && (
-        <div className="space-y-4">
-          <form onSubmit={handleAddCoupon} className="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl">
-            <input
-              type="text"
-              required
-              placeholder="Code (e.g. BPSC20)"
-              value={newCoupon.code}
-              onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })}
-              className="px-3 py-2 border rounded-lg text-xs uppercase"
-            />
-            <select
-              value={newCoupon.discount_type}
-              onChange={(e) => setNewCoupon({ ...newCoupon, discount_type: e.target.value as "percent" | "flat" })}
-              className="px-3 py-2 border rounded-lg text-xs"
-            >
-              <option value="percent">Percent (%)</option>
-              <option value="flat">Flat (₹)</option>
-            </select>
-            <input
-              type="number"
-              required
-              placeholder="Discount Value"
-              value={newCoupon.discount_value}
-              onChange={(e) => setNewCoupon({ ...newCoupon, discount_value: Number(e.target.value) })}
-              className="px-3 py-2 border rounded-lg text-xs"
-            />
-            <button type="submit" className="bg-[#0084FF] text-white font-bold rounded-lg text-xs py-2">
-              + Add Coupon
+              <div className="text-xs font-medium text-gray-500">Total Active Passes</div>
+              <div className="text-2xl font-extrabold text-gray-900 mt-1">
+                {activePasses.length}
+              </div>
+              <div className="text-[11px] text-indigo-600 font-medium mt-1">
+                Click for Overview & List →
+              </div>
             </button>
-          </form>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {coupons.map((c) => (
-              <div key={c.id} className="p-3 border rounded-xl bg-white shadow-sm flex flex-col justify-between gap-2">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <div className="font-black text-xs text-emerald-700">{c.code}</div>
-                    <div className="text-[11px] text-slate-500">Used: {c.used_count || 0} / {c.max_uses || 100}</div>
-                  </div>
-                  <div className="font-bold text-xs">
-                    {c.discount_type === "percent" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const nextCode = window.prompt("Edit Coupon Code:", c.code);
-                      if (nextCode === null) return;
-                      const nextVal = window.prompt("Edit Discount Value:", String(c.discount_value));
-                      if (nextVal === null) return;
-                      const nextMax = window.prompt("Edit Max Uses:", String(c.max_uses || 100));
-                      if (nextMax === null) return;
-                      const updated = {
-                        code: nextCode.trim().toUpperCase() || c.code,
-                        discount_value: Number(nextVal) || c.discount_value,
-                        max_uses: Number(nextMax) || c.max_uses || 100,
-                      };
-                      setCoupons((prev) => prev.map((item) => (item.id === c.id ? { ...item, ...updated } : item)));
-                      await fetch("/api/pass-admin", {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ table: "pass_coupons", id: c.id, payload: updated }),
-                      });
-                    }}
-                    className="flex-1 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[11px]"
-                  >
-                    ✏️ Edit / Customize
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!window.confirm(`Delete coupon "${c.code}"?`)) return;
-                      setCoupons((prev) => prev.filter((item) => item.id !== c.id));
-                      await fetch("/api/pass-admin", {
-                        method: "DELETE",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ table: "pass_coupons", id: c.id }),
-                      });
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-bold text-[11px]"
-                  >
-                    🗑️
-                  </button>
-                </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDrillView("states");
+                setSelectedState("");
+                setSelectedDistrict("");
+              }}
+              className={`text-left p-4 rounded-xl border transition shadow-sm ${
+                drillView === "states"
+                  ? "border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-200"
+                  : "border-gray-200 bg-white hover:border-emerald-300"
+              }`}
+            >
+              <div className="text-xs font-medium text-gray-500">Total Revenue & Active States</div>
+              <div className="text-2xl font-extrabold text-emerald-700 mt-1">
+                ₹{totalRevenue.toLocaleString("en-IN")}
               </div>
-            ))}
+              <div className="text-[11px] text-emerald-700 font-medium mt-1">
+                {activeStatesCount} / {ALL_STATES_AZ.length} States Active • Click Graph →
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDrillView("districts");
+                setSelectedState("");
+                setSelectedDistrict("");
+              }}
+              className={`text-left p-4 rounded-xl border transition shadow-sm ${
+                drillView === "districts"
+                  ? "border-amber-500 bg-amber-50/60 ring-2 ring-amber-200"
+                  : "border-gray-200 bg-white hover:border-amber-300"
+              }`}
+            >
+              <div className="text-xs font-medium text-gray-500">Districts Covered</div>
+              <div className="text-2xl font-extrabold text-amber-700 mt-1">
+                {allDistrictsSummary.length}
+              </div>
+              <div className="text-[11px] text-amber-700 font-medium mt-1">
+                Click for District-wise Breakdown →
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDrillView("exams");
+                setSelectedState("");
+                setSelectedDistrict("");
+              }}
+              className={`text-left p-4 rounded-xl border transition shadow-sm ${
+                drillView === "exams"
+                  ? "border-purple-500 bg-purple-50/60 ring-2 ring-purple-200"
+                  : "border-gray-200 bg-white hover:border-purple-300"
+              }`}
+            >
+              <div className="text-xs font-medium text-gray-500">Exams Covered</div>
+              <div className="text-2xl font-extrabold text-purple-700 mt-1">
+                {examSummary.length}
+              </div>
+              <div className="text-[11px] text-purple-700 font-medium mt-1">
+                Click for Exam-wise Passes & ₹ →
+              </div>
+            </button>
           </div>
 
-          <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="font-black text-xs text-slate-800">⚙️ Platform Fee & GST Settings (Editable & Customizable)</div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">Live Checkout Control</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">Platform Fee (₹)</label>
-                <input
-                  id="adminPlatformFeeInput"
-                  type="number"
-                  defaultValue={typeof window !== "undefined" ? localStorage.getItem("cb_platform_fee") || "5" : "5"}
-                  className="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white"
-                />
+          {drillView === "states" && (
+            <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">
+                    {selectedState
+                      ? `${selectedState} — All Districts (${districtStatsForSelectedState.length})`
+                      : `All India State-wise Passes & Revenue (${ALL_STATES_AZ.length} States/UTs)`}
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    {selectedState
+                      ? "Click any district bar to inspect students from that district"
+                      : "Click any state bar to open its complete district-wise breakdown"}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {selectedDistrict && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDistrict("")}
+                      className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                    >
+                      ← Back to {selectedState} Districts
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedDistrict) {
+                        setSelectedDistrict("");
+                      } else if (selectedState) {
+                        setSelectedState("");
+                      } else {
+                        setDrillView("overview");
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 border border-indigo-200"
+                  >
+                    ← Back
+                  </button>
+                </div>
               </div>
-              <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">GST Percentage (%)</label>
-                <input
-                  id="adminGstPercentInput"
-                  type="number"
-                  defaultValue={typeof window !== "undefined" ? localStorage.getItem("cb_gst_percent") || "18" : "18"}
-                  className="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white"
-                />
-              </div>
-              <div className="flex gap-2">
+
+              {!selectedState && (
+                <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                  {stateStats.map((st) => {
+                    const widthPct = Math.round((st.count / maxStateCount) * 100);
+                    return (
+                      <button
+                        key={st.state}
+                        type="button"
+                        onClick={() => {
+                          setSelectedState(st.state);
+                          setSelectedDistrict("");
+                        }}
+                        className="w-full text-left p-2.5 rounded-lg border border-gray-100 hover:border-indigo-300 hover:bg-indigo-50/40 transition"
+                      >
+                        <div className="flex items-center justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                          <span>
+                            {st.state}{" "}
+                            <span className="text-[11px] font-normal text-gray-500">
+                              ({st.districts.size} active districts)
+                            </span>
+                          </span>
+                          <span className="flex items-center gap-3">
+                            <span className="text-indigo-700 font-bold">{st.count} Passes</span>
+                            <span className="text-emerald-700 font-bold">
+                              ₹{st.revenue.toLocaleString("en-IN")}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all"
+                            style={{ width: `${st.count > 0 ? Math.max(widthPct, 3) : 0}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedState && !selectedDistrict && (
+                <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                  {districtStatsForSelectedState.map((d) => {
+                    const widthPct = Math.round((d.count / maxDistrictCount) * 100);
+                    return (
+                      <button
+                        key={d.district}
+                        type="button"
+                        onClick={() => setSelectedDistrict(d.district)}
+                        className="w-full text-left p-2.5 rounded-lg border border-gray-100 hover:border-amber-300 hover:bg-amber-50/40 transition"
+                      >
+                        <div className="flex items-center justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                          <span>{d.district}</span>
+                          <span className="flex items-center gap-3">
+                            <span className="text-indigo-700 font-bold">{d.count} Passes</span>
+                            <span className="text-emerald-700 font-bold">
+                              ₹{d.revenue.toLocaleString("en-IN")}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all"
+                            style={{ width: `${d.count > 0 ? Math.max(widthPct, 3) : 0}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedState && selectedDistrict && (
+                <div className="space-y-3">
+                  <div className="text-sm font-bold text-gray-800">
+                    Students in {selectedDistrict}, {selectedState}
+                  </div>
+                  <div className="overflow-x-auto border rounded-lg">
+                    <table className="min-w-full text-xs">
+                      <thead className="bg-gray-50 text-gray-600">
+                        <tr>
+                          <th className="p-2.5 text-left">Student</th>
+                          <th className="p-2.5 text-left">Exam</th>
+                          <th className="p-2.5 text-left">Pass</th>
+                          <th className="p-2.5 text-left">Paid</th>
+                          <th className="p-2.5 text-left">Expires</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {activePasses
+                          .filter(
+                            (p) =>
+                              (p.state || "").trim().toLowerCase() === selectedState.toLowerCase() &&
+                              (p.district || "").trim().toLowerCase() === selectedDistrict.toLowerCase()
+                          )
+                          .map((p) => (
+                            <tr key={p.id}>
+                              <td className="p-2.5">
+                                <div className="font-semibold text-gray-900">{p.user_name || "Student"}</div>
+                                <div className="text-gray-500">{p.user_email}</div>
+                              </td>
+                              <td className="p-2.5">{p.exam_name || "All Exams"}</td>
+                              <td className="p-2.5 font-medium">{p.pass_name}</td>
+                              <td className="p-2.5 font-bold text-emerald-700">₹{getRowAmount(p)}</td>
+                              <td className="p-2.5 text-gray-500">
+                                {p.expires_at ? new Date(p.expires_at).toLocaleDateString("en-IN") : "-"}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 border-t flex justify-end">
                 <button
                   type="button"
                   onClick={() => {
-                    const feeVal = (document.getElementById("adminPlatformFeeInput") as HTMLInputElement)?.value || "0";
-                    const gstVal = (document.getElementById("adminGstPercentInput") as HTMLInputElement)?.value || "18";
-                    const currGst = localStorage.getItem("cb_gst_enabled") === "true";
-                    const nextGst = !currGst;
-                    localStorage.setItem("cb_platform_fee", feeVal);
-                    localStorage.setItem("cb_gst_percent", gstVal);
-                    localStorage.setItem("cb_gst_enabled", String(nextGst));
-                    alert(`GST अब ${nextGst ? "ON (" + gstVal + "%)" : "OFF"} कर दिया गया है और Platform Fee ₹${feeVal} सेव है!`);
+                    if (selectedDistrict) {
+                      setSelectedDistrict("");
+                    } else if (selectedState) {
+                      setSelectedState("");
+                    } else {
+                      setDrillView("overview");
+                    }
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+                  className="px-4 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
                 >
-                  🔄 Toggle GST ON/OFF
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const feeVal = (document.getElementById("adminPlatformFeeInput") as HTMLInputElement)?.value || "0";
-                    const gstVal = (document.getElementById("adminGstPercentInput") as HTMLInputElement)?.value || "18";
-                    localStorage.setItem("cb_platform_fee", feeVal);
-                    localStorage.setItem("cb_gst_percent", gstVal);
-                    alert(`सेव हो गया! Platform Fee: ₹${feeVal} | GST: ${localStorage.getItem("cb_gst_enabled") === "true" ? "ON (" + gstVal + "%)" : "OFF"}`);
-                  }}
-                  className="py-2 px-3 rounded-xl bg-[#0084FF] text-white font-bold text-xs"
-                >
-                  💾 Save
+                  ← Back
                 </button>
               </div>
             </div>
+          )}
+
+          {drillView === "districts" && (
+            <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Active Districts Breakdown ({allActiveDistrictStats.length} Districts)
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    Click any district to inspect students from that district
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrillView("overview")}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 border border-indigo-200"
+                >
+                  ← Back
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[520px] overflow-y-auto pr-1">
+                {allActiveDistrictStats.map((d) => (
+                  <button
+                    key={`${d.state}-${d.district}`}
+                    type="button"
+                    onClick={() => {
+                      setSelectedState(d.state);
+                      setSelectedDistrict(d.district);
+                      setDrillView("states");
+                    }}
+                    className="text-left p-3 rounded-lg border border-gray-200 hover:border-amber-400 hover:bg-amber-50/40 transition"
+                  >
+                    <div className="font-bold text-sm text-gray-900">{d.district}</div>
+                    <div className="text-xs text-gray-500 mb-2">{d.state}</div>
+                    <div className="flex items-center justify-between text-xs font-semibold">
+                      <span className="text-indigo-700">{d.count} Passes</span>
+                      <span className="text-emerald-700">₹{d.revenue.toLocaleString("en-IN")}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-2 border-t flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setDrillView("overview")}
+                  className="px-4 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                >
+                  ← Back
+                </button>
+              </div>
+            </div>
+          )}
+
+          {drillView === "exams" && (
+            <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">
+                    {selectedExam
+                      ? `${selectedExam} — Active Pass Holders`
+                      : `Exam-wise Active Passes (${examStats.length} Exams)`}
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    {selectedExam
+                      ? "Showing all students with an active pass for this exam"
+                      : "Click any exam card to view its active pass holders"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selectedExam) {
+                      setSelectedExam("");
+                    } else {
+                      setDrillView("overview");
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 border border-indigo-200"
+                >
+                  ← Back
+                </button>
+              </div>
+
+              {!selectedExam ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[520px] overflow-y-auto pr-1">
+                  {examStats.map((ex) => (
+                    <button
+                      key={ex.exam}
+                      type="button"
+                      onClick={() => setSelectedExam(ex.exam)}
+                      className="text-left p-3.5 rounded-lg border border-gray-200 hover:border-purple-400 hover:bg-purple-50/40 transition"
+                    >
+                      <div className="font-bold text-sm text-gray-900 mb-2">{ex.exam}</div>
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <span className="text-purple-700">{ex.count} Passes</span>
+                        <span className="text-emerald-700">₹{ex.revenue.toLocaleString("en-IN")}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="overflow-x-auto border rounded-lg">
+                  <table className="min-w-full text-xs">
+                    <thead className="bg-gray-50 text-gray-600">
+                      <tr>
+                        <th className="p-2.5 text-left">Student</th>
+                        <th className="p-2.5 text-left">State / District</th>
+                        <th className="p-2.5 text-left">Pass</th>
+                        <th className="p-2.5 text-left">Paid</th>
+                        <th className="p-2.5 text-left">Expires</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {activePasses
+                        .filter((p) => (p.exam_name || "All Exams").trim() === selectedExam)
+                        .map((p) => (
+                          <tr key={p.id}>
+                            <td className="p-2.5">
+                              <div className="font-semibold text-gray-900">{p.user_name || "Student"}</div>
+                              <div className="text-gray-500">{p.user_email}</div>
+                            </td>
+                            <td className="p-2.5">
+                              {p.district || "-"}, {p.state || "-"}
+                            </td>
+                            <td className="p-2.5 font-medium">{p.pass_name}</td>
+                            <td className="p-2.5 font-bold text-emerald-700">₹{getRowAmount(p)}</td>
+                            <td className="p-2.5 text-gray-500">
+                              {p.expires_at ? new Date(p.expires_at).toLocaleDateString("en-IN") : "-"}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <div className="pt-2 border-t flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selectedExam) {
+                      setSelectedExam("");
+                    } else {
+                      setDrillView("overview");
+                    }
+                  }}
+                  className="px-4 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                >
+                  ← Back
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">
+                  All Pass Holders ({filteredPasses.length})
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Search or filter students by state, exam, or pass details
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search name, email, district..."
+                  className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-indigo-500"
+                />
+
+                <select
+                  value={selectedState}
+                  onChange={(e) => setSelectedState(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white"
+                >
+                  <option value="">All States</option>
+                  {ALL_STATES_AZ.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={selectedExam}
+                  onChange={(e) => setSelectedExam(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white"
+                >
+                  <option value="">All Exams</option>
+                  {examStats.map((ex) => (
+                    <option key={ex.exam} value={ex.exam}>
+                      {ex.exam}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {filteredPasses.length === 0 ? (
+              <div className="text-center py-8 text-xs text-gray-500">
+                No pass records found matching your filters.
+              </div>
+            ) : (
+              <div className="overflow-x-auto border rounded-lg">
+                <table className="min-w-full text-xs">
+                  <thead className="bg-gray-50 text-gray-600">
+                    <tr>
+                      <th className="p-2.5 text-left">Student</th>
+                      <th className="p-2.5 text-left">Location</th>
+                      <th className="p-2.5 text-left">Exam & Pass</th>
+                      <th className="p-2.5 text-left">Amount</th>
+                      <th className="p-2.5 text-left">Status & Expiry</th>
+                      <th className="p-2.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {filteredPasses.map((p) => {
+                      const isActive = isRowActive(p);
+                      return (
+                        <tr key={p.id} className="hover:bg-gray-50">
+                          <td className="p-2.5">
+                            <div className="font-semibold text-gray-900">
+                              {p.user_name || "Student"}
+                            </div>
+                            <div className="text-gray-500">{p.user_email}</div>
+                            {p.user_phone && (
+                              <div className="text-gray-400 text-[11px]">{p.user_phone}</div>
+                            )}
+                          </td>
+                          <td className="p-2.5">
+                            <div className="font-medium text-gray-800">{p.district || "-"}</div>
+                            <div className="text-gray-500">{p.state || "-"}</div>
+                          </td>
+                          <td className="p-2.5">
+                            <div className="font-semibold text-indigo-700">
+                              {p.exam_name || "All Exams"}
+                            </div>
+                            <div className="text-gray-700">{p.pass_name}</div>
+                          </td>
+                          <td className="p-2.5 font-bold text-emerald-700">
+                            ₹{getRowAmount(p)}
+                          </td>
+                          <td className="p-2.5">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                                isActive
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : "bg-red-100 text-red-700"
+                              }`}
+                            >
+                              {isActive ? "Active" : "Expired / Inactive"}
+                            </span>
+                            <div className="text-gray-500 mt-1">
+                              Exp:{" "}
+                              {p.expires_at
+                                ? new Date(p.expires_at).toLocaleDateString("en-IN")
+                                : "-"}
+                            </div>
+                          </td>
+                          <td className="p-2.5 text-right">
+                            {isActive && (
+                              <button
+                                type="button"
+                                onClick={() => handleRevokePass(p.id)}
+                                className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold border border-red-200"
+                              >
+                                Revoke
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        </div>
+        </>
       )}
     </div>
   );
 }
 
+          
+          
+  
+    
+  
