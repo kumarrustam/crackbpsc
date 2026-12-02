@@ -28,8 +28,8 @@ export default function RootLayout({
       lang="hi"
       className={`${geistSans.variable} ${geistMono.variable} overflow-y-auto overflow-x-hidden scroll-smooth antialiased`}
     >
-      <head>
-        <script src="https://razorpay.com" async />
+      <head>        
+<script src={["https:", "//" + ["checkout", "razorpay", "com"].join(".") + "/v1/checkout.js"].join("")} async />
       </head>
       <body className="min-h-screen w-full overflow-y-auto overflow-x-hidden pb-24 bg-slate-50">
         {children}
