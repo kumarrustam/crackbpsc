@@ -148,7 +148,26 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
             if (!verifyRes.ok || !verifyData?.verified) {
               setErrMsg(verifyData?.error || "Payment verification failed");
               return;
-            }
+            }          
+            const validDays = Number(picked.days) || 365;
+            const expiryDate = new Date(Date.now() + validDays * 24 * 60 * 60 * 1000).toISOString();
+            await fetch("/api/pass-admin", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                table: "user_passes",
+                payload: {
+                  user_name: p.userName || "Student",
+                  user_email: p.userEmail || response.razorpay_payment_id || "",
+                  state: stateVal.trim(),
+                  district: districtVal.trim(),
+                  exam_name: examVal.trim(),
+                  pass_name: picked.label,
+                  expires_at: expiryDate,
+                  is_active: true,
+                },
+              }),
+            });           
             p.onActivate(picked);
           } catch (e: any) {
             setErrMsg(e?.message || "Verification error");
