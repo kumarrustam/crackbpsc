@@ -96,8 +96,13 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
     } catch {
       setCouponMsg("कूपन चेक नहीं हो पाया");
     }
-  };
-  const finalPrice = Math.max(1, picked.price - discountAmt);
+  };  
+  const baseAfterDiscount = Math.max(1, picked.price - discountAmt);
+  const platformFee = typeof window !== "undefined" ? Number(localStorage.getItem("cb_platform_fee") ?? 5) : 5;
+  const gstEnabled = typeof window !== "undefined" ? localStorage.getItem("cb_gst_enabled") === "true" : false;
+  const gstPercent = typeof window !== "undefined" ? Number(localStorage.getItem("cb_gst_percent") ?? 18) : 18;
+  const gstAmount = gstEnabled ? Math.round((baseAfterDiscount + platformFee) * (gstPercent / 100)) : 0;
+  const finalPrice = baseAfterDiscount + platformFee + gstAmount;
   const handlePay = async () => {
     if (!stateVal.trim() || !districtVal.trim() || !examVal.trim()) {
       setErrMsg("कृपया राज्य, जिला और लक्ष्य परीक्षा भरें (Mandatory)");
@@ -261,7 +266,34 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
 
         {couponMsg && <div className="mt-2 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-1.5">{couponMsg}</div>}
         {errMsg && <div className="mt-2 text-xs text-red-300 bg-red-500/15 border border-red-500/40 rounded-xl p-2.5">{errMsg}</div>}
-
+        <div className="mt-3 p-3 rounded-2xl bg-slate-900/90 border border-amber-400/30 space-y-1 text-xs">
+          <div className="flex justify-between text-slate-300">
+            <span>Pass Price ({picked.label})</span>
+            <span>₹{picked.price}</span>
+          </div>
+          {discountAmt > 0 && (
+            <div className="flex justify-between text-emerald-400 font-semibold">
+              <span>Coupon Discount ({couponCode})</span>
+              <span>- ₹{discountAmt}</span>
+            </div>
+          )}
+          {platformFee > 0 && (
+            <div className="flex justify-between text-slate-300">
+              <span>Platform Fee</span>
+              <span>+ ₹{platformFee}</span>
+            </div>
+          )}
+          {gstEnabled && gstAmount > 0 && (
+            <div className="flex justify-between text-slate-300">
+              <span>GST ({gstPercent}%)</span>
+              <span>+ ₹{gstAmount}</span>
+            </div>
+          )}
+          <div className="border-t border-white/10 pt-1.5 mt-1 flex justify-between font-black text-sm text-amber-400">
+            <span>Total Payable</span>
+            <span>₹{finalPrice}</span>
+          </div>
+        </div>
         <button type="button" disabled={loading} onClick={handlePay} className="mt-4 w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/25 transition-transform active:scale-95 disabled:opacity-60">
           {loading ? "Processing Payment..." : `🚀 Pay ₹${finalPrice} & Unlock Pass Now →`}
         </button>
