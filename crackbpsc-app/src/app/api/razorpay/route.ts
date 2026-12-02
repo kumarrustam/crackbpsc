@@ -23,9 +23,8 @@ export async function POST(req: Request) {
     if (!amountInRupees || amountInRupees < 1 || amountInRupees > 50000) {
       return NextResponse.json({ error: "Invalid payment amount" }, { status: 400 });
     }
-
-    const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-    const res = await fetch("https://razorpay.com", {
+const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");    
+const res = await fetch("https://razorpay.com", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
       body: JSON.stringify({
