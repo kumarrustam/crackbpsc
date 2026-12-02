@@ -1,5 +1,3 @@
-
-  
 import { NextResponse } from "next/server";
 
 const SB_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
@@ -72,4 +70,43 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  const { table, id, payload } = await req.json();
+  if (!SB_URL || !SB_KEY) {
+    return NextResponse.json({ error: "Supabase URL/Key missing" }, { status: 500 });
+  }
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(payload),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      return NextResponse.json({ error: `Supabase error (${res.status}): ${text}` }, { status: res.status });
+    }
+    return NextResponse.json({ data: text ? JSON.parse(text) : [] });
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || "Update failed" }, { status: 500 });
+  }
+}
 
+export async function DELETE(req: Request) {
+  const { table, id } = await req.json();
+  if (!SB_URL || !SB_KEY) {
+    return NextResponse.json({ error: "Supabase URL/Key missing" }, { status: 500 });
+  }
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method: "DELETE",
+      headers,
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      return NextResponse.json({ error: `Supabase error (${res.status}): ${text}` }, { status: res.status });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || "Delete failed" }, { status: 500 });
+  }
+}
