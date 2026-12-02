@@ -256,7 +256,7 @@ const INDIA_DATA: Record<string, string[]> = {
 
 const ALL_STATES_AZ = Object.keys(INDIA_DATA).sort((a, b) => a.localeCompare(b));
 
-export default function AdminPassDashboard() {
+export function AdminPassDashboard() {
   const [tab, setTab] = useState<"students" | "plans" | "coupons">("students");
   const [drillView, setDrillView] = useState<"overview" | "states" | "districts" | "exams">("overview");
   const [selectedState, setSelectedState] = useState<string>("");
