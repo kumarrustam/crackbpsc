@@ -1160,9 +1160,6 @@ export default function AdminPassDashboard() {
               </div>
             )}
           </div>
-        
-            )}
-          </div>
         )}
     </div>
   );
