@@ -101,7 +101,9 @@ export function AdminPassDashboard() {
       setLoading(false);
     }
   };
-
+useEffect(() => {
+  loadAll();
+},[]);
   useEffect(() => {
     if (plans.length > 0) {
       try { localStorage.setItem("cb_pass_plans_v1", JSON.stringify(plans)); } catch {}
