@@ -537,24 +537,125 @@ useEffect(() => {
               + Add Coupon
             </button>
           </form>
-
+          
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {coupons.map((c) => (
-              <div key={c.id} className="p-3 border rounded-xl flex justify-between items-center">
-                <div>
-                  <div className="font-black text-xs text-emerald-700">{c.code}</div>
-                  <div className="text-[11px] text-slate-500">Used: {c.used_count || 0} / {c.max_uses}</div>
+              <div key={c.id} className="p-3 border rounded-xl bg-white shadow-sm flex flex-col justify-between gap-2">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="font-black text-xs text-emerald-700">{c.code}</div>
+                    <div className="text-[11px] text-slate-500">Used: {c.used_count || 0} / {c.max_uses || 100}</div>
+                  </div>
+                  <div className="font-bold text-xs">
+                    {c.discount_type === "percent" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`}
+                  </div>
                 </div>
-                <div className="font-bold text-xs">
-                  {c.discount_type === "percent" ? `${c.discount_value}% OFF` : `₹${c.discount_value} OFF`}
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const nextCode = window.prompt("Edit Coupon Code:", c.code);
+                      if (nextCode === null) return;
+                      const nextVal = window.prompt("Edit Discount Value:", String(c.discount_value));
+                      if (nextVal === null) return;
+                      const nextMax = window.prompt("Edit Max Uses:", String(c.max_uses || 100));
+                      if (nextMax === null) return;
+                      const updated = {
+                        code: nextCode.trim().toUpperCase() || c.code,
+                        discount_value: Number(nextVal) || c.discount_value,
+                        max_uses: Number(nextMax) || c.max_uses || 100,
+                      };
+                      setCoupons((prev) => prev.map((item) => (item.id === c.id ? { ...item, ...updated } : item)));
+                      await fetch("/api/pass-admin", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ table: "pass_coupons", id: c.id, payload: updated }),
+                      });
+                    }}
+                    className="flex-1 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[11px]"
+                  >
+                    ✏️ Edit / Customize
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(`Delete coupon "${c.code}"?`)) return;
+                      setCoupons((prev) => prev.filter((item) => item.id !== c.id));
+                      await fetch("/api/pass-admin", {
+                        method: "DELETE",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ table: "pass_coupons", id: c.id }),
+                      });
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-bold text-[11px]"
+                  >
+                    🗑️
+                  </button>
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="font-black text-xs text-slate-800">⚙️ Platform Fee & GST Settings (Editable & Customizable)</div>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">Live Checkout Control</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">Platform Fee (₹)</label>
+                <input
+                  id="adminPlatformFeeInput"
+                  type="number"
+                  defaultValue={typeof window !== "undefined" ? localStorage.getItem("cb_platform_fee") || "5" : "5"}
+                  className="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">GST Percentage (%)</label>
+                <input
+                  id="adminGstPercentInput"
+                  type="number"
+                  defaultValue={typeof window !== "undefined" ? localStorage.getItem("cb_gst_percent") || "18" : "18"}
+                  className="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const feeVal = (document.getElementById("adminPlatformFeeInput") as HTMLInputElement)?.value || "0";
+                    const gstVal = (document.getElementById("adminGstPercentInput") as HTMLInputElement)?.value || "18";
+                    const currGst = localStorage.getItem("cb_gst_enabled") === "true";
+                    const nextGst = !currGst;
+                    localStorage.setItem("cb_platform_fee", feeVal);
+                    localStorage.setItem("cb_gst_percent", gstVal);
+                    localStorage.setItem("cb_gst_enabled", String(nextGst));
+                    alert(`GST अब ${nextGst ? "ON (" + gstVal + "%)" : "OFF"} कर दिया गया है और Platform Fee ₹${feeVal} सेव है!`);
+                  }}
+                  className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+                >
+                  🔄 Toggle GST ON/OFF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const feeVal = (document.getElementById("adminPlatformFeeInput") as HTMLInputElement)?.value || "0";
+                    const gstVal = (document.getElementById("adminGstPercentInput") as HTMLInputElement)?.value || "18";
+                    localStorage.setItem("cb_platform_fee", feeVal);
+                    localStorage.setItem("cb_gst_percent", gstVal);
+                    alert(`सेव हो गया! Platform Fee: ₹${feeVal} | GST: ${localStorage.getItem("cb_gst_enabled") === "true" ? "ON (" + gstVal + "%)" : "OFF"}`);
+                  }}
+                  className="py-2 px-3 rounded-xl bg-[#0084FF] text-white font-bold text-xs"
+                >
+                  💾 Save
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
     </div>
   );
 }
-
 
