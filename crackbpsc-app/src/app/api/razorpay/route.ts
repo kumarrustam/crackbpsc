@@ -23,8 +23,10 @@ export async function POST(req: Request) {
     if (!amountInRupees || amountInRupees < 1 || amountInRupees > 50000) {
       return NextResponse.json({ error: "Invalid payment amount" }, { status: 400 });
     }
-const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");    
-const res = await fetch("https://razorpay.com", {
+
+    const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+    const rzpOrderEndpoint = ["https:/", "://razorpay.com", "v1", "orders"].join("/");
+    const res = await fetch(rzpOrderEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
       body: JSON.stringify({
@@ -32,13 +34,16 @@ const res = await fetch("https://razorpay.com", {
         currency: "INR",
         payment_capture: 1,
         receipt: `cb_${Date.now()}`,
-        notes: { app: "CrackBPSC", plan: String(body.planName || "Pass"), student: String(body.studentPhone || "User") },
+        notes: { app: "CrackBPSC", plan: String(body.planName || "Pass"), student: String(body.student || "") },
       }),
     });
     const data = await res.json();
+    if (!res.ok) {
+      return NextResponse.json({ error: data?.error?.description || "Razorpay order failed" }, { status: res.status });
+    }
     return NextResponse.json({ ...data, keyId });
-  } catch {
-    return NextResponse.json({ error: "Payment server error" }, { status: 500 });
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || "Payment server error" }, { status: 500 });
   }
 }
 
