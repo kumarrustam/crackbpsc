@@ -333,13 +333,18 @@ export function AdminPassDashboard() {
     });
     return map;
   }, [plans]);
-
+  
   const getRowAmount = (row: UserPassRow) => {
-    if (typeof row.amount_paid === "number" && row.amount_paid > 0) return row.amount_paid;
-    const key = (row.pass_name || "").toLowerCase();
-    return planPriceMap[key] || 0;
+    const raw = Number((row as any).amount_paid ?? (row as any).amount ?? (row as any).price ?? 0);
+    if (!Number.isNaN(raw) && raw > 0) return raw;
+    const key = (row.pass_name || "").trim().toLowerCase();
+    if (planPriceMap[key]) return planPriceMap[key];
+    const matched = plans.find((pl) => {
+      const lbl = (pl.label || "").trim().toLowerCase();
+      return lbl && (key.includes(lbl) || lbl.includes(key));
+    });
+    return matched ? Number(matched.price) || 0 : 0;
   };
-
   const activePasses = useMemo(
     () => passes.filter((p) => p.is_active !== false),
     [passes]
