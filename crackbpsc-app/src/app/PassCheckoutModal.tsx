@@ -106,26 +106,18 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
     try {
       setErrMsg("");
       setLoading(true);
-      const orderRes = await fetch("/api/razorpay/create-order", {
+      const orderRes = await fetch("/api/razorpay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          planId: picked.id,
-          planName: picked.label,
           amount: finalPrice,
-          days: picked.days,
-          userId: p.userId || "guest",
-          userEmail: p.userEmail || "",
-          userName: p.userName || "",
-          state: stateVal.trim(),
-          district: districtVal.trim(),
-          examName: examVal.trim(),
-          couponCode: discountAmt > 0 ? couponCode.trim().toUpperCase() : "",
+          planName: picked.label,
+          student: p.userName || "Student",
         }),
       });
-
       const orderData = await orderRes.json();
-      if (!orderRes.ok || !orderData?.orderId) {
+      const razorpayOrderId = orderData?.id || orderData?.orderId;
+      if (!orderRes.ok || !razorpayOrderId) {
         throw new Error(orderData?.error || "Order creation failed");
       }
       if (!window.Razorpay) {
@@ -133,29 +125,27 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
       }
       const rzp = new window.Razorpay({
         key: orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: orderData.amount,
+        amount: orderData.amount || Math.round(finalPrice * 100),
         currency: orderData.currency || "INR",
         name: "CrackBPSC",
         description: `${picked.label} (${districtVal})`,
-        order_id: orderData.orderId,
-        prefill: {
-          name: p.userName || "",
-          email: p.userEmail || "",
-        },
-        theme: { color: "#0084FF" },
+        order_id: razorpayOrderId,
+        prefill: { name: p.userName || "", email: p.userEmail || "" },
+        theme: { color: "#F59E0B" },
         handler: async function (response: any) {
           try {
-            const verifyRes = await fetch("/api/razorpay/verify", {
+            const verifyRes = await fetch("/api/razorpay", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
+                action: "verify",
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
               }),
             });
             const verifyData = await verifyRes.json();
-            if (!verifyRes.ok || !verifyData?.success) {
+            if (!verifyRes.ok || !verifyData?.verified) {
               setErrMsg(verifyData?.error || "Payment verification failed");
               return;
             }
@@ -166,11 +156,7 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
             setLoading(false);
           }
         },
-        modal: {
-          ondismiss: function () {
-            setLoading(false);
-          },
-        },
+        modal: { ondismiss: function () { setLoading(false); } },
       });
       rzp.open();
     } catch (e: any) {
@@ -178,121 +164,91 @@ const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_acti
       setLoading(false);
     }
   };
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white text-slate-900 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3.5 my-auto">
-        <div className="flex justify-between items-center border-b pb-2">
-          <div className="text-[11px] font-black text-[#0084FF]">CRACKBPSC PASS CHECKOUT</div>
-          <button
-            type="button"
-            onClick={p.onClose}
-            className="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold"
-          >
-            ✕
-          </button>
+    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+      <div className="relative bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white rounded-3xl w-full max-w-md p-5 shadow-2xl border-2 border-amber-400/60 overflow-hidden my-auto">
+        <div className="flex justify-between items-center border-b border-white/10 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-block animate-bounce text-base">👑</span>
+            <div>
+              <div className="text-xs font-black tracking-wider text-amber-400 uppercase">CrackBPSC Super Pass</div>
+              <div className="text-[10px] text-slate-400">Bihar&apos;s #1 All-Exam Test Series Pass</div>
+            </div>
+          </div>
+          <button type="button" onClick={p.onClose} className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">✕</button>
         </div>
-        <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-          {livePlans.map((pl) => (
-            <button
-              key={pl.id}
-              type="button"
-              onClick={() => {
-                setPicked(pl);
-                setDiscountAmt(0);
-                setCouponMsg("");
-              }}
-              className={`w-full p-3 rounded-xl border-2 flex justify-between items-center text-left transition ${
-                picked.id === pl.id
-                  ? "border-[#0084FF] bg-blue-50/60"
-                  : "border-slate-200 hover:border-slate-300"
-              }`}
-            >
-              <div>
-                <div className="font-black text-xs">
-                  {pl.label}{" "}
-                  {pl.tag && (
-                    <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                      {pl.tag}
-                    </span>
-                  )}
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  {pl.examScope || "All Bihar Exams"} • {pl.days} Days
-                </div>
-              </div>
-              <div className="text-base font-black text-[#0084FF]">₹{pl.price}</div>
-            </button>
-          ))}
+
+        <div className="mt-3 mb-2 flex items-center justify-between">
+          <span className="text-[11px] font-bold text-slate-300">अपना पसंदीदा पास चुनें ({livePlans.length} उपलब्ध):</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold animate-pulse">⚡ Instant Unlock</span>
         </div>
+
+        <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+          {livePlans.map((pl) => {
+            const isSelected = picked.id === pl.id;
+            return (
+              <button
+                key={pl.id}
+                type="button"
+                onClick={() => { setPicked(pl); setDiscountAmt(0); setCouponMsg(""); }}
+                className={`w-full p-3.5 rounded-2xl border-2 flex justify-between items-center text-left transition-all ${
+                  isSelected ? "border-amber-400 bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent shadow-lg scale-[1.01]" : "border-white/10 bg-white/5 hover:border-white/25"
+                }`}
+              >
+                <div>
+                  <div className="font-black text-sm text-white flex items-center gap-1.5 flex-wrap">
+                    <span>{isSelected ? "✅" : "⚪"} {pl.label}</span>
+                    {pl.tag && <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black uppercase animate-pulse">{pl.tag}</span>}
+                  </div>
+                  <div className="text-[11px] text-slate-300 mt-0.5">🎯 {pl.examScope || "All Bihar Exams"} • ⏳ {pl.days} Days Validity</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-lg font-black text-amber-400">₹{pl.price}</div>
+                  <div className="text-[9px] text-slate-400">Inclusive of GST</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+          <div className="text-[10px] font-black text-amber-300 uppercase tracking-wide">✨ इस पास में क्या-क्या मिलेगा (All Included):</div>
+          <div className="grid grid-cols-2 gap-1.5 text-[10px] text-slate-200 font-semibold">
+            <div>✓ 72वीं BPSC CCE Tests</div>
+            <div>✓ BPSC TRE 4.0 Series</div>
+            <div>✓ Bihar SI (दरोगा) Mocks</div>
+            <div>✓ BSSC CGL-4 & Inter</div>
+            <div>✓ Unlimited Re-Attempts</div>
+            <div>✓ All-Bihar Live Rank</div>
+          </div>
+        </div>
+
         {!hasSavedProfile && (
-          <div className="space-y-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <div className="text-[10px] font-bold text-slate-500">
-              अपनी लोकेशन और परीक्षा चुनें (अनिवार्य):
-            </div>
+          <div className="mt-3 space-y-2 bg-white/5 p-2.5 rounded-2xl border border-white/10">
+            <div className="text-[10px] font-bold text-amber-300">अपनी लोकेशन और परीक्षा चुनें (अनिवार्य):</div>
             <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                required
-                placeholder="राज्य (State)*"
-                value={stateVal}
-                onChange={(e) => setStateVal(e.target.value)}
-                className="px-2.5 py-2 border bg-white rounded-lg text-xs"
-              />
-              <input
-                type="text"
-                required
-                placeholder="जिला (District)*"
-                value={districtVal}
-                onChange={(e) => setDistrictVal(e.target.value)}
-                className="px-2.5 py-2 border bg-white rounded-lg text-xs"
-              />
+              <input type="text" required placeholder="राज्य (State)*" value={stateVal} onChange={(e) => setStateVal(e.target.value)} className="px-2.5 py-2 border border-white/15 bg-slate-900 text-white rounded-xl text-xs" />
+              <input type="text" required placeholder="जिला (District)*" value={districtVal} onChange={(e) => setDistrictVal(e.target.value)} className="px-2.5 py-2 border border-white/15 bg-slate-900 text-white rounded-xl text-xs" />
             </div>
-            <input
-              type="text"
-              required
-              placeholder="लक्ष्य परीक्षा (जैसे 71st BPSC / TRE 4.0)*"
-              value={examVal}
-              onChange={(e) => setExamVal(e.target.value)}
-              className="w-full px-2.5 py-2 border bg-white rounded-lg text-xs"
-            />
+            <input type="text" required placeholder="लक्ष्य परीक्षा (जैसे 72nd BPSC / TRE 4.0)*" value={examVal} onChange={(e) => setExamVal(e.target.value)} className="w-full px-2.5 py-2 border border-white/15 bg-slate-900 text-white rounded-xl text-xs" />
           </div>
         )}
 
-        <div className="flex gap-2">
-          <input
-            type="text"
-            placeholder="Coupon Code (e.g. BPSC20)"
-            value={couponCode}
-            onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-            className="flex-1 px-2.5 py-2 border rounded-lg text-xs uppercase"
-          />
-          <button
-            type="button"
-            onClick={applyCoupon}
-            className="px-3 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold"
-          >
-            Apply
-          </button>
+        <div className="mt-3 flex gap-2">
+          <input type="text" placeholder="COUPON CODE (e.g. BPSC10)" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} className="flex-1 px-3 py-2.5 border border-white/15 bg-slate-900 text-white rounded-xl text-xs uppercase font-bold tracking-wider" />
+          <button type="button" onClick={applyCoupon} className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black">Apply</button>
         </div>
 
-        {couponMsg && <div className="text-[11px] font-semibold text-emerald-700">{couponMsg}</div>}
+        {couponMsg && <div className="mt-2 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-1.5">{couponMsg}</div>}
+        {errMsg && <div className="mt-2 text-xs text-red-300 bg-red-500/15 border border-red-500/40 rounded-xl p-2.5">{errMsg}</div>}
 
-        {errMsg && (
-          <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2">
-            {errMsg}
-          </div>
-        )}
-
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handlePay}
-          className="w-full py-3 rounded-xl bg-[#0084FF] text-white font-black text-sm disabled:opacity-60"
-        >
-          {loading ? "Processing..." : `Pay ₹${finalPrice} Now`}
+        <button type="button" disabled={loading} onClick={handlePay} className="mt-4 w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/25 transition-transform active:scale-95 disabled:opacity-60">
+          {loading ? "Processing Payment..." : `🚀 Pay ₹${finalPrice} & Unlock Pass Now →`}
         </button>
+
+        <div className="mt-2 text-center text-[10px] text-slate-400">🔒 100% Secure Payment via UPI, Cards & NetBanking (Razorpay)</div>
       </div>
     </div>
   );
-}
-
+}           
