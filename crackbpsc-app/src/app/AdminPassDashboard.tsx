@@ -36,9 +36,14 @@ interface CouponRow {
   used_count?: number;
   is_active?: boolean;
 }
-
-export function AdminPassDashboard() {
-  const [tab, setTab] = useState<"students" | "plans" | "coupons">("students");
+export function AdminPassDashboard() {  
+  const [tab, setTab] = useState<"students" | "plans" | "coupons">(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("cb_admin_active_tab");
+      if (saved === "students" || saved === "plans" || saved === "coupons") return saved;
+    }
+    return "students";
+  });
   const [passes, setPasses] = useState<UserPassRow[]>([]);
   const [plans, setPlans] = useState<PassPlanRow[]>([]);
   const [coupons, setCoupons] = useState<CouponRow[]>([]);
@@ -104,6 +109,12 @@ export function AdminPassDashboard() {
 useEffect(() => {
   loadAll();
 },[]);
+  
+  useEffect(() => {
+    try { localStorage.setItem("cb_admin_active_tab", tab); } catch {}
+  }, [tab]);
+
+  
   useEffect(() => {
     if (plans.length > 0) {
       try { localStorage.setItem("cb_pass_plans_v1", JSON.stringify(plans)); } catch {}
