@@ -53,13 +53,11 @@ export function PassCheckoutModal(p: {
     if (p.userDistrict) setDistrictVal(p.userDistrict);
     if (p.targetExam) setExamVal(p.targetExam);
   }, [p.userState, p.userDistrict, p.targetExam]);
-
-  useEffect(() => {
-    
+  useEffect(() => {    
     fetch("/api/pass-admin", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : {}))
-      .then((json: { plans?: any[] }) => {
-        const rows = Array.isArray(json.plans) ? json.plans : [];
+      .then((json: { plans?: any[] }) => {        
+const rows = Array.isArray(json.plans) ? json.plans.filter((x: any) => x.is_active !== false) : [];
         if (rows.length > 0) {
           const mapped: PassPlanItem[] = rows.map((r) => ({
             id: r.id,
@@ -75,7 +73,6 @@ export function PassCheckoutModal(p: {
       })
       .catch(() => {});
   }, []);
-
   const applyCoupon = async () => {
     const code = couponCode.trim().toUpperCase();
     if (!code) return;
