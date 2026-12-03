@@ -1804,30 +1804,88 @@ useEffect(() => {
         {bottomTab === "PASS" && (
           <PassStoreView
             onBack={() => goBackPage()}
-            
-          onBuyNow={(plan: any) => {
-            const amount = Number(plan?.price || 199);
-            const title = encodeURIComponent(plan?.label || "CRACK BPSC Pass");
-            if (typeof window !== "undefined" && (window as any).Razorpay) {
+                     
+          onBuyNow={async (plan: any) => {
+            try {
+              const amount = Number(plan?.price || 199);
+              const planName = plan?.label || "CRACK BPSC Pass";
+              if (!(window as any).Razorpay) {
+                await new Promise<void>((resolve) => {
+                  const s = document.createElement("script");
+                  s.src = "https://razorpay.com";
+                  s.onload = () => resolve();
+                  s.onerror = () => resolve();
+                  document.body.appendChild(s);
+                });
+              }
+              const orderRes = await fetch("/api/razorpay", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  amount,
+                  planName,
+                  student: user || "Student",
+                }),
+              });
+              const orderData = await orderRes.json();
+              const razorpayOrderId = orderData?.id || orderData?.orderId;
+              if (!orderRes.ok || !razorpayOrderId) {
+                alert(orderData?.error || "Payment order failed");
+                return;
+              }
               const rzp = new (window as any).Razorpay({
-                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "",
-                amount: amount * 100,
-                currency: "INR",
-                name: "CRACK BPSC",
-                description: plan?.label || "CRACK BPSC Pass",
-                handler: () => {
+                key: orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+                amount: orderData.amount || Math.round(amount * 100),
+                currency: orderData.currency || "INR",
+                name: "CrackBPSC",
+                description: `${planName} (${selSubExam || "All Bihar Exams"})`,
+                order_id: razorpayOrderId,
+                prefill: { name: user || "" },
+                theme: { color: "#00A859" },
+                handler: async function (response: any) {
+                  const verifyRes = await fetch("/api/razorpay", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "verify",
+                      orderId: response.razorpay_order_id,
+                      paymentId: response.razorpay_payment_id,
+                      signature: response.razorpay_signature,
+                    }),
+                  });
+                  const verifyData = await verifyRes.json();
+                  if (!verifyRes.ok || !verifyData?.verified) {
+                    alert(verifyData?.error || "Payment verification failed");
+                    return;
+                  }
+                  const validDays = Number(plan?.days || 365);
+                  const expiryDate = new Date(Date.now() + validDays * 24 * 60 * 60 * 1000).toISOString();
+                  await fetch("/api/pass-admin", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      table: "user_passes",
+                      payload: {
+                        user_name: user || "Student",
+                        user_email: response.razorpay_payment_id || "",
+                        state: "Bihar",
+                        district: "Patna",
+                        exam_name: selSubExam || "All Bihar Exams",
+                        pass_name: planName,
+                        amount_paid: amount,
+                        expiry_date: expiryDate,
+                      },
+                    }),
+                  });
                   alert("Payment Successful! Pass Activated.");
                   window.location.reload();
                 },
-                theme: { color: "#00A859" },
               });
               rzp.open();
-            } else {
-              window.location.href = `upi://pay?pa=kumarrustam@ybl&pn=CRACK%20BPSC&am=${amount}&cu=INR&tn=${title}`;
+            } catch (e: any) {
+              alert(e?.message || "Payment error");
             }
-          }}
-
-            
+          }}           
             selCat={selCat}
             selSubExam={selSubExam}
             examTree={examTree}
