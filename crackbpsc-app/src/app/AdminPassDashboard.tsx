@@ -603,9 +603,29 @@ export function AdminPassDashboard() {
     setEditingCouponId(null);
     setEditCouponData({});
   };
-
+  
   const handleSaveFeeSettings = async () => {
-    alert("Fee settings saved locally.");
+    try {
+      const res = await fetch("/api/pass-admin", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          table: "pass_fee_settings",
+          id: 1,
+          payload: {
+            platform_fee_enabled: feeSettings.form_fee_enabled,
+            platform_fee: Number(feeSettings.form_fee_amount || 0),
+            gst_enabled: feeSettings.gst_enabled,
+            gst_percent: Number(feeSettings.gst_percent || 18),
+            updated_at: new Date().toISOString(),
+          },
+        }),
+      });
+      if (!res.ok) throw new Error("Save failed");
+      alert("✅ Platform Fee और GST सेटिंग्स डेटाबेस में लाइव सेव हो गई हैं!");
+    } catch {
+      alert("❌ सेटिंग सेव नहीं हो पाई, कृपया दोबारा प्रयास करें।");
+    }
   };
     
   const maxStateCount = useMemo(
@@ -683,6 +703,18 @@ export function AdminPassDashboard() {
           >
             Coupons & Tax ({coupons.length})
           </button>
+        
+          <button
+            type="button"
+            onClick={() => setTab("platform_fee" as any)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              (tab as string) === "platform_fee"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            Platform Fee
+          </button>      
         </div>
       </div>
 
@@ -1689,10 +1721,86 @@ export function AdminPassDashboard() {
               </div>
             )}
           </div>
+      
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm mt-6">
+            <h3 className="text-base font-bold text-gray-900 mb-3">🧾 GST Tax Settings</h3>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={feeSettings.gst_enabled}
+                  onChange={(e) => setFeeSettings({ ...feeSettings, gst_enabled: e.target.checked })}
+                  className="w-4 h-4 accent-indigo-600"
+                />
+                Enable GST on Pass Checkout
+              </label>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-gray-500">GST (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  value={feeSettings.gst_percent}
+                  onChange={(e) => setFeeSettings({ ...feeSettings, gst_percent: Number(e.target.value) })}
+                  className="w-24 px-3 py-1.5 rounded-lg border border-gray-300 text-sm font-bold"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleSaveFeeSettings}
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm"
+              >
+                Save GST Settings
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
-      
+      {(tab as string) === "platform_fee" && (
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">💳 Platform Fee Settings</h2>
+              <p className="text-xs text-gray-500">यहाँ से आप सभी छात्रों के चेकआउट पर लगने वाली Platform Fee (₹) कंट्रोल कर सकते हैं</p>
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold ${feeSettings.form_fee_enabled ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-600"}`}>
+              {feeSettings.form_fee_enabled ? `Active: ₹${feeSettings.form_fee_amount}` : "Currently Off"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 pt-2">
+            <label className="flex items-center gap-2 text-sm font-semibold text-gray-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={feeSettings.form_fee_enabled}
+                onChange={(e) => setFeeSettings({ ...feeSettings, form_fee_enabled: e.target.checked })}
+                className="w-4 h-4 accent-indigo-600"
+              />
+              Enable Platform Fee
+            </label>
+
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-gray-600">Fee Amount (₹):</span>
+              <input
+                type="number"
+                min={0}
+                value={feeSettings.form_fee_amount}
+                onChange={(e) => setFeeSettings({ ...feeSettings, form_fee_amount: Number(e.target.value) })}
+                className="w-28 px-3 py-2 rounded-xl border border-gray-300 text-sm font-bold text-gray-900"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSaveFeeSettings}
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm"
+            >
+              Save Platform Fee
+            </button>
+          </div>
+        </div>
+      )}      
   </div>
   );
 }
