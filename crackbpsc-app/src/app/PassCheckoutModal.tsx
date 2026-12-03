@@ -272,7 +272,7 @@ export function PassCheckoutModal(p: {
           </div>
         </div>
 
-        {!hasSavedProfile && (
+      
           <div className="mt-3 space-y-2 bg-white/5 p-2.5 rounded-2xl border border-white/10">
             <div className="text-[10px] font-bold text-amber-300">📍 अपनी लोकेशन और परीक्षा चुनें (अनिवार्य):</div>
             <div className="grid grid-cols-2 gap-2">
@@ -281,7 +281,7 @@ export function PassCheckoutModal(p: {
             </div>
             <input type="text" required placeholder="लक्ष्य परीक्षा (जैसे 72nd BPSC / TRE 4.0)*" value={examVal} onChange={(e) => setExamVal(e.target.value)} className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-white" />
           </div>
-        )}
+        
 
         <div className="mt-3 flex gap-2">
           <input type="text" placeholder="COUPON CODE (E.G. BPSC10)" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold uppercase text-white" />
