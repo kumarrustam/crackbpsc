@@ -5,6 +5,7 @@ import WeakAreasAdminStudio from "./WeakAreasAdminStudio";
 import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
 import { PassCheckoutModal } from "./PassCheckoutModal";
+import { PassStoreView } from "./PassStoreView";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
@@ -2735,31 +2736,22 @@ useEffect(() => {
             </div>
           )}
         </div>
-      )}
-          {showPass && (
-            <div className="p-4 bg-gradient-to-r from-blue-950 via-blue-800 to-cyan-700 text-white rounded-xl shadow-md border border-cyan-400/30 space-y-3">
-              <div className="flex flex-wrap justify-between items-center gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-amber-400 text-slate-950 font-black text-[10px] rounded">{passBadge}</span>
-                    <span className="font-extrabold text-sm tracking-wide text-white">CrackBPSC <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[11px] font-black">PASS</span></span>
-                  </div>
-                  <div className="font-extrabold text-sm sm:text-base text-white">{passTitle}</div>
-                </div>
-                <button onClick={() => setCheckoutOpen(true)} className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-lg shadow shrink-0">
-                  {passBtn}
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-x-3 gap-y-1.5 pt-2 border-t border-white/15 text-[11px] font-semibold text-cyan-100">
-                {passFeats.map((feat, idx) => (
-                  <span key={idx} className="flex items-center gap-1">
-                    <span className="text-emerald-400 font-black">✓</span> {feat}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}      
-              
+      )}     
+        {showPass && (
+          <PassStoreView
+            onBack={() => setShowPass(false)}
+            onBuyNow={(plan) => {
+              setSelectedPassPlan?.(plan);
+              setCheckoutOpen(true);
+            }}
+            selCat={selCat}
+            selSubExam={selSubExam}
+            examTree={examTree}
+            examSections={examSections}
+            subjects={subjects}
+            questions={questions}
+          />
+        )}
           {(() => {
             const tierList = ["Class 1 to 5 (PRT)", "Class 6 to 8 (Middle)", "Class 9th & 10th (TGT)", "Class 11th & 12th (PGT)"];
             const defaultTierSubs: Record<string, string[]> = {
