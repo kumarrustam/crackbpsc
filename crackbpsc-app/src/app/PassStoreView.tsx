@@ -82,10 +82,31 @@ const PAYMENT_METHODS = [
   { id: "amazonpay", label: "Amazon Pay", badge: "A", color: "bg-amber-600" },
   { id: "other_upi", label: "Other UPI / QR", badge: "UPI", color: "bg-emerald-700" },
 ];
-
-export function PassStoreView(p: PassStoreViewProps) {
-  const [plans, setPlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
-  const [selectedPlanId, setSelectedPlanId] = useState<string>("yearly_pass");
+export function PassStoreView(p: PassStoreViewProps) {  
+  const [plans, setPlans] = useState<PassPlanItem[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const cached = localStorage.getItem("crackbpsc_live_plans_cache");
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+    }
+    return [];
+  });
+  const [selectedPlanId, setSelectedPlanId] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const cached = localStorage.getItem("crackbpsc_live_plans_cache");
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed[0].id;
+        }
+      } catch {}
+    }
+    return "";
+  });
   const [showCouponBox, setShowCouponBox] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
@@ -118,7 +139,9 @@ export function PassStoreView(p: PassStoreViewProps) {
             subtitle: row.subtitle || `Valid for ${row.days || 365} days • All Bihar Exams`,
           }));
           setPlans(mapped);
-          setSelectedPlanId(mapped[0].id);
+          setSelectedPlanId(mapped[0].id);         
+          try { localStorage.setItem("crackbpsc_live_plans_cache", JSON.stringify(mapped)); } catch {}
+
         }
       } catch {}
     }
