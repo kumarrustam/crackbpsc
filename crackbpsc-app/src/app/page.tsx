@@ -1800,32 +1800,17 @@ useEffect(() => {
                   </div>
                 </div>
               </div>
-            )}
-
-            {bottomTab === "PASS" && (
-              <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
-                <div className="sticky top-0 z-20 p-2.5 bg-indigo-950/95 backdrop-blur border border-amber-400/40 rounded-2xl text-white flex items-center justify-between shadow-lg">
-                  <div className="flex items-center gap-2.5">
-                    <button type="button" onClick={goBackPage} aria-label="Back" className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-amber-400/40 flex items-center justify-center text-white shrink-0 transition active:scale-95">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-                    </button>
-                    <span className="font-black text-sm text-amber-300">CRACKBPSC PASS</span>
-                  </div>
-                  <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded text-[11px] font-black">✓ ACTIVE</span>
-                </div>
-                
-                <div className="p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl border border-amber-400/30 shadow-xl space-y-3">
-                  <div className="text-lg font-black text-amber-300">एक पास — भारत की सभी परीक्षाओं के अनलिमिटेड मॉक टेस्ट!</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                    <div className="p-3 bg-white/10 rounded-xl">✅ <b>All-India & State Exams</b> के सभी फुल मॉक टेस्ट अनलॉक</div>
-                    <div className="p-3 bg-white/10 rounded-xl">✅ <b>Previous Year Papers (PYQs)</b> और विस्तृत 4-विकल्प व्याख्या</div>
-                    <div className="p-3 bg-white/10 rounded-xl">✅ <b>Daily / Weekly / Monthly CA</b> Flip Cards व लाइव रैंक</div>
-                  </div>             
-<button type="button" onClick={() => setCheckoutOpen(true)} className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg">CrackBPSC Pass खरीदें / Unlock All Tests</button>
-               
-                </div>
-              </div>
-            )}
+            )}            
+        {bottomTab === "PASS" && (
+          <PassStoreView
+            onBack={() => goBackPage()}
+            onBuyNow={() => setCheckoutOpen(true)}
+            selCat={selCat}
+            selSubExam={selSubExam}
+            examTree={examTree}
+            questions={questions}
+          />
+        )}
 {checkoutOpen && (
   <PassCheckoutModal
     plans={[]}
