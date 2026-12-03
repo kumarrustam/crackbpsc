@@ -1,14 +1,9 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
-
+import React, { useEffect, useState } from "react";  
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 export interface PassPlanItem {
   id: string;
   label: string;
@@ -110,14 +105,18 @@ export function PassStoreView(p: PassStoreViewProps) {
         }
       }
     } catch {}
-
+    
     async function loadToppers() {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return;
       try {
-        const { data } = await supabase
-          .from("pass_toppers")
-          .select("*")
-          .order("id", { ascending: true });
-        if (data && data.length > 0) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pass_toppers?select=*&order=id.asc`, {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+        });
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
           setToppers(
             data.map((row: any, idx: number) => ({
               id: row.id,
@@ -145,15 +144,23 @@ export function PassStoreView(p: PassStoreViewProps) {
       setToppers((prev) =>
         prev.map((item) => (item.id === id ? { ...item, photo_url: base64 } : item))
       );
+      if (!SUPABASE_URL || !SUPABASE_KEY) return;
       try {
-        await supabase
-          .from("pass_toppers")
-          .update({ photo_url: base64, updated_at: new Date().toISOString() })
-          .eq("id", id);
+        await fetch(`${SUPABASE_URL}/rest/v1/pass_toppers?id=eq.${id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+          body: JSON.stringify({ photo_url: base64, updated_at: new Date().toISOString() }),
+        });
       } catch {}
     };
     reader.readAsDataURL(file);
   };
+
+
 
   const tabContentMap = {
     TEST: [
