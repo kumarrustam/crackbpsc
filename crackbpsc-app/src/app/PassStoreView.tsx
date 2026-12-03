@@ -93,7 +93,7 @@ export function PassStoreView(p: PassStoreViewProps) {
   const [toppers, setToppers] = useState<TopperItem[]>(DEFAULT_TOPPERS);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>("phonepe");
   const [showPaymentPicker, setShowPaymentPicker] = useState(false);
-
+  const [buyClicked, setBuyClicked] = useState(false);
   useEffect(() => {
     
       
@@ -729,16 +729,21 @@ export function PassStoreView(p: PassStoreViewProps) {
                 )}
               </div>
 
+              
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setBuyClicked(true);
                   p.onBuyNow(currentPlan);
+                  setTimeout(() => setBuyClicked(false), 4000);
                 }}
-                className="flex-1 max-w-[235px] py-3 px-4 rounded-xl bg-[#00A859] hover:bg-[#008F4C] text-white font-black text-sm shadow-md transition text-center"
+                className={`${buyClicked ? "" : "animate-bounce"} px-8 py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008f4c] active:scale-95 text-white font-black text-base shadow-lg shadow-emerald-600/30 transition-all tracking-wide`}
               >
-                Buy {currentPlan.label}
+                {buyClicked ? "Opening..." : "Buy"}
               </button>
+
+
             </div>
 
             <div className="px-4 pb-2 text-[11px] text-slate-500 font-semibold flex items-center gap-1.5">
