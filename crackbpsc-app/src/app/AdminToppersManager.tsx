@@ -1,10 +1,9 @@
 
-
 "use client";
 
 import React, { useEffect, useState } from "react";
 
-type TopperItem = {
+type Topper = {
   id: number;
   name: string;
   exam: string;
@@ -12,48 +11,46 @@ type TopperItem = {
   photo_url?: string;
 };
 
+const INITIAL_TOPPERS: Topper[] = [
+  { id: 1, name: "Aarav Kumar", exam: "70th BPSC", rank_label: "RANK 12", photo_url: "" },
+  { id: 2, name: "Priya Singh", exam: "70th BPSC", rank_label: "SELECTED", photo_url: "" },
+];
+
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const ADMIN_PIN = process.env.NEXT_PUBLIC_ADMIN_PIN || "1234";
 
 export default function AdminToppersManager() {
-  const [toppers, setToppers] = useState<TopperItem[]>([]);
+  const [toppers, setToppers] = useState<Topper[]>(INITIAL_TOPPERS);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [socialCfg, setSocialCfg] = useState({
-    showStatsBanner: false,
-    statsCount: "12,500+",
-    statsTitle: "Students Selected",
-    statsSubtitle: "We are proud to help thousands of Bihar students in securing their dream job",
-    showToppers: true,
-    toppersHeading: "Our Top Achievers",
-  });
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("crackbpsc_pass_social_cfg_v1");
-      if (saved) setSocialCfg((prev) => ({ ...prev, ...JSON.parse(saved) }));
-    } catch {}
-
-    async function loadToppers() {
-      if (!SUPABASE_URL || !SUPABASE_KEY) return;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/pass_toppers?select=*&order=id.asc`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-        });
-        const data = await res.json();
-        if (Array.isArray(data)) setToppers(data);
-      } catch {}
-    }
-    loadToppers();
+    if (!SUPABASE_URL || !SUPABASE_KEY) return;
+    setLoading(true);
+    fetch(`${SUPABASE_URL}/rest/v1/pass_toppers?select=*&order=id.asc`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setToppers(data);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  const updateSocialCfg = (patch: Partial<typeof socialCfg>) => {
-    setSocialCfg((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        localStorage.setItem("crackbpsc_pass_social_cfg_v1", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+  const handleAdminToggle = () => {
+    if (isAdmin) {
+      setIsAdmin(false);
+      return;
+    }
+    const pin = window.prompt("Enter Admin PIN:");
+    if (pin === ADMIN_PIN) {
+      setIsAdmin(true);
+    } else if (pin !== null) {
+      alert("Wrong PIN!");
+    }
   };
 
   const handleAddTopper = async () => {
@@ -225,4 +222,3 @@ export default function AdminToppersManager() {
     </div>
   );
 }
-
