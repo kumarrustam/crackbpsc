@@ -36,3 +36,48 @@ main {
 }
 
 
+/* PASS / CrackBPSC - Formal Clean White Interface */
+body, main, header, nav, footer {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+main section,
+main div[class*="bg-slate-9"], main div[class*="bg-slate-8"],
+main div[class*="bg-gray-9"], main div[class*="bg-gray-8"],
+main div[class*="bg-zinc-9"], main div[class*="bg-neutral-9"],
+main div[class*="bg-[#"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+main div[class*="bg-slate-9"] *:not(button):not([class*="bg-indigo"]):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-rose"]):not([class*="bg-red"]),
+main div[class*="bg-gray-9"] *:not(button):not([class*="bg-indigo"]):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-rose"]):not([class*="bg-red"]),
+main div[class*="bg-[#"] *:not(button):not([class*="bg-indigo"]):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-rose"]):not([class*="bg-red"]) {
+  color: #0f172a !important;
+}
+
+main input, main select {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+main svg {
+  stroke-width: 1.75 !important;
+  color: #334155 !important;
+}
+
+main button svg {
+  color: currentColor !important;
+}
+
+nav[class*="fixed"], footer[class*="fixed"] {
+  background-color: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+
