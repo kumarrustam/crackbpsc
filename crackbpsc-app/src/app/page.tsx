@@ -2736,23 +2736,18 @@ useEffect(() => {
             </div>
           )}
         </div>
-      )}     
+      )}             
         {showPass && (
           <PassStoreView
             onBack={() => setShowPass(false)}
-            onBuyNow={(plan) => {
-              setSelectedPassPlan?.(plan);
-              setCheckoutOpen(true);
-            }}
+            onBuyNow={() => setCheckoutOpen(true)}
             selCat={selCat}
             selSubExam={selSubExam}
             examTree={examTree}
-            examSections={examSections}
-            subjects={subjects}
             questions={questions}
           />
         )}
-          {(() => {
+       {(() => {
             const tierList = ["Class 1 to 5 (PRT)", "Class 6 to 8 (Middle)", "Class 9th & 10th (TGT)", "Class 11th & 12th (PGT)"];
             const defaultTierSubs: Record<string, string[]> = {
               "Class 1 to 5 (PRT)": ["General (सामान्य)", "Urdu (उर्दू)", "Bangla (बंगला)"],
