@@ -21,23 +21,37 @@ export async function GET() {
       { status: 500 }
     );
   }
+  
   try {
-    const [pRes, plRes, cRes] = await Promise.all([
+    const [pRes, plRes, cRes, sRes] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/user_passes?select=*&order=created_at.desc`, { headers, cache: "no-store" }),
       fetch(`${SB_URL}/rest/v1/pass_plans?select=*&order=created_at.desc`, { headers, cache: "no-store" }),
       fetch(`${SB_URL}/rest/v1/coupons?select=*&order=created_at.desc`, { headers, cache: "no-store" }),
+      fetch(`${SB_URL}/rest/v1/pass_fee_settings?id=eq.1&select=*`, { headers, cache: "no-store" }),
     ]);
 
     const passes = pRes.ok ? await pRes.json() : [];
     const plans = plRes.ok ? await plRes.json() : [];
     const coupons = cRes.ok ? await cRes.json() : [];
+    const sRows = sRes.ok ? await sRes.json() : [];
+    const settings = Array.isArray(sRows) && sRows.length > 0 ? sRows[0] : null;
 
     return NextResponse.json({
       passes,
       plans,
       coupons,
+      settings,
+      feeSettings: settings
+        ? {
+            form_fee_enabled: Boolean(settings.platform_fee_enabled),
+            form_fee_amount: Number(settings.platform_fee || 0),
+            gst_enabled: Boolean(settings.gst_enabled),
+            gst_percent: Number(settings.gst_percent || 18),
+          }
+        : undefined,
       debug: !plRes.ok ? await plRes.text() : undefined,
     });
+
   } catch (e: any) {
     return NextResponse.json(
       { passes: [], plans: [], coupons: [], error: e?.message || "Fetch failed" },
