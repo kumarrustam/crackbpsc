@@ -95,7 +95,7 @@ export function PassStoreView(p: PassStoreViewProps) {
   const [showPaymentPicker, setShowPaymentPicker] = useState(false);
 
   useEffect(() => {
-    try {
+    
       
     async function loadPlans() {
       if (!SUPABASE_URL || !SUPABASE_KEY) return;
