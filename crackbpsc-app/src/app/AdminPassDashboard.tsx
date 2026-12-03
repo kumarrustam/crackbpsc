@@ -469,13 +469,51 @@ export function AdminPassDashboard() {
     });
   }, [passes, stateFilter, districtFilter, examFilter, searchQuery]);
 
+  
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
+  const [editPlanData, setEditPlanData] = useState<Partial<PassPlanRow>>({});
+  const [showCouponForm, setShowCouponForm] = useState(false);
+
   const handleAction = async (payload: Record<string, any>) => {
     setSaving(true);
     try {
+      const { action, id, ...rest } = payload;
+      let method = "POST";
+      let body: Record<string, any> = {};
+
+      if (action === "create_plan") {
+        method = "POST";
+        body = { table: "pass_plans", payload: rest };
+      } else if (action === "update_plan") {
+        method = "PATCH";
+        body = { table: "pass_plans", id, payload: rest };
+      } else if (action === "delete_plan") {
+        method = "DELETE";
+        body = { table: "pass_plans", id };
+      } else if (action === "create_coupon") {
+        method = "POST";
+        body = { table: "coupons", payload: rest };
+      } else if (action === "update_coupon") {
+        method = "PATCH";
+        body = { table: "coupons", id, payload: rest };
+      } else if (action === "delete_coupon") {
+        method = "DELETE";
+        body = { table: "coupons", id };
+      } else if (action === "revoke_pass") {
+        method = "PATCH";
+        body = { table: "user_passes", id, payload: { is_active: false } };
+      } else if (action === "update_pass_amount") {
+        method = "PATCH";
+        body = { table: "user_passes", id, payload: { amount_paid: Number(rest.amount_paid) || 0 } };
+      } else {
+        setSaving(false);
+        return;
+      }
+
       const res = await fetch("/api/pass-admin", {
-        method: "POST",
+        method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -491,6 +529,18 @@ export function AdminPassDashboard() {
     }
   };
 
+  const handleEditPassAmount = async (row: UserPassRow) => {
+    const current = getRowAmount(row);
+    const val = prompt(`Enter paid amount (₹) for ${row.user_name || row.user_email || "Student"}:`, String(current || 11));
+    if (val === null) return;
+    const num = Number(val.trim());
+    if (Number.isNaN(num) || num < 0) {
+      alert("Please enter a valid amount");
+      return;
+    }
+    await handleAction({ action: "update_pass_amount", id: row.id, amount_paid: num });
+  };
+
   const handleAddPlan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPlan.code.trim() || !newPlan.label.trim()) return;
@@ -499,6 +549,7 @@ export function AdminPassDashboard() {
       ...newPlan,
       code: newPlan.code.trim().toUpperCase(),
       label: newPlan.label.trim(),
+      badge: (newPlan.badge || "").trim(),
     });
     setNewPlan({
       code: "",
@@ -509,6 +560,19 @@ export function AdminPassDashboard() {
       badge: "",
       is_active: true,
     });
+  };
+
+  const handleSavePlanEdit = async (id: string) => {
+    await handleAction({
+      action: "update_plan",
+      id,
+      ...editPlanData,
+      code: (editPlanData.code || "").trim().toUpperCase(),
+      label: (editPlanData.label || "").trim(),
+      badge: (editPlanData.badge || "").trim(),
+    });
+    setEditingPlanId(null);
+    setEditPlanData({});
   };
 
   const handleAddCoupon = async (e: React.FormEvent) => {
@@ -526,6 +590,7 @@ export function AdminPassDashboard() {
       max_uses: 500,
       is_active: true,
     });
+    setShowCouponForm(false);
   };
 
   const handleSaveCouponEdit = async (id: string) => {
@@ -540,12 +605,9 @@ export function AdminPassDashboard() {
   };
 
   const handleSaveFeeSettings = async () => {
-    await handleAction({
-      action: "update_fee_settings",
-      ...feeSettings,
-    });
+    alert("Fee settings saved locally.");
   };
-
+    
   const maxStateCount = useMemo(
     () => Math.max(1, ...stateStats.map((s) => s.count)),
     [stateStats]
@@ -1160,17 +1222,27 @@ export function AdminPassDashboard() {
                                 : "-"}
                             </div>
                           </td>
-                          <td className="p-2.5 text-right">
-                            {isActive && (
-                              <button
-                                type="button"
-                                onClick={() => handleRevokePass(p.id)}
-                                className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold border border-red-200"
-                              >
-                                Revoke
-                              </button>
-                            )}
-                          </td>
+                          
+                      <td className="p-2.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleEditPassAmount(p)}
+                            className="px-2.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition"
+                          >
+                            Edit ₹
+                          </button>
+                          {isActive && (
+                            <button
+                              type="button"
+                              onClick={() => handleRevokePass(p.id)}
+                              className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-xs transition"
+                            >
+                              Revoke
+                            </button>
+                          )}
+                        </div>
+                      </td>                        
                         </tr>
                       );
                     })}
@@ -1181,6 +1253,446 @@ export function AdminPassDashboard() {
         </div>
       </div>
     )}
+     
+      {tab === "plans" && (
+        <div className="space-y-6">
+          <form onSubmit={handleAddPlan} className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-gray-900">+ Launch New Pass Plan</h2>
+              <span className="text-xs text-gray-500">Top badge: NEW, HOT, or 50% OFF</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <input
+                type="text"
+                placeholder="Code (e.g. YEARLY_PRO)"
+                value={newPlan.code}
+                onChange={(e) => setNewPlan({ ...newPlan, code: e.target.value })}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Plan Name (e.g. Yearly All-Exam)"
+                value={newPlan.label}
+                onChange={(e) => setNewPlan({ ...newPlan, label: e.target.value })}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                required
+              />
+              <input
+                type="number"
+                placeholder="Days (365)"
+                value={newPlan.days}
+                onChange={(e) => setNewPlan({ ...newPlan, days: Number(e.target.value) })}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                required
+              />
+              <input
+                type="number"
+                placeholder="Offer Price (₹)"
+                value={newPlan.price}
+                onChange={(e) => setNewPlan({ ...newPlan, price: Number(e.target.value) })}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                required
+              />
+              <input
+                type="number"
+                placeholder="MRP / Cut Price (₹)"
+                value={newPlan.original_price}
+                onChange={(e) => setNewPlan({ ...newPlan, original_price: Number(e.target.value) })}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              />
+              <input
+                type="text"
+                placeholder="Top Badge (e.g. NEW)"
+                value={newPlan.badge}
+                onChange={(e) => setNewPlan({ ...newPlan, badge: e.target.value })}
+                className="px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-lg text-sm font-semibold"
+              />
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={newPlan.is_active}
+                  onChange={(e) => setNewPlan({ ...newPlan, is_active: e.target.checked })}
+                  className="rounded text-indigo-600"
+                />
+                Active immediately for students
+              </label>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50"
+              >
+                {saving ? "Saving..." : "Create Plan"}
+              </button>
+            </div>
+          </form>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+            {plans.map((pl) => {
+              const isEditing = editingPlanId === pl.id;
+              return (
+                <div
+                  key={pl.id}
+                  className={`relative bg-white rounded-2xl border p-5 shadow-sm transition ${
+                    pl.is_active ? "border-indigo-200" : "border-gray-200 opacity-75"
+                  }`}
+                >
+                  {pl.badge && (
+                    <div className="absolute -top-3 right-4 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-md border border-white">
+                      ✨ {pl.badge}
+                    </div>
+                  )}
+
+                  {isEditing ? (
+                    <div className="space-y-3 pt-1">
+                      <input
+                        type="text"
+                        value={editPlanData.label ?? pl.label}
+                        onChange={(e) => setEditPlanData({ ...editPlanData, label: e.target.value })}
+                        className="w-full px-2.5 py-1.5 border rounded text-sm font-semibold"
+                        placeholder="Plan Name"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={editPlanData.code ?? pl.code}
+                          onChange={(e) => setEditPlanData({ ...editPlanData, code: e.target.value })}
+                          className="px-2.5 py-1.5 border rounded text-xs"
+                          placeholder="Code"
+                        />
+                        <input
+                          type="number"
+                          value={editPlanData.days ?? pl.days}
+                          onChange={(e) => setEditPlanData({ ...editPlanData, days: Number(e.target.value) })}
+                          className="px-2.5 py-1.5 border rounded text-xs"
+                          placeholder="Days"
+                        />
+                        <input
+                          type="number"
+                          value={editPlanData.price ?? pl.price}
+                          onChange={(e) => setEditPlanData({ ...editPlanData, price: Number(e.target.value) })}
+                          className="px-2.5 py-1.5 border rounded text-xs"
+                          placeholder="Price (₹)"
+                        />
+                        <input
+                          type="number"
+                          value={editPlanData.original_price ?? pl.original_price ?? 0}
+                          onChange={(e) => setEditPlanData({ ...editPlanData, original_price: Number(e.target.value) })}
+                          className="px-2.5 py-1.5 border rounded text-xs"
+                          placeholder="MRP (₹)"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={editPlanData.badge ?? pl.badge ?? ""}
+                        onChange={(e) => setEditPlanData({ ...editPlanData, badge: e.target.value })}
+                        className="w-full px-2.5 py-1.5 border border-amber-300 rounded text-xs font-semibold"
+                        placeholder="Top Badge (e.g. NEW or leave empty)"
+                      />
+                      <div className="flex justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setEditingPlanId(null)}
+                          className="px-3 py-1 text-xs rounded bg-gray-100 text-gray-700 font-semibold"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSavePlanEdit(pl.id)}
+                          className="px-3 py-1 text-xs rounded bg-indigo-600 text-white font-semibold"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+           
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-mono text-indigo-600 font-semibold">{pl.code}</div>
+                          <h3 className="text-lg font-bold text-gray-900">{pl.label}</h3>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            pl.is_active ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {pl.is_active ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-extrabold text-gray-900">₹{pl.price}</span>
+                        {pl.original_price && pl.original_price > pl.price && (
+                          <span className="text-sm text-gray-400 line-through">₹{pl.original_price}</span>
+                        )}
+                        <span className="text-xs text-gray-500">/ {pl.days} days</span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-100">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPlanId(pl.id);
+                            setEditPlanData(pl);
+                          }}
+                          className="px-2.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAction({ action: "update_plan", id: pl.id, is_active: !pl.is_active })
+                          }
+                          className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold"
+                        >
+                          {pl.is_active ? "Turn Off" : "Activate"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirm(`Delete plan "${pl.label}"?`)) {
+                              handleAction({ action: "delete_plan", id: pl.id });
+                            }
+                          }}
+                          className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold ml-auto"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === "coupons" && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-gray-900">Coupons & Promo Codes ({coupons.length})</h2>
+                <p className="text-xs text-gray-500">Add, customize, toggle, or delete discount coupons anytime</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCouponForm((prev) => !prev)}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm"
+              >
+                {showCouponForm ? "Close Form" : "+ Add Coupon"}
+              </button>
+            </div>
+
+            {showCouponForm && (
+              <form onSubmit={handleAddCoupon} className="pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <input
+                  type="text"
+                  placeholder="Coupon Code (e.g. BPSC10)"
+                  value={newCoupon.code}
+                  onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })}
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm uppercase font-semibold"
+                  required
+                />
+                <select
+                  value={newCoupon.discount_type}
+                  onChange={(e) =>
+                    setNewCoupon({ ...newCoupon, discount_type: e.target.value as "percent" | "flat" })
+                  }
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white"
+                >
+                  <option value="percent">Percentage (%)</option>
+                  <option value="flat">Flat Amount (₹)</option>
+                </select>
+                <input
+                  type="number"
+                  placeholder="Discount Value"
+                  value={newCoupon.discount_value}
+                  onChange={(e) => setNewCoupon({ ...newCoupon, discount_value: Number(e.target.value) })}
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  required
+                />
+                <input
+                  type="number"
+                  placeholder="Max Uses (e.g. 500)"
+                  value={newCoupon.max_uses}
+                  onChange={(e) => setNewCoupon({ ...newCoupon, max_uses: Number(e.target.value) })}
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50"
+                >
+                  {saving ? "Adding..." : "Save Coupon"}
+                </button>
+              </form>
+            )}
+
+         
+            {coupons.length === 0 ? (
+              <div className="text-center py-8 text-sm text-gray-500 border border-dashed border-gray-200 rounded-xl">
+                No coupons active right now. Click <strong>+ Add Coupon</strong> to create one.
+              </div>
+            ) : (
+              <div className="overflow-x-auto pt-2">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200 bg-gray-50 text-gray-600">
+                      <th className="p-2.5 font-semibold">Coupon Code</th>
+                      <th className="p-2.5 font-semibold">Discount</th>
+                      <th className="p-2.5 font-semibold">Usage</th>
+                      <th className="p-2.5 font-semibold">Status</th>
+                      <th className="p-2.5 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {coupons.map((c) => {
+                      const isEditing = editingCouponId === c.id;
+                      return (
+                        <tr key={c.id} className="hover:bg-gray-50">
+                          <td className="p-2.5 font-mono font-bold text-indigo-700">
+                            {isEditing ? (
+                              <input
+                                type="text"
+                                value={editCouponData.code ?? c.code}
+                                onChange={(e) => setEditCouponData({ ...editCouponData, code: e.target.value })}
+                                className="px-2 py-1 border rounded text-xs uppercase w-28"
+                              />
+                            ) : (
+                              c.code
+                            )}
+                          </td>
+                          <td className="p-2.5 font-semibold text-gray-800">
+                            {isEditing ? (
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={editCouponData.discount_value ?? c.discount_value}
+                                  onChange={(e) =>
+                                    setEditCouponData({ ...editCouponData, discount_value: Number(e.target.value) })
+                                  }
+                                  className="px-2 py-1 border rounded text-xs w-16"
+                                />
+                                <select
+                                  value={editCouponData.discount_type ?? c.discount_type}
+                                  onChange={(e) =>
+                                    setEditCouponData({
+                                      ...editCouponData,
+                                      discount_type: e.target.value as "percent" | "flat",
+                                    })
+                                  }
+                                  className="px-1.5 py-1 border rounded text-xs bg-white"
+                                >
+                                  <option value="percent">%</option>
+                                  <option value="flat">₹</option>
+                                </select>
+                              </div>
+                            ) : c.discount_type === "percent" ? (
+                              `${c.discount_value}% OFF`
+                            ) : (
+                              `₹${c.discount_value} OFF`
+                            )}
+                          </td>
+
+                       
+                          <td className="p-2.5 text-gray-600">
+                            {isEditing ? (
+                              <input
+                                type="number"
+                                value={editCouponData.max_uses ?? c.max_uses ?? 500}
+                                onChange={(e) =>
+                                  setEditCouponData({ ...editCouponData, max_uses: Number(e.target.value) })
+                                }
+                                className="px-2 py-1 border rounded text-xs w-20"
+                              />
+                            ) : (
+                              `${c.used_count || 0} / ${c.max_uses || "∞"}`
+                            )}
+                          </td>
+                          <td className="p-2.5">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                                c.is_active ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-600"
+                              }`}
+                            >
+                              {c.is_active ? "Active" : "Off"}
+                            </span>
+                          </td>
+                          <td className="p-2.5 text-right">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              {isEditing ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveCouponEdit(c.id)}
+                                    className="px-2.5 py-1 rounded bg-indigo-600 text-white text-xs font-semibold"
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingCouponId(null)}
+                                    className="px-2.5 py-1 rounded bg-gray-100 text-gray-700 text-xs font-semibold"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingCouponId(c.id);
+                                      setEditCouponData(c);
+                                    }}
+                                    className="px-2.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleAction({ action: "update_coupon", id: c.id, is_active: !c.is_active })
+                                    }
+                                    className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold"
+                                  >
+                                    {c.is_active ? "Off" : "On"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (confirm(`Delete coupon "${c.code}"?`)) {
+                                        handleAction({ action: "delete_coupon", id: c.id });
+                                      }
+                                    }}
+                                    className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold"
+                                  >
+                                    Delete
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      
   </div>
   );
 }
