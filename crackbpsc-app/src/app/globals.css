@@ -38,62 +38,94 @@ main {
 
 
 
+
 /* =========================================================
-   Universal Clean White Theme Override (Works Anywhere)
+   PASS / CrackBPSC - Crisp White Cards + Vibrant Accents
    ========================================================= */
 
 html, body {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
   color: #0f172a !important;
 }
 
-/* हर डार्क इनलाइन बैकग्राउंड और डार्क क्लास को सीधे व्हाइट करें */
+/* 1. सभी कार्ड्स को साफ़ व्हाइट + गाढ़ा स्पष्ट बॉर्डर और शैडो दें */
 [style*="background"],
 [class*="bg-slate-9"], [class*="bg-slate-8"],
 [class*="bg-gray-9"], [class*="bg-gray-8"],
 [class*="bg-zinc-9"], [class*="bg-neutral-9"],
-[class*="bg-black"], [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"] {
-  background-color: #ffffff !important;
-  background-image: none !important;
-  border-color: #e2e8f0 !important;
-}
-
-/* डार्क बॉक्स के अंदर लिखे सफ़ेद अक्षरों को गहरा काला करें */
-[style*="background"] *:not(button):not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-red"]):not([class*="bg-amber"]),
-[class*="bg-slate-9"] *:not(button),
-[class*="bg-gray-9"] *:not(button),
-[class*="bg-[#0"] *:not(button),
-[class*="bg-[#1"] *:not(button) {
-  color: #0f172a !important;
-}
-
-/* सर्च बार और सेलेक्ट बॉक्स को क्लीन व्हाइट-ग्रे रखें */
-input, select {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-/* आइकन्स को Smart Revision Hub जैसा पतला रखें */
-svg {
-  stroke-width: 1.75 !important;
-}
-
-/* बचे हुए LIVE NOW, RESUME TEST और CUSTOM QUIZ कार्ड्स को भी व्हाइट करें */
+[class*="bg-black"], [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"],
 [class*="950"], [class*="900"], [class*="800"], [class*="700"],
-[class*="bg-indigo-"], [class*="bg-blue-9"], [class*="bg-amber-9"], [class*="bg-stone-"],
 [class*="from-"] {
   background-color: #ffffff !important;
   background-image: none !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
 }
 
-/* इनके अंदर लिखे सफ़ेद अक्षरों को गहरा काला करें */
-[class*="950"] *:not(button),
-[class*="900"] *:not(button),
-[class*="800"] *:not(button),
-[class*="700"] *:not(button),
-[class*="from-"] *:not(button) {
+/* 2. कार्ड्स के अंदर के सामान्य टेक्स्ट को गहरा काला रखें */
+[class*="950"] *:not(button):not(a),
+[class*="900"] *:not(button):not(a),
+[class*="800"] *:not(button):not(a),
+[class*="700"] *:not(button):not(a),
+[class*="from-"] *:not(button):not(a),
+[style*="background"] *:not(button):not(a) {
   color: #0f172a !important;
+}
+
+/* 3. मुख्य Action Buttons को फिर से गाढ़ा और आकर्षक बनाएं */
+button[class*="bg-blue"], a[class*="bg-blue"],
+button[class*="bg-indigo"], a[class*="bg-indigo"] {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 600 !important;
+}
+
+button[class*="bg-amber"], button[class*="bg-yellow"],
+a[class*="bg-amber"], a[class*="bg-yellow"] {
+  background-color: #f59e0b !important;
+  color: #0f172a !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+button[class*="bg-emerald"], button[class*="bg-green"],
+a[class*="bg-emerald"], a[class*="bg-green"] {
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 600 !important;
+}
+
+button[class*="bg-slate-9"], button[class*="bg-gray-9"], button[class*="bg-black"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* 4. LIVE NOW, CUSTOM QUIZ और NEW जैसे छोटे बैज को रंगीन बनाएं */
+span[class*="bg-red"], span[class*="bg-rose"] {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+span[class*="bg-cyan"], span[class*="bg-sky"], span[class*="bg-blue"] {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+span[class*="bg-amber"], span[class*="bg-yellow"] {
+  background-color: #f59e0b !important;
+  color: #0f172a !important;
+}
+
+/* 5. सर्च बार और ड्रॉपडाउन को साफ़ और उभरा हुआ रखें */
+input, select {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1.5px solid #94a3b8 !important;
+}
+
+/* 6. सभी आइकन्स को Smart Revision Hub जैसा साफ़ और पतला रखें */
+svg {
+  stroke-width: 1.85 !important;
 }
 
