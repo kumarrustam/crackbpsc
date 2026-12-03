@@ -1804,7 +1804,30 @@ useEffect(() => {
         {bottomTab === "PASS" && (
           <PassStoreView
             onBack={() => goBackPage()}
-            onBuyNow={() => setCheckoutOpen(true)}
+            
+          onBuyNow={(plan: any) => {
+            const amount = Number(plan?.price || 199);
+            const title = encodeURIComponent(plan?.label || "CRACK BPSC Pass");
+            if (typeof window !== "undefined" && (window as any).Razorpay) {
+              const rzp = new (window as any).Razorpay({
+                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "",
+                amount: amount * 100,
+                currency: "INR",
+                name: "CRACK BPSC",
+                description: plan?.label || "CRACK BPSC Pass",
+                handler: () => {
+                  alert("Payment Successful! Pass Activated.");
+                  window.location.reload();
+                },
+                theme: { color: "#00A859" },
+              });
+              rzp.open();
+            } else {
+              window.location.href = `upi://pay?pa=kumarrustam@ybl&pn=CRACK%20BPSC&am=${amount}&cu=INR&tn=${title}`;
+            }
+          }}
+
+            
             selCat={selCat}
             selSubExam={selSubExam}
             examTree={examTree}
