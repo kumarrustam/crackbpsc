@@ -222,7 +222,7 @@ export function PassStoreView(p: {
             </span>
           </div>
           <h1 className="text-lg sm:text-xl font-extrabold mt-1.5 text-white">
-            One Pass to ACE ALL Bihar Exams
+            One Pass Unlocked ALL Exams
           </h1>
         </div>
 
@@ -399,4 +399,37 @@ export function PassStoreView(p: {
           </div>
         </div>
 
+        </div>
+      </div>
+
+      {currentPlan && (
+        <div className="fixed bottom-14 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-2.5">
+          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-xl font-black text-slate-900">₹{currentPlan.price}</span>
+                {currentPlan.mrp && currentPlan.mrp > currentPlan.price && (
+                  <span className="text-xs text-slate-400 line-through font-semibold">₹{currentPlan.mrp}</span>
+                )}
+              </div>
+              <div className="text-[10px] text-slate-500 font-semibold">
+                Valid for {currentPlan.days} Days • All Bihar Exams
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => p.onBuyNow(currentPlan)}
+              className="px-5 py-3 rounded-xl bg-[#00B359] hover:bg-[#00994C] text-white font-black text-xs sm:text-sm shadow-md transition"
+            >
+              Buy {currentPlan.label.length > 18 ? "CrackBPSC Pass" : currentPlan.label}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+      
         
