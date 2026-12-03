@@ -79,3 +79,21 @@ svg {
   stroke-width: 1.75 !important;
 }
 
+/* बचे हुए LIVE NOW, RESUME TEST और CUSTOM QUIZ कार्ड्स को भी व्हाइट करें */
+[class*="950"], [class*="900"], [class*="800"], [class*="700"],
+[class*="bg-indigo-"], [class*="bg-blue-9"], [class*="bg-amber-9"], [class*="bg-stone-"],
+[class*="from-"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+/* इनके अंदर लिखे सफ़ेद अक्षरों को गहरा काला करें */
+[class*="950"] *:not(button),
+[class*="900"] *:not(button),
+[class*="800"] *:not(button),
+[class*="700"] *:not(button),
+[class*="from-"] *:not(button) {
+  color: #0f172a !important;
+}
+
