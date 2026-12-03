@@ -728,21 +728,26 @@ export function PassStoreView(p: PassStoreViewProps) {
                   </span>
                 )}
               </div>
-
               
+              <style>{`
+                @keyframes gentleWiggle {
+                  0%, 100% { transform: rotate(0deg) scale(1); }
+                  25% { transform: rotate(-3deg) scale(1.03); }
+                  75% { transform: rotate(3deg) scale(1.03); }
+                }
+                .btn-wiggle { animation: gentleWiggle 1.4s ease-in-out infinite; }
+              `}</style>
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setBuyClicked(true);
                   p.onBuyNow(currentPlan);
-                  setTimeout(() => setBuyClicked(false), 4000);
                 }}
-                className={`${buyClicked ? "" : "animate-bounce"} px-8 py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008f4c] active:scale-95 text-white font-black text-base shadow-lg shadow-emerald-600/30 transition-all tracking-wide`}
+                className={`${buyClicked ? "" : "btn-wiggle"} px-5 py-1.5 rounded-lg bg-[#00A859] hover:bg-[#008f4c] active:scale-95 text-white font-extrabold text-sm shadow-md shadow-emerald-600/30 transition-all`}
               >
-                {buyClicked ? "Opening..." : "Buy"}
+                Buy
               </button>
-
 
             </div>
 
