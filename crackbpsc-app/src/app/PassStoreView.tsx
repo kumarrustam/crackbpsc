@@ -115,9 +115,18 @@ export function PassStoreView(p: PassStoreViewProps) {
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>("phonepe");
   const [showPaymentPicker, setShowPaymentPicker] = useState(false);
   const [buyClicked, setBuyClicked] = useState(false);
+  const [adminEditOpen, setAdminEditOpen] = useState(false);
+  const [socialCfg, setSocialCfg] = useState({
+    showStatsBanner: false,
+    statsCount: "12,500+",
+    statsTitle: "Students Selected",
+    statsSubtitle: "We are proud to help thousands of Bihar students in securing their dream job",
+    showToppers: true,
+    toppersHeading: "Our Top Achievers",
+  });
+ 
   useEffect(() => {
-    
-      
+     
     async function loadPlans() {
       if (!SUPABASE_URL || !SUPABASE_KEY) return;
       try {
@@ -262,6 +271,76 @@ export function PassStoreView(p: PassStoreViewProps) {
       ? `${p.questions.length.toLocaleString()}+`
       : "50,000+";
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("crackbpsc_pass_social_cfg_v1");
+      if (saved) setSocialCfg((prev) => ({ ...prev, ...JSON.parse(saved) }));
+    } catch {}
+  }, []);
+
+  const updateSocialCfg = (patch: Partial<typeof socialCfg>) => {
+    setSocialCfg((prev) => {
+      const next = { ...prev, ...patch };
+      try { localStorage.setItem("crackbpsc_pass_social_cfg_v1", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
+
+  const handleAddTopper = async () => {
+    const newItem = { name: "New Student", exam: "71st BPSC", rank_label: "SELECTED", photo_url: "" };
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pass_toppers`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+          body: JSON.stringify(newItem),
+        });
+        const data = await res.json();
+        if (Array.isArray(data) && data[0]) {
+          setToppers((prev) => [...prev, data[0]]);
+          return;
+        }
+      } catch {}
+    }
+    setToppers((prev) => [...prev, { id: Date.now(), ...newItem }]);
+  };
+
+  const handleUpdateTopperField = async (id: number, field: "name" | "exam" | "rank_label", value: string) => {
+    setToppers((prev) => prev.map((t) => (t.id === id ? { ...t, [field]: value } : t)));
+    if (!SUPABASE_URL || !SUPABASE_KEY) return;
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/pass_toppers?id=eq.${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+        },
+        body: JSON.stringify({ [field]: value }),
+      });
+    } catch {}
+  };
+
+  const handleDeleteTopper = async (id: number) => {
+    setToppers((prev) => prev.filter((t) => t.id !== id));
+    if (!SUPABASE_URL || !SUPABASE_KEY) return;
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/pass_toppers?id=eq.${id}`, {
+        method: "DELETE",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+        },
+      });
+    } catch {}
+  };
+
+  
   return (
     <div className="min-h-screen bg-[#F3F6FB] text-slate-900 pb-48">
       <div className="bg-gradient-to-b from-[#0A2558] via-[#13479E] to-[#E6EFFC] pt-4 pb-6 px-4">
@@ -574,107 +653,185 @@ export function PassStoreView(p: PassStoreViewProps) {
             <span>🔒 Subscribe to Pass to unlock all</span>
           </button>
         </div>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setAdminEditOpen((v) => !v)}
+          className="text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200"
+        >
+          {adminEditOpen ? "✕ Close Customize" : "⚙️ Admin Customize"}
+        </button>
+      </div>
 
-       
+      {adminEditOpen && (
+        <div className="bg-slate-900 text-white rounded-2xl p-4 space-y-3 border border-slate-700 shadow-lg">
+          <div className="flex items-center justify-between border-b border-slate-700 pb-2">
+            <span className="text-xs font-black tracking-wide text-amber-400">ADMIN: STATS & UNLIMITED TOPPERS</span>
+            <span className="text-[11px] text-slate-400">Total Toppers: {toppers.length}</span>
+          </div>
+
+          <div className="bg-slate-800/80 p-3 rounded-xl space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">12,500+ Stats Banner</span>
+              <button
+                type="button"
+                onClick={() => updateSocialCfg({ showStatsBanner: !socialCfg.showStatsBanner })}
+                className={`px-3 py-1 rounded-full text-xs font-black ${socialCfg.showStatsBanner ? "bg-emerald-500 text-white" : "bg-rose-500/80 text-white"}`}
+              >
+                {socialCfg.showStatsBanner ? "ENABLED (Show)" : "DISABLED (Hidden)"}
+              </button>
+            </div>
+            {socialCfg.showStatsBanner && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <input
+                  value={socialCfg.statsCount}
+                  onChange={(e) => updateSocialCfg({ statsCount: e.target.value })}
+                  placeholder="Count (e.g. 12,500+)"
+                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                />
+                <input
+                  value={socialCfg.statsTitle}
+                  onChange={(e) => updateSocialCfg({ statsTitle: e.target.value })}
+                  placeholder="Title"
+                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                />
+                <input
+                  value={socialCfg.statsSubtitle}
+                  onChange={(e) => updateSocialCfg({ statsSubtitle: e.target.value })}
+                  placeholder="Subtitle"
+                  className="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="bg-slate-800/80 p-3 rounded-xl space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Top Achievers Section</span>
+              <button
+                type="button"
+                onClick={() => updateSocialCfg({ showToppers: !socialCfg.showToppers })}
+                className={`px-3 py-1 rounded-full text-xs font-black ${socialCfg.showToppers ? "bg-emerald-500 text-white" : "bg-rose-500/80 text-white"}`}
+              >
+                {socialCfg.showToppers ? "ENABLED (Show)" : "DISABLED (Hidden)"}
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <input
+                value={socialCfg.toppersHeading}
+                onChange={(e) => updateSocialCfg({ toppersHeading: e.target.value })}
+                placeholder="Section Heading"
+                className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+              <button
+                type="button"
+                onClick={handleAddTopper}
+                className="bg-[#00A859] hover:bg-[#008f4c] text-white text-xs font-black px-3 py-1.5 rounded-lg whitespace-nowrap"
+              >
+                + Add Topper
+              </button>
+            </div>
+
+           
+            <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+              {toppers.map((t, idx) => (
+                <div key={t.id} className="bg-slate-900 p-2 rounded-lg border border-slate-700 grid grid-cols-12 gap-1.5 items-center">
+                  <span className="col-span-1 text-[10px] text-slate-400 font-bold">#{idx + 1}</span>
+                  <input
+                    value={t.name}
+                    onChange={(e) => handleUpdateTopperField(t.id, "name", e.target.value)}
+                    placeholder="Name"
+                    className="col-span-4 bg-slate-800 rounded px-2 py-1 text-xs text-white"
+                  />
+                  <input
+                    value={t.exam}
+                    onChange={(e) => handleUpdateTopperField(t.id, "exam", e.target.value)}
+                    placeholder="Exam"
+                    className="col-span-3 bg-slate-800 rounded px-2 py-1 text-xs text-white"
+                  />
+                  <input
+                    value={t.rank_label}
+                    onChange={(e) => handleUpdateTopperField(t.id, "rank_label", e.target.value)}
+                    placeholder="Rank"
+                    className="col-span-3 bg-slate-800 rounded px-2 py-1 text-xs text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteTopper(t.id)}
+                    className="col-span-1 text-rose-400 hover:text-rose-300 font-black text-xs text-center"
+                    title="Delete"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {socialCfg.showStatsBanner && (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 text-center shadow-sm">
           <div className="flex items-center justify-center gap-3">
             <span className="text-3xl">🌾</span>
             <div>
-              <div className="text-3xl font-black text-amber-500 tracking-tight">12,500+</div>
-              <div className="text-sm font-extrabold text-slate-800 mt-0.5">
-                Students Selected
-              </div>
+              <div className="text-3xl font-black text-amber-500 tracking-tight">{socialCfg.statsCount}</div>
+              <div className="text-sm font-extrabold text-slate-800 mt-0.5">{socialCfg.statsTitle}</div>
             </div>
             <span className="text-3xl">🌾</span>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-2.5 max-w-xs mx-auto leading-relaxed">
-            We are proud to help thousands of Bihar students in securing their dream job
+            {socialCfg.statsSubtitle}
           </p>
           <div className="flex items-center justify-center -space-x-2 mt-3.5">
-            {["JK", "KK", "TK", "RK", "AS", "MK"].map((init, i) => (
-              <span
-                key={i}
-                className="w-8 h-8 rounded-full bg-slate-800 text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-sm"
-              >
-                {init}
-              </span>
-            ))}
+            {toppers.slice(0, 6).map((t, i) => {
+              const init = t.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+              return (
+                <span key={i} className="w-8 h-8 rounded-full bg-slate-800 text-white text-[10px] font-black flex items-center justify-center border-2 border-white">
+                  {init}
+                </span>
+              );
+            })}
           </div>
         </div>
+      )}
 
-       
+      {socialCfg.showToppers && (
         <div className="pb-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <span className="w-1 h-5 rounded-full bg-[#1E63D5]" />
-              <h2 className="text-base font-black text-slate-900">Our Top Achievers</h2>
+              <h2 className="text-base font-black text-slate-900">{socialCfg.toppersHeading}</h2>
             </div>
-            <span className="text-[11px] text-slate-400 font-semibold">
-              📷 फोटो बदलने के लिए टैप करें
-            </span>
+            <span className="text-[11px] text-slate-400 font-semibold">📷 फोटो बदलने के लिए टैप करें</span>
           </div>
-
           <div className="grid grid-cols-2 gap-3">
             {toppers.map((t) => {
-              const initials = t.name
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase();
+              const initials = t.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
               return (
-                <div
-                  key={t.id}
-                  className="bg-white rounded-2xl p-4 border border-slate-200 text-center shadow-sm relative"
-                >
+                <div key={t.id} className="bg-white rounded-2xl p-4 border border-slate-200 text-center shadow-sm">
                   <label className="cursor-pointer block relative w-20 h-20 mx-auto">
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400" />
-                    <span className="absolute top-2 -left-2 w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="absolute bottom-2 -left-2 w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <div className="w-20 h-20 rounded-full border-[3px] border-amber-400 p-0.5 overflow-hidden bg-slate-100">
+                    <div className="w-20 h-20 rounded-full border-[3px] border-amber-400 p-0.5 overflow-hidden">
                       {t.photo_url ? (
-                        <img
-                          src={t.photo_url}
-                          alt={t.name}
-                          className="w-full h-full rounded-full object-cover"
-                        />
+                        <img src={t.photo_url} alt={t.name} className="w-full h-full rounded-full object-cover" />
                       ) : (
-                        <div className="w-full h-full rounded-full bg-slate-800 text-white font-black text-lg flex items-center justify-center">
-                          {initials}
-                        </div>
+                        <div className="w-full h-full rounded-full bg-slate-800 text-white font-black flex items-center justify-center">{initials}</div>
                       )}
                     </div>
-                    <span
-                      title="Upload Photo"
-                      className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#1E63D5] text-white text-xs flex items-center justify-center border-2 border-white shadow"
-                    >
-                      📷
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleTopperPhotoUpload(t.id, e.target.files?.[0])}
-                    />
+                    <span title="Upload Photo" className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#1E63D5] text-white text-[11px] flex items-center justify-center shadow">📷</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handleTopperPhotoUpload(t.id, e.target.files?.[0])} />
                   </label>
-
-                  <div className="text-sm font-black text-slate-900 mt-3 leading-tight">
-                    {t.name}
-                  </div>
-                  <div className="text-xs font-bold text-[#00A859] mt-1 leading-snug">
-                    {t.exam}
-                  </div>
-                  <div className="text-xs font-extrabold text-[#00A859] mt-0.5">
-                    {t.rank_label}
-                  </div>
+                  <div className="text-sm font-black text-slate-900 mt-3 leading-tight">{t.name}</div>
+                  <div className="text-xs font-bold text-[#00A859] mt-1 leading-snug">{t.exam}</div>
+                  <div className="text-xs font-extrabold text-[#00A859] mt-0.5">{t.rank_label}</div>
                 </div>
               );
             })}
           </div>
         </div>
+      )}  
+        
       </div>
-
-      
       {currentPlan && (
         <div className="fixed bottom-14 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-6px_20px_rgba(0,0,0,0.10)] select-none">
           <div className="max-w-xl mx-auto">
