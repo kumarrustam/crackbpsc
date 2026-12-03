@@ -398,9 +398,7 @@ export function PassStoreView(p: {
             })}
           </div>
         </div>
-
         </div>
-      </div>
 
       {currentPlan && (
         <div className="fixed bottom-14 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-2.5">
