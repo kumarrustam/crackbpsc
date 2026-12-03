@@ -48,7 +48,12 @@ export function PassCheckoutModal(p: {
   const [errMsg, setErrMsg] = useState("");
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
   const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");
+
+  
   const [examVal, setExamVal] = useState(p.targetExam || "All Bihar Exams");
+  const [livePlatformFee, setLivePlatformFee] = useState<number>(0);
+  const [liveGstEnabled, setLiveGstEnabled] = useState<boolean>(false);
+  const [liveGstPercent, setLiveGstPercent] = useState<number>(18);
 
   useEffect(() => {
     if (p.userState) setStateVal(p.userState);
@@ -59,7 +64,7 @@ export function PassCheckoutModal(p: {
   useEffect(() => {
     fetch("/api/pass-admin", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : {}))
-      .then((json: { plans?: any[] }) => {
+      .then((json: { plans?: any[]; settings?: any }) => {
         const rows: any[] = Array.isArray(json.plans)
           ? json.plans.filter((x: any) => x.is_active !== false && x.active !== false)
           : [];
@@ -75,6 +80,16 @@ export function PassCheckoutModal(p: {
           }));
           setLivePlans(mapped);
           setPicked(mapped[0]);
+        }
+        if (json.settings) {
+          const s = json.settings;
+          if (s.platform_fee_enabled !== false && Number(s.platform_fee || 0) > 0) {
+            setLivePlatformFee(Number(s.platform_fee));
+          } else {
+            setLivePlatformFee(0);
+          }
+          setLiveGstEnabled(Boolean(s.gst_enabled));
+          setLiveGstPercent(Number(s.gst_percent || 18));
         }
       })
       .catch(() => {});
@@ -106,18 +121,16 @@ export function PassCheckoutModal(p: {
   };
 
   const baseAfterDiscount = Math.max(1, picked.price - discountAmt);
-  const platformFee = typeof window !== "undefined" ? Number(localStorage.getItem("cb_platform_fee") || 0) : 0;
-  const gstEnabled = typeof window !== "undefined" ? localStorage.getItem("cb_gst_enabled") === "true" : false;
-  const gstPercent = typeof window !== "undefined" ? Number(localStorage.getItem("cb_gst_percent") || 18) : 18;
-  const gstAmount = gstEnabled ? Math.round((baseAfterDiscount + platformFee) * (gstPercent / 100)) : 0;
+  const platformFee = livePlatformFee || (typeof window !== "undefined" ? Number(localStorage.getItem("cb_platform_fee") || 0) : 0);
+  const gstEnabled = liveGstEnabled || (typeof window !== "undefined" ? localStorage.getItem("cb_gst_enabled") === "true" : false);
+  const gstPercent = liveGstEnabled ? liveGstPercent : (typeof window !== "undefined" ? Number(localStorage.getItem("cb_gst_percent") || 18) : 18);
+  const gstAmount = gstEnabled ? Math.round((baseAfterDiscount + platformFee) * (gstPercent / 100)) : 0;  
   const finalPrice = baseAfterDiscount + platformFee + gstAmount;
-
   const handlePay = async () => {
     if (!stateVal.trim() || !districtVal.trim() || !examVal.trim()) {
       setErrMsg("कृपया राज्य, जिला और लक्ष्य परीक्षा भरें (Mandatory)");
       return;
     }
-
     try {
       setErrMsg("");
       setLoading(true);
