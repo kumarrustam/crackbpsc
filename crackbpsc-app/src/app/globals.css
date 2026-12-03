@@ -37,38 +37,45 @@ main {
 
 
 
-/* =========================================
-   100% Clean White Theme (Smart Hub Style)
-   ========================================= */
 
-/* पूरे पेज और नेविगेशन को साफ़ व्हाइट रखें */
-html, body, main, header, nav, footer {
+/* =========================================================
+   Universal Clean White Theme Override (Works Anywhere)
+   ========================================================= */
+
+html, body {
   background-color: #f8fafc !important;
   color: #0f172a !important;
 }
 
-/* सभी डार्क बॉक्स और कार्ड्स को व्हाइट करें (नीले बैनर और रंगीन बटनों को छोड़कर) */
-main div:not([class*="from-blue"]):not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-red"]):not([class*="bg-amber"]):not([class*="bg-yellow"]),
-main section {
+/* हर डार्क इनलाइन बैकग्राउंड और डार्क क्लास को सीधे व्हाइट करें */
+[style*="background"],
+[class*="bg-slate-9"], [class*="bg-slate-8"],
+[class*="bg-gray-9"], [class*="bg-gray-8"],
+[class*="bg-zinc-9"], [class*="bg-neutral-9"],
+[class*="bg-black"], [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"] {
   background-color: #ffffff !important;
   background-image: none !important;
   border-color: #e2e8f0 !important;
 }
 
-/* व्हाइट कार्ड्स के अंदर लिखे सभी सफ़ेद अक्षरों को गहरा काला करें */
-main div:not([class*="from-blue"]):not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-red"]):not([class*="bg-amber"]):not([class*="bg-yellow"]) *:not(button):not(a[class*="bg-"]):not(span[class*="bg-"]) {
+/* डार्क बॉक्स के अंदर लिखे सफ़ेद अक्षरों को गहरा काला करें */
+[style*="background"] *:not(button):not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-red"]):not([class*="bg-amber"]),
+[class*="bg-slate-9"] *:not(button),
+[class*="bg-gray-9"] *:not(button),
+[class*="bg-[#0"] *:not(button),
+[class*="bg-[#1"] *:not(button) {
   color: #0f172a !important;
 }
 
-/* सर्च बार और ड्रॉपडाउन को साफ़ व्हाइट-ग्रे रखें */
-main input, main select {
+/* सर्च बार और सेलेक्ट बॉक्स को क्लीन व्हाइट-ग्रे रखें */
+input, select {
   background-color: #f8fafc !important;
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
 }
 
-/* सभी आइकन्स को Smart Revision Hub जैसा पतला और साफ़ दिखाएं */
-main svg {
+/* आइकन्स को Smart Revision Hub जैसा पतला रखें */
+svg {
   stroke-width: 1.75 !important;
 }
 
