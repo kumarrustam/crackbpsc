@@ -96,16 +96,34 @@ export function PassStoreView(p: PassStoreViewProps) {
 
   useEffect(() => {
     try {
-      const savedPlans = localStorage.getItem("crackbpsc_pass_plans_v1");
-      if (savedPlans) {
-        const parsed = JSON.parse(savedPlans);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setPlans(parsed);
-          setSelectedPlanId(parsed[0].id);
+      
+    async function loadPlans() {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pass_plans?select=*&order=id.asc`, {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+        });
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map((row: any, idx: number) => ({
+            id: String(row.id || `plan_${idx}`),
+            label: row.name || row.label || "CRACK BPSC Pass",
+            days: Number(row.days || 365),
+            price: Number(row.price || 199),
+            mrp: Number(row.mrp || Math.round(Number(row.price || 199) * 3)),
+            badge: row.badge || (idx === 0 ? "Recommended" : ""),
+            subtitle: row.subtitle || `Valid for ${row.days || 365} days • All Bihar Exams`,
+          }));
+          setPlans(mapped);
+          setSelectedPlanId(mapped[0].id);
         }
-      }
-    } catch {}
-    
+      } catch {}
+    }
+    loadPlans();
+  
     async function loadToppers() {
       if (!SUPABASE_URL || !SUPABASE_KEY) return;
       try {
