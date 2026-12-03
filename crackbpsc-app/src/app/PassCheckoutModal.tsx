@@ -1,7 +1,5 @@
-
 "use client";
 import React, { useState, useEffect } from "react";
-
 export interface PassPlanItem {
   id: string;
   label: string;
@@ -11,7 +9,6 @@ export interface PassPlanItem {
   examScope?: string;
   tag?: string;
 }
-
 export const DEFAULT_PLANS: PassPlanItem[] = [
   { id: "w1", label: "Weekly Starter Pass", days: 7, price: 49, examScope: "All Bihar Exams" },
   { id: "m1", label: "Monthly Pro Pass", days: 30, price: 149, examScope: "All Bihar Exams", tag: "POPULAR" },
@@ -23,7 +20,6 @@ declare global {
     Razorpay: any;
   }
 }
-
 export function PassCheckoutModal(p: {
   plans?: PassPlanItem[];
   onActivate: (plan: PassPlanItem) => void;
@@ -38,7 +34,6 @@ export function PassCheckoutModal(p: {
   const hasSavedProfile = Boolean(
     p.userState?.trim() && p.userDistrict?.trim() && p.targetExam?.trim()
   );
-
   const [livePlans, setLivePlans] = useState<PassPlanItem[]>(DEFAULT_PLANS);
   const [picked, setPicked] = useState<PassPlanItem>(DEFAULT_PLANS[0]);
   const [couponCode, setCouponCode] = useState("");
@@ -47,14 +42,11 @@ export function PassCheckoutModal(p: {
   const [loading, setLoading] = useState(false);
   const [errMsg, setErrMsg] = useState("");
   const [stateVal, setStateVal] = useState(p.userState || "Bihar");
-  const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");
-
-  
+  const [districtVal, setDistrictVal] = useState(p.userDistrict || "Patna");  
   const [examVal, setExamVal] = useState(p.targetExam || "All Bihar Exams");
   const [livePlatformFee, setLivePlatformFee] = useState<number>(0);
   const [liveGstEnabled, setLiveGstEnabled] = useState<boolean>(false);
   const [liveGstPercent, setLiveGstPercent] = useState<number>(18);
-
   useEffect(() => {
     if (p.userState) setStateVal(p.userState);
     if (p.userDistrict) setDistrictVal(p.userDistrict);
@@ -121,9 +113,11 @@ export function PassCheckoutModal(p: {
   };
 
   const baseAfterDiscount = Math.max(1, picked.price - discountAmt);
-  const platformFee = livePlatformFee || (typeof window !== "undefined" ? Number(localStorage.getItem("cb_platform_fee") || 0) : 0);
-  const gstEnabled = liveGstEnabled || (typeof window !== "undefined" ? localStorage.getItem("cb_gst_enabled") === "true" : false);
-  const gstPercent = liveGstEnabled ? liveGstPercent : (typeof window !== "undefined" ? Number(localStorage.getItem("cb_gst_percent") || 18) : 18);
+  
+  const platformFee = livePlatformFee;
+  const gstEnabled = liveGstEnabled;
+  const gstPercent = liveGstPercent;
+
   const gstAmount = gstEnabled ? Math.round((baseAfterDiscount + platformFee) * (gstPercent / 100)) : 0;  
   const finalPrice = baseAfterDiscount + platformFee + gstAmount;
   const handlePay = async () => {
