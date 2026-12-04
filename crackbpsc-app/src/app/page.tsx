@@ -3049,8 +3049,7 @@ useEffect(() => {
             })}
           </div>
         </div>
-                
-  </div>             
+                          
 <div className="space-y-4 pt-2">
   <div className="flex items-center justify-between">
     <div className="flex items-center gap-2">
