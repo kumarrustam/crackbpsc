@@ -28,6 +28,7 @@ interface PassStoreViewProps {
   selSubExam?: string;
   examTree?: Record<string, string[]>;
   questions?: any[];
+  onOpenTests?: (exam?: string) => void;
 }
 
 const DEFAULT_PLANS: PassPlanItem[] = [
@@ -596,7 +597,10 @@ export function PassStoreView(p: PassStoreViewProps) {
           <div className="space-y-2.5 mt-2">
             {(p.selSubExam || p.selCat) && (
               <div
-                onClick={() => p.onBuyNow(currentPlan)}
+                
+onClick={() => { if (p.onOpenTests) p.onOpenTests(p.selSubExam || p.selCat || "72वीं BPSC CCE"); else if (p.onBack) p.onBack(); }}
+
+                
                 className="bg-white rounded-2xl p-3.5 border-2 border-blue-200 shadow-sm flex items-center justify-between gap-3 cursor-pointer hover:border-[#1E63D5]"
               >
                 <div className="flex items-center gap-3">
@@ -624,7 +628,10 @@ export function PassStoreView(p: PassStoreViewProps) {
             {tabContentMap[activeContentTab].map((item, idx) => (
               <div
                 key={idx}
-                onClick={() => p.onBuyNow(currentPlan)}
+                
+onClick={() => { const ex = item.badge === "TRE" ? "BPSC TRE 4.0" : item.badge === "BIHAR" ? "Bihar Police SI (दरोगा)" : "72वीं BPSC CCE"; if (p.onOpenTests) p.onOpenTests(ex); else if (p.onBack) p.onBack(); }}
+
+                
                 className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-3 cursor-pointer hover:border-blue-300"
               >
                 <div className="flex items-center gap-3">
