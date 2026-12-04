@@ -6,6 +6,7 @@ import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
 import { PassCheckoutModal } from "./PassCheckoutModal";
 import { PassStoreView } from "./PassStoreView";
+import { getExamTestSets, isUserPassValid, getAdminPassBannerConfig } from "./testSeriesEngine";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
@@ -1704,103 +1705,261 @@ useEffect(() => {
 
       {role === "STUDENT" && (
           <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
-            {bottomTab === "TESTS" && (
-              <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
-                <div className="sticky top-0 z-20 p-2.5 bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl text-white flex items-center justify-between shadow-lg">
-                  <div className="flex items-center gap-2.5">
-                    <button type="button" onClick={goBackPage} aria-label="Back" className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600/80 flex items-center justify-center text-white shadow-xs shrink-0 transition active:scale-95">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            
+          {bottomTab === "TESTS" && (() => {
+            const activeExamName = selSubExam || (checkedExams.length > 0 ? checkedExams[0] : "72वीं BPSC CCE");
+            const examSets = getExamTestSets(activeExamName, Array.isArray(questions) ? questions : []);
+            const passUnlocked = isUserPassValid(studentProfile);
+            const bannerCfg = getAdminPassBannerConfig();
+            const showTopBanner = !passUnlocked && (bannerCfg.position === "TOP" || bannerCfg.position === "BOTH");
+            const showBottomBanner = !passUnlocked && (bannerCfg.position === "BOTTOM" || bannerCfg.position === "BOTH");
+
+            const SlimPassStrip = () => (
+              <button
+                type="button"
+                onClick={() => openPage("PASS")}
+                className="w-full py-2 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white shadow-sm flex items-center justify-between gap-2 text-left hover:brightness-105 active:scale-[0.99] transition"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">PASS</span>
+                  <span className="text-xs font-extrabold truncate">{bannerCfg.text}</span>
+                </div>
+                <span className="text-[11px] font-black bg-white text-amber-700 px-2.5 py-0.5 rounded-lg shrink-0">Buy →</span>
+              </button>
+            );
+
+            return (
+              <div className="min-h-[84vh] bg-slate-50 text-slate-900 pb-24 overscroll-contain space-y-4">
+                <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <button
+                      type="button"
+                      onClick={goBackPage}
+                      aria-label="Back"
+                      className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold"
+                    >
+                      ←
                     </button>
-                    <span className="px-2 py-0.5 bg-blue-600 text-white rounded text-[10px] font-black tracking-wider uppercase">CRACKBPSC</span>
-                    <span className="font-black text-sm text-white">Test Series</span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 bg-indigo-600 text-white rounded text-[10px] font-black">TEST SERIES</span>
+                        {passUnlocked && (
+                          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[10px] font-black">✓ PASS ACTIVE</span>
+                        )}
+                      </div>
+                      <h1 className="font-black text-sm text-slate-900 truncate mt-0.5">{activeExamName}</h1>
+                    </div>
                   </div>
-                  <span className="text-[11px] text-amber-300 font-black truncate max-w-[130px]">{selSubExam}</span>
+                  <button
+                    type="button"
+                    onClick={() => { setWeakExam(activeExamName); openPage("WEAK"); }}
+                    className="px-2.5 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-extrabold shrink-0"
+                  >
+                    Weak Hub →
+                  </button>
                 </div>
 
-                <div className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-3 shadow-xl">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-bold">लक्ष्य परीक्षा (Target Exam)</div>
-                      <div className="text-base font-black text-amber-400">{selSubExam}</div>
+                <div className="px-3 space-y-4">
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    {(checkedExams.length > 0 ? checkedExams : ["72वीं BPSC CCE", "BPSC TRE 4.0", "Bihar Police SI (दरोगा)"]).map((ex) => (
+                      <button
+                        key={ex}
+                        type="button"
+                        onClick={() => setSelSubExam(ex)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border transition ${
+                          activeExamName === ex
+                            ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                            : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                        }`}
+                      >
+                        {ex}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-black text-sm text-slate-900">{activeExamName} — उपलब्ध टेस्ट सीरीज़</h2>
+                      <span className="text-[11px] font-bold text-slate-500">{examSets.length} Tests</span>
                     </div>
-                    <div className="flex gap-1.5 text-xs font-black">
-                      {["Practice Test", "PYQs", "Current Affairs"].map((sec) => (
-                        <button key={sec} type="button" onClick={() => setSelSection(sec)} className={"px-3 py-1.5 rounded-xl border " + (selSection === sec ? "bg-blue-600 text-white border-blue-400" : "bg-slate-950 text-slate-300 border-slate-700")}>{sec}</button>
+
+                    {examSets.map((t) => {
+                      const canAttempt = t.isFree || passUnlocked;
+                      return (
+                        <div
+                          key={t.id}
+                          className={`p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
+                            canAttempt
+                              ? "bg-white border-slate-200 shadow-sm"
+                              : "bg-slate-100/80 border-slate-200/80 opacity-90"
+                          }`}
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {t.isFree ? (
+                                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black">FREE</span>
+                              ) : passUnlocked ? (
+                                <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-black">PRO UNLOCKED</span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">🔒 PRO</span>
+                              )}
+                              <span className="text-[10px] font-bold text-slate-500">{t.sectionTag}</span>
+                            </div>
+                            <div className="font-extrabold text-sm text-slate-900 leading-snug">{t.title}</div>
+                            <div className="text-[11px] font-semibold text-slate-500">{t.subtitle}</div>
+                          </div>
+
+                          {canAttempt ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelSubExam(activeExamName);
+                                setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : t.sectionTag === "PYQs" ? "PYQs" : "Practice Test");
+                              }}
+                              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
+                            >
+                              Attempt →
+                            </button>
+                          ) : (
+                            <div
+                              title="यह टेस्ट CrackBPSC Pass सदस्यों के लिए है"
+                              className="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs shrink-0 flex items-center gap-1 cursor-not-allowed select-none"
+                            >
+                              <span>🔒</span>
+                              <span>Locked</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {showTopBanner && <SlimPassStrip />}
+
+                  <div className="pt-2 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-1.5 h-4 bg-indigo-600 rounded-full" />
+                        <h3 className="font-black text-sm text-slate-900">Explore Exams</h3>
+                      </div>
+                      <span className="text-[11px] font-semibold text-slate-400">टेस्ट देखने के लिए चुनें</span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {Object.entries(CENTRAL_EXAM_CATALOG).map(([catName, exList]) => (
+                        <div key={catName} className="p-3 bg-white rounded-2xl border border-slate-200 space-y-2">
+                          <div className="text-[11px] font-black text-slate-500 uppercase tracking-wide">{catName}</div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {exList.map((exItem) => (
+                              <button
+                                key={exItem}
+                                type="button"
+                                onClick={() => setSelSubExam(exItem)}
+                                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                                  activeExamName === exItem
+                                    ? "bg-indigo-600 text-white border-indigo-600"
+                                    : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300"
+                                }`}
+                              >
+                                {exItem}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded text-[10px] font-black">FULL MOCK TEST</span>
-                        <span className="text-slate-400 font-bold">150 Qs • 120 Min</span>
-                      </div>
-                      <div className="font-black text-sm text-white">{selSubExam} — Full Length Mock #1</div>
-                      <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); openPage("HOME"); }} className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-xs">▶ टेस्ट शुरू करें (Start Test)</button>
-                    </div>
+                  {showBottomBanner && <SlimPassStrip />}
+                </div>
+              </div>
+            );
+          })()}
+       
+          {bottomTab === "FREE" && (
+            <div className="min-h-[84vh] bg-slate-50 text-slate-900 pb-24 overscroll-contain space-y-4">
+              <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={goBackPage}
+                    aria-label="Back"
+                    className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold"
+                  >
+                    ←
+                  </button>
+                  <span className="font-black text-sm text-emerald-700">100% FREE ZONE (निःशुल्क अभ्यास)</span>
+                </div>
+                <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-black text-[10px] rounded-full">FREE</span>
+              </div>
 
-                    <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded text-[10px] font-black">PREVIOUS YEAR PAPER</span>
-                        <span className="text-slate-400 font-bold">PYQ CBT Mode</span>
-                      </div>
-                      <div className="font-black text-sm text-white">{selSubExam} — Solved PYQ Paper</div>
-                      <button type="button" onClick={() => { setSelSection("PYQs"); setDrillStep(3); openPage("HOME"); }} className="w-full py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs">▶ PYQ पेपर हल करें (Attempt PYQ)</button>
-                    </div>
+              <div className="px-3 space-y-4">
+                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                  <div>
+                    <h2 className="text-base font-black text-slate-900">सभी छात्रों के लिए निःशुल्क Live Tests, PYQs और Daily CA</h2>
+                    <p className="text-xs font-semibold text-slate-500">बिना किसी शुल्क के तुरंत अभ्यास शुरू करें</p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openPage("TESTS")}
+                      className="p-3.5 bg-emerald-50/70 hover:bg-emerald-100/70 rounded-xl border border-emerald-200 text-left space-y-1 transition"
+                    >
+                      <div className="font-black text-sm text-emerald-700">Free Mock Tests →</div>
+                      <div className="text-[11px] font-semibold text-slate-600">हर परीक्षा के शुरुआती निःशुल्क फुल प्रैक्टिस सेट</div>
+                    </button>
 
-                    <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded text-[10px] font-black">CURRENT AFFAIRS QUIZ</span>
-                        <span className="text-slate-400 font-bold">Daily / Weekly / Monthly</span>
-                      </div>
-                      <div className="font-black text-sm text-white">Latest Current Affairs MCQ Test</div>
-                      <button type="button" onClick={() => { setSelSection("Current Affairs"); setDrillStep(3); openPage("HOME"); }} className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs">▶ CA क्विज़ शुरू करें (Start CA Quiz)</button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openPage("TESTS")}
+                      className="p-3.5 bg-amber-50/70 hover:bg-amber-100/70 rounded-xl border border-amber-200 text-left space-y-1 transition"
+                    >
+                      <div className="font-black text-sm text-amber-700">Free Previous Year Papers →</div>
+                      <div className="text-[11px] font-semibold text-slate-600">पिछले वर्षों के हल प्रश्नपत्र और विस्तृत व्याख्या</div>
+                    </button>
 
-                    <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 bg-sky-500/20 text-sky-300 rounded text-[10px] font-black">SUBJECT & TOPIC TEST</span>
-                        <span className="text-slate-400 font-bold">Quick Revision</span>
-                      </div>
-                      <div className="font-black text-sm text-white">विषय-वार मिनी टेस्ट (Subject Quiz)</div>
-                      <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); openPage("HOME"); }} className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 rounded-xl font-black text-xs">▶ सभी विषय खोलें (Open Subjects)</button>
+                    <button
+                      type="button"
+                      onClick={() => openPage("CA")}
+                      className="p-3.5 bg-sky-50/70 hover:bg-sky-100/70 rounded-xl border border-sky-200 text-left space-y-1 transition"
+                    >
+                      <div className="font-black text-sm text-sky-700">Free Daily CA Cards →</div>
+                      <div className="text-[11px] font-semibold text-slate-600">रोज़ाना Flip न्यूज़ कार्ड्स व डेली करंट अफेयर्स क्विज़</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-1.5 h-4 bg-emerald-600 rounded-full" />
+                      <h3 className="font-black text-sm text-slate-900">Explore More Exams</h3>
                     </div>
+                    <span className="text-[11px] font-semibold text-slate-400">Test Series खोलने के लिए टैप करें</span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {Object.values(CENTRAL_EXAM_CATALOG)
+                      .flat()
+                      .map((examName) => (
+                        <button
+                          key={examName}
+                          type="button"
+                          onClick={() => {
+                            setSelSubExam(examName);
+                            openPage("TESTS");
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-800 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold transition"
+                        >
+                          {examName} →
+                        </button>
+                      ))}
                   </div>
                 </div>
               </div>
-            )}
-
-            {bottomTab === "FREE" && (
-              <div className="min-h-[84vh] pb-20 overscroll-contain space-y-3">
-                <div className="sticky top-0 z-20 p-2.5 bg-emerald-950/95 backdrop-blur border border-emerald-500/40 rounded-2xl text-white flex items-center justify-between shadow-lg">
-                  <div className="flex items-center gap-2.5">
-                    <button type="button" onClick={goBackPage} aria-label="Back" className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-emerald-400/40 flex items-center justify-center text-white shrink-0 transition active:scale-95">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-                    </button>
-                    <span className="font-black text-sm text-emerald-300">100% FREE ZONE (निःशुल्क अभ्यास)</span>
-                  </div>
-                  <span className="px-2 py-0.5 bg-emerald-400 text-slate-950 rounded-full text-[10px] font-black">FREE</span>
-                </div>
-                <div className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-3">
-                  <div className="text-base font-black">सभी छात्रों के लिए मुफ़्त Live Tests, PYQs और Daily CA क्विज़</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                    <button type="button" onClick={() => openPage("TESTS")} className="p-3.5 bg-slate-950 hover:bg-slate-800 rounded-xl text-left space-y-1 border border-slate-800">
-                      <div className="font-black text-emerald-400">Free Mock Tests</div>
-                      <div className="text-[11px] text-slate-300">72वीं BPSC व TRE 4.0 के निःशुल्क प्रैक्टिस सेट</div>
-                    </button>
-                    <button type="button" onClick={() => openPage("TESTS")} className="p-3.5 bg-slate-950 hover:bg-slate-800 rounded-xl text-left space-y-1 border border-slate-800">
-                      <div className="font-black text-amber-400">Free Previous Year Papers</div>
-                      <div className="text-[11px] text-slate-300">पिछले वर्षों के हल प्रश्नपत्र और व्याख्या</div>
-                    </button>
-                    <button type="button" onClick={() => openPage("CA")} className="p-3.5 bg-slate-950 hover:bg-slate-800 rounded-xl text-left space-y-1 border border-slate-800">
-                      <div className="font-black text-sky-400">Free Daily CA Cards</div>
-                      <div className="text-[11px] text-slate-300">रोज़ाना Flip न्यूज़ कार्ड्स व डेली क्विज़</div>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}            
+            </div>
+          )}
+            
         {bottomTab === "PASS" && (
           <PassStoreView
             onBack={() => goBackPage()}
