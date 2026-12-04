@@ -5,6 +5,9 @@ import { NEG_MODES } from "./WeakStudioData";
 import { CwPermissions, DEFAULT_CW_PERMS } from "./WeakStudioEngine";
 import { WeakStudioAI } from "./WeakStudioAI";
 import { WeakStudioManual } from "./WeakStudioManual";
+import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
+
+
 
 export default function WeakAreasAdminStudio({ isHeadAdmin = true }: { isHeadAdmin?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -45,7 +48,8 @@ export default function WeakAreasAdminStudio({ isHeadAdmin = true }: { isHeadAdm
         <button type="button" onClick={() => setOpen(false)} className="font-extrabold text-sm text-[#38BDF8]">← Back to Admin Panel</button>
         {isHeadAdmin && <div className="flex gap-2"><button type="button" onClick={() => setTab("PERMS")} className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-600">🔐 CW ({enCount}/8)</button><button type="button" onClick={() => { const n = !soundOn; setSoundOn(n); localStorage.setItem("cb_sound_enabled", String(n)); }} className={"px-2.5 py-1 rounded-full text-xs font-extrabold " + (soundOn ? "bg-emerald-600" : "bg-rose-600")}>{soundOn ? "🔊 ON" : "🔇 OFF"}</button></div>}
       </div>
-      <div className="p-4 max-w-3xl mx-auto space-y-3 text-xs">
+      <div className="p-4 max-w-3xl mx-auto space-y-3 text-xs">        
+<AdminBannerControlStudio />
         <div className="flex gap-1.5 overflow-x-auto pb-1 font-extrabold">
           {isHeadAdmin && <button type="button" onClick={() => setTab("PERMS")} className={"px-3 py-1.5 rounded-xl shrink-0 " + (tab === "PERMS" ? "bg-indigo-600 text-white" : "bg-white border")}>🔐 CW अनुमति ({enCount}/8)</button>}
           {can("aiGen") && <button type="button" onClick={() => setTab("AI_GEN")} className={"px-3 py-1.5 rounded-xl shrink-0 " + (tab === "AI_GEN" ? "bg-[#0084FF] text-white" : "bg-white border")}>✨ AI Builder</button>}
