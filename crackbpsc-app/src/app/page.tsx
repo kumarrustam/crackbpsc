@@ -2962,16 +2962,7 @@ useEffect(() => {
           )}
         </div>
       )}             
-        {showPass && (
-          <PassStoreView
-            onBack={() => setShowPass(false)}
-            onBuyNow={() => setCheckoutOpen(true)}
-            selCat={selCat}
-            selSubExam={selSubExam}
-            examTree={examTree}
-            questions={questions}
-          />
-        )}
+        
        {(() => {
             const tierList = ["Class 1 to 5 (PRT)", "Class 6 to 8 (Middle)", "Class 9th & 10th (TGT)", "Class 11th & 12th (PGT)"];
             const defaultTierSubs: Record<string, string[]> = {
