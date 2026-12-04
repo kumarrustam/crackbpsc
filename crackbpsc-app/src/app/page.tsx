@@ -3352,7 +3352,7 @@ useEffect(() => {
              
 <FlipCurrentAffairsStudio items={flipNewsItems} setItems={setFlipNewsItems} caWeek={caWeek} caMonth={caMonth} />      
       )} 
-<div className="max-w-5xl mx-auto my-3"><AdminBannerControlStudio /></div>
+
       {role === "ADMIN" && (
         <div className="max-w-5xl mx-auto my-3 p-4 bg-slate-900 text-white rounded-2xl border border-amber-500/40 shadow-xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
