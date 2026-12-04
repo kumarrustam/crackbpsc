@@ -2005,8 +2005,8 @@ useEffect(() => {
             
         {bottomTab === "PASS" && (
           <PassStoreView
-            onBack={() => goBackPage()}
-                     
+            onBack={() => goBackPage()}         
+onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           onBuyNow={async (plan: any) => {
             try {
               const amount = Number(plan?.price || 199);
