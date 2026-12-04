@@ -2988,47 +2988,68 @@ useEffect(() => {
             return (
               <div className="space-y-3">
             
-  <div className="space-y-2">
-    <div>
-      <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
-      <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; sections</p>
-    </div>
-    <div className="flex flex-wrap gap-2">
-      {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
-        <button
-          key={actEx}
-          type="button"
-          onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
-          className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition"
-        >
-          🎯 {actEx} →
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <div className="space-y-2.5">
-    <div>
-      <h2 className="font-black text-base text-slate-900">Ready to Attempt</h2>
-      <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; quizzes</p>
-    </div>
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
-        <div key={actEx + "_card"} className="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
+        <div className="space-y-2">
           <div>
-            <div className="text-[10px] font-bold text-emerald-600 uppercase">Test Series</div>
-            <div className="font-extrabold text-sm text-slate-900">{actEx} — Full Mock &amp; PYQ Set</div>
+            <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
+            <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; instant Weak-Area Hub</p>
           </div>
-          <button
-            type="button"
-            onClick={() => { setSelSubExam(actEx); setWeakExam(actEx); setBottomTab("TESTS"); }}
-            className="px-3 py-1.5 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0"
-          >
-            Start Test →
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
+              <button
+                key={actEx}
+                type="button"
+                onClick={() => {
+                  setSelSubExam(actEx);
+                  setWeakExam(actEx);
+                  openPage("WEAK");
+                }}
+                className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 active:scale-95 transition flex items-center gap-1.5"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                {actEx} →
+              </button>
+            ))}
+          </div>
         </div>
-      ))}
-    </div>
+
+        <div className="space-y-2.5">
+          <div>
+            <h2 className="font-black text-base text-slate-900">Ready to Attempt</h2>
+            <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; Weak-Area analysis for active exams</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => {
+              const sets = getExamTestSets(actEx, Array.isArray(questions) ? questions : []);
+              const hasLiveQs = sets[0]?.subtitle.includes("Live Admin");
+              return (
+                <div key={actEx + "_card"} className="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold text-emerald-600 uppercase">Test Series</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold ${hasLiveQs ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                        {hasLiveQs ? "LIVE" : "READY"}
+                      </span>
+                    </div>
+                    <div className="font-extrabold text-sm text-slate-900 truncate">{actEx} — Full Mock &amp; Hub</div>
+                    <div className="text-[10px] font-semibold text-slate-500 truncate">{sets[0]?.subtitle}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelSubExam(actEx);
+                      setWeakExam(actEx);
+                      openPage("WEAK");
+                    }}
+                    className="px-3 py-2 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0 hover:bg-indigo-600 transition"
+                  >
+                    Start Test →
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+                
   </div>             
 <div className="space-y-4 pt-2">
   <div className="flex items-center justify-between">
