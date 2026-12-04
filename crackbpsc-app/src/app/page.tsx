@@ -7,6 +7,8 @@ import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
 import { PassCheckoutModal } from "./PassCheckoutModal";
 import { PassStoreView } from "./PassStoreView";
 import { getExamTestSets, isUserPassValid, getAdminPassBannerConfig } from "./testSeriesEngine";
+import { getExamTestSets, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
+import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
@@ -1709,24 +1711,66 @@ useEffect(() => {
           {bottomTab === "TESTS" && (() => {
             const activeExamName = selSubExam || (checkedExams.length > 0 ? checkedExams[0] : "72वीं BPSC CCE");
             const examSets = getExamTestSets(activeExamName, Array.isArray(questions) ? questions : []);
-            const passUnlocked = isUserPassValid(studentProfile);
+            const passUnlocked = isUserPassValid(studentProfile);        
             const bannerCfg = getAdminPassBannerConfig();
-            const showTopBanner = !passUnlocked && (bannerCfg.position === "TOP" || bannerCfg.position === "BOTH");
-            const showBottomBanner = !passUnlocked && (bannerCfg.position === "BOTTOM" || bannerCfg.position === "BOTH");
+            const isDismissed = isBannerDismissedByUser(bannerCfg);
+            const showTopBanner = !passUnlocked && !isDismissed && (bannerCfg.position === "TOP" || bannerCfg.position === "BOTH");
+            const showBottomBanner = !passUnlocked && !isDismissed && (bannerCfg.position === "BOTTOM" || bannerCfg.position === "BOTH");
 
-            const SlimPassStrip = () => (
-              <button
-                type="button"
-                onClick={() => openPage("PASS")}
-                className="w-full py-2 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white shadow-sm flex items-center justify-between gap-2 text-left hover:brightness-105 active:scale-[0.99] transition"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">PASS</span>
-                  <span className="text-xs font-extrabold truncate">{bannerCfg.text}</span>
+            const SlimPassStrip = () => {
+              const [visible, setVisible] = React.useState(true);
+              React.useEffect(() => {
+                if (bannerCfg.autoHideSeconds > 0) {
+                  const t = setTimeout(() => setVisible(false), bannerCfg.autoHideSeconds * 1000);
+                  return () => clearTimeout(t);
+                }
+              }, []);
+              if (!visible) return null;
+              const th =
+                bannerCfg.theme === "INDIGO"
+                  ? "from-indigo-600 via-purple-600 to-indigo-700"
+                  : bannerCfg.theme === "EMERALD"
+                  ? "from-emerald-600 via-teal-600 to-emerald-700"
+                  : bannerCfg.theme === "CRIMSON"
+                  ? "from-rose-600 via-red-600 to-rose-700"
+                  : "from-amber-500 via-orange-500 to-amber-600";
+              return (
+                <div className={`w-full ${bannerCfg.size === "LARGE" ? "p-3.5" : bannerCfg.size === "MODERATE" ? "p-2.5" : "py-2 px-3"} rounded-xl bg-gradient-to-r ${th} text-white shadow-sm flex items-center justify-between gap-2`}>
+                  <button type="button" onClick={() => openPage("PASS")} className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                    {bannerCfg.imageUrl && (
+                      <img src={bannerCfg.imageUrl} alt="Offer" className={`${bannerCfg.size === "LARGE" ? "w-12 h-12" : "w-8 h-8"} rounded-lg object-cover shrink-0 border border-white/30`} />
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>
+                        <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-extrabold truncate`}>{bannerCfg.text}</span>
+                      </div>
+                      {bannerCfg.size !== "SLIM" && (
+                        <div className="text-[11px] text-white/90 truncate mt-0.5">{bannerCfg.subText}</div>
+                      )}
+                    </div>
+                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onClick={() => openPage("PASS")} className="text-[11px] font-black bg-white text-slate-900 px-2.5 py-1 rounded-lg">
+                      {bannerCfg.buttonText}
+                    </button>
+                    {bannerCfg.showCloseButton && (
+                      <button
+                        type="button"
+                        aria-label="Close"
+                        onClick={() => {
+                          setVisible(false);
+                          dismissBannerForUser(bannerCfg);
+                        }}
+                        className="w-6 h-6 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center text-xs font-black"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <span className="text-[11px] font-black bg-white text-amber-700 px-2.5 py-0.5 rounded-lg shrink-0">Buy →</span>
-              </button>
-            );
+              );
+            };
 
             return (
               <div className="min-h-[84vh] bg-slate-50 text-slate-900 pb-24 overscroll-contain space-y-4">
@@ -3306,13 +3350,10 @@ useEffect(() => {
       )}
       
       {(role === "ADMIN" || role === "WRITER") && (
-        
-       
-<FlipCurrentAffairsStudio items={flipNewsItems} setItems={setFlipNewsItems} caWeek={caWeek} caMonth={caMonth} />
-
-      
-      )}
-      
+             
+<FlipCurrentAffairsStudio items={flipNewsItems} setItems={setFlipNewsItems} caWeek={caWeek} caMonth={caMonth} />      
+      )} 
+<div className="max-w-5xl mx-auto my-3"><AdminBannerControlStudio /></div>
       {role === "ADMIN" && (
         <div className="max-w-5xl mx-auto my-3 p-4 bg-slate-900 text-white rounded-2xl border border-amber-500/40 shadow-xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -3326,7 +3367,6 @@ useEffect(() => {
               <button type="button" onClick={() => setAdminStudioTab("FLASH")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "FLASH" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white")}>🧠 Flashcards ({flashcardsList.length})</button>
             
 <button type="button" onClick={() => setAdminStudioTab("EXAMS")} className={`px-3 py-1 rounded-lg font-bold text-xs ${adminStudioTab === "EXAMS" ? "bg-emerald-500 text-slate-950" : "text-slate-300"}`}>🎯 Exams Show/Hide</button>
-
               
             </div>
           </div>
