@@ -2970,21 +2970,91 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-                  {[
-                    { icon: "📝", label: "Mock Tests", action: () => openPage("TESTS") },
-                    { icon: "📜", label: "PYPs", action: () => { setSelSection("PYQs"); openPage("TESTS"); } },
-                    { icon: "📰", label: "Flip CA", action: () => openPage("CA") },
-                    { icon: "🎯", label: "Custom Quiz", action: () => { setSelSection("Practice Test"); setDrillStep(3); } },
-                    { icon: "❌", label: "Mistakes (" + mistakesList.length + ")", action: () => setRevTab("MISTAKES") },
-                    { icon: "🎁", label: "Free Zone", action: () => openPage("FREE") }
-                  ].map((item, idx) => (
-                    <button key={idx} type="button" onClick={item.action} className="p-2.5 bg-slate-900 hover:bg-slate-800/90 text-white rounded-xl border border-slate-800/90 flex flex-col items-center justify-center gap-1 transition active:scale-95">
-                      <span className="text-base leading-none">{item.icon}</span>
-                      <span className="text-[11px] font-bold tracking-tight text-slate-200">{item.label}</span>
-                    </button>
-                  ))}
-                </div>
+                
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
+          {[
+            {
+              label: "Mock Tests",
+              bg: "from-blue-500 to-indigo-600 shadow-blue-500/20",
+              action: () => openPage("TESTS"),
+              svg: (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              ),
+            },
+            {
+              label: "Previous Year Papers",
+              bg: "from-amber-500 to-orange-600 shadow-amber-500/20",
+              action: () => {
+                setActiveSyllabusSubject("pyqs");
+                openPage("TESTS");
+              },
+              svg: (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              ),
+            },
+            {
+              label: "Flip CA",
+              bg: "from-sky-500 to-cyan-600 shadow-sky-500/20",
+              action: () => openPage("CA"),
+              svg: (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+              ),
+            },
+            {
+              label: "Custom Quiz",
+              bg: "from-purple-500 to-pink-600 shadow-purple-500/20",
+              action: () => setSelSection("Practice Test"),
+              svg: (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+              ),
+            },
+            {
+              label: "Mistakes (" + mistakesList.length + ")",
+              bg: "from-rose-500 to-red-600 shadow-rose-500/20",
+              action: () => {
+                setRevTab("mistakes");
+                openPage("REVISION");
+              },
+              svg: (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              ),
+            },
+            {
+              label: "Free Zone",
+              bg: "from-emerald-500 to-teal-600 shadow-emerald-500/20",
+              action: () => openPage("FREE"),
+              svg: (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                </svg>
+              ),
+            },
+          ].map((item, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={item.action}
+              className="p-3 bg-white hover:bg-slate-50/90 rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.05)] flex flex-col items-center justify-center gap-2 active:scale-95 transition"
+            >
+              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.bg} text-white flex items-center justify-center shadow-sm`}>
+                {item.svg}
+              </div>
+              <span className="text-[11px] font-extrabold text-slate-900 tracking-tight leading-tight line-clamp-1">
+                {item.label}
+              </span>
+            </button>
+          ))}
+        </div>
 
                 <div className="p-3 bg-gradient-to-r from-sky-950/80 via-slate-900 to-slate-900 text-white rounded-2xl border border-sky-500/35 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shadow-sm">
                   <div className="flex items-center gap-2.5">
