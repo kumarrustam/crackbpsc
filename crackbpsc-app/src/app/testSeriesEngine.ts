@@ -510,7 +510,32 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
       id: "cdp_pedagogy",
       name: hi ? "बाल विकास एवं शिक्षाशास्त्र" : "CDP & Pedagogy",
       tests: buildSubjectTests(safeExam, hi ? "शिक्षाशास्त्र" : "Pedagogy", [
+        { hi: "बाल विकास के सिद्धांत एवं अवस्थाएं", en: "Principles & Stages of Child Development" },
+        { hi: "पियाजे, कोहलबर्ग एवं वायगोत्स्की के सिद्धांत", en: "Theories of Piaget, Kohlberg & Vygotsky" },
+        { hi: "समावेशी शिक्षा एवं विशेष आवश्यकता वाले बालक", en: "Inclusive Education & Children with Special Needs" },
+        { hi: "अधिगम, अभिप्रेरणा एवं शिक्षण विधियाँ", en: "Learning, Motivation & Teaching Methodologies" },
+        { hi: "NEP 2020 एवं NCF राष्ट्रीय पाठ्यचर्या रूपरेखा", en: "NEP 2020 & National Curriculum Framework (NCF)" },
+        { hi: "मूल्यांकन, सतत एवं व्यापक आकलन (CCE)", en: "Assessment, Evaluation (CCE) & Teaching Skills" },
+      ], spec, lang),
+    });
+  }
 
+  if (isBihar) {
+    subjects.push({
+      id: "bihar_special",
+      name: hi ? "बिहार विशेष (Bihar Special)" : "Bihar Special",
+      tests: buildSubjectTests(safeExam, hi ? "बिहार विशेष" : "Bihar Special", [
+        { hi: "प्राचीन एवं मध्यकालीन बिहार का इतिहास", en: "Ancient & Medieval History of Bihar" },
+        { hi: "आधुनिक बिहार एवं स्वतंत्रता आंदोलन में बिहार", en: "Modern Bihar & Role in Freedom Movement" },
+        { hi: "बिहार का भौतिक भूगोल, नदियाँ एवं मिट्टी", en: "Physical Geography, Rivers & Soils of Bihar" },
+        { hi: "बिहार की राजव्यवस्था, प्रशासन एवं पंचायती राज", en: "Polity, Administration & Panchayati Raj in Bihar" },
+        { hi: "बिहार की अर्थव्यवस्था, कृषि एवं उद्योग", en: "Economy, Agriculture & Industries of Bihar" },
+        { hi: "बिहार बजट एवं आर्थिक सर्वेक्षण विशेष", en: "Bihar Budget & Economic Survey Special" },
+        { hi: "बिहार की प्रमुख योजनाएं, कला एवं संस्कृति", en: "Major Schemes, Art & Culture of Bihar" },
+        { hi: "बिहार जनगणना एवं विविध सामान्य ज्ञान", en: "Bihar Census & Miscellaneous General Knowledge" },
+      ], spec, lang),
+    });
+  }
   
   subjects.push(
     {
