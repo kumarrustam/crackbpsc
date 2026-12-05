@@ -647,3 +647,141 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
   return subjects;
 }
 
+const WEAK_GROWTH_STORAGE_KEY = "crackbpsc_weak_growth_tracker_v1";
+
+export interface AttemptPoint {
+  label: string;
+  correct: number;
+  total: number;
+  pct: number;
+  date: string;
+}
+
+export interface WeakSubjectRecord {
+  subject: string;
+  examName: string;
+  lastTestTitle: string;
+  chapters: string[];
+  wrongTypes: { statement: number; match: number; factual: number };
+  history: AttemptPoint[];
+  latestPct: number;
+  isMastered: boolean;
+}
+
+export function detectQuestionType(qText: string): "statement" | "match" | "factual" {
+  const t = (qText || "").toLowerCase();
+  if (t.includes("सुमेलित") || t.includes("सूची-i") || t.includes("list-i") || t.includes("match") || t.includes("कूट")) {
+    return "match";
+  }
+  if (t.includes("कथन") || t.includes("कारण") || t.includes("assertion") || t.includes("statement") || t.includes("विचार करें")) {
+    return "statement";
+  }
+  return "factual";
+}
+
+export function getWeakGrowthRecords(): WeakSubjectRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(WEAK_GROWTH_STORAGE_KEY);
+    const list: WeakSubjectRecord[] = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordTestWeaknessAndGrowth(params: {
+  examName: string;
+  testTitle: string;
+  questions: any[];
+  answers: Record<string, any>;
+}): { newlyMastered: string[] } {
+  if (typeof window === "undefined" || !Array.isArray(params.questions) || params.questions.length === 0) {
+    return { newlyMastered: [] };
+  }
+
+  const bySub: Record<
+    string,
+    {
+      correct: number;
+      total: number;
+      chapters: Set<string>;
+      wrongTypes: { statement: number; match: number; factual: number };
+    }
+  > = {};
+
+  params.questions.forEach((q, idx) => {
+    const subj = String(q?.subject || q?.topic || "General Studies").trim();
+    if (!bySub[subj]) {
+      bySub[subj] = { correct: 0, total: 0, chapters: new Set(), wrongTypes: { statement: 0, match: 0, factual: 0 } };
+    }
+    bySub[subj].total += 1;
+    const userAns = params.answers?.[q?.id ?? idx];
+    const correctAns = q?.correctAnswer ?? q?.answer ?? q?.correct;
+    const isCorrect = userAns !== undefined && userAns !== null && String(userAns) === String(correctAns);
+
+    if (isCorrect) {
+      bySub[subj].correct += 1;
+    } else {
+      const ch = String(q?.chapter || q?.subTopic || q?.topic || subj).trim();
+      if (ch) bySub[subj].chapters.add(ch);
+      const qType = detectQuestionType(String(q?.question || q?.qHi || q?.qEn || ""));
+      bySub[subj].wrongTypes[qType] += 1;
+    }
+  });
+
+  const existing = getWeakGrowthRecords();
+  const map = new Map<string, WeakSubjectRecord>(existing.map((r) => [r.subject, r]));
+  const newlyMastered: string[] = [];
+  const todayStr = new Date().toLocaleDateString("hi-IN", { day: "2-digit", month: "short" });
+
+  Object.entries(bySub).forEach(([subj, stats]) => {
+    if (stats.total === 0) return;
+    const pct = Math.round((stats.correct / stats.total) * 100);
+    const prev = map.get(subj);
+    const point: AttemptPoint = {
+      label: prev ? `Rev ${prev.history.length}` : "Test 1",
+      correct: stats.correct,
+      total: stats.total,
+      pct,
+      date: todayStr,
+    };
+
+    if (prev) {
+      const updatedHistory = [...prev.history.slice(-5), point];
+      const masteredNow = pct >= 60;
+      if (masteredNow && !prev.isMastered) {
+        newlyMastered.push(`${subj} (${prev.latestPct}% → ${pct}%)`);
+      }
+      map.set(subj, {
+        ...prev,
+        examName: params.examName,
+        lastTestTitle: params.testTitle,
+        chapters: stats.chapters.size > 0 ? Array.from(stats.chapters).slice(0, 3) : prev.chapters,
+        wrongTypes: stats.chapters.size > 0 ? stats.wrongTypes : prev.wrongTypes,
+        history: updatedHistory,
+        latestPct: pct,
+        isMastered: masteredNow,
+      });
+    } else if (pct < 60) {
+      map.set(subj, {
+        subject: subj,
+        examName: params.examName,
+        lastTestTitle: params.testTitle,
+        chapters: Array.from(stats.chapters).slice(0, 3),
+        wrongTypes: stats.wrongTypes,
+        history: [point],
+        latestPct: pct,
+        isMastered: false,
+      });
+    }
+  });
+
+  const finalArr = Array.from(map.values()).sort((a, b) => a.latestPct - b.latestPct);
+  try {
+    localStorage.setItem(WEAK_GROWTH_STORAGE_KEY, JSON.stringify(finalArr));
+    window.dispatchEvent(new Event("crackbpsc_weak_updated"));
+  } catch {}
+
+  return { newlyMastered };
+}
