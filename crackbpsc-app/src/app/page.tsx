@@ -2065,10 +2065,17 @@ useEffect(() => {
                               onClick={() => {
                                 setSelSubExam(activeExamName);
                                 setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : t.sectionTag === "PYQs" ? "PYQs" : "Practice Test");
-                              setWeakExam(activeExamName);
-                                openPage("WEAK");                     
+                                setWeakExam(activeExamName);
+                                setWeakSubject(selectedSubjectGroup ? selectedSubjectGroup.name : "General Studies");
+                                setWeakChapterId(`ch_${activeExamName}_${selectedSubjectGroup ? selectedSubjectGroup.name : "General Studies"}_1`);
+                                setWeakAnswers({});
+                                setWeakTimes({});
+                                setWeakQIdx(0);
+                                setWeakQStartTime(Date.now());
+                                setWeakView("QUIZ");
+                                openPage("WEAK");
                               }}
-                              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
                             >
                               Attempt →
                             </button>
