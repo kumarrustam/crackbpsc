@@ -1489,11 +1489,17 @@ useEffect(() => {
                           : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Police", ex: selectedState + " Police & SI" }, { cat: selectedState + " TET", ex: selectedState + " TET / Teacher" }]
                         ).map((item: any, idx: number) => {
                           const alreadyAdded = enrolledExams.some((x) => x.ex === item.ex);
-                          return (
-                            <button key={idx} type="button" onClick={() => {
-                              if (!alreadyAdded) setEnrolledExams([...enrolledExams, item]);
-                              setAddMoreExamsMode(false);
-                            }} className="w-full p-2 rounded-lg border border-slate-200 hover:bg-blue-50 flex items-center justify-between text-left text-xs">
+                          return (                         
+                    <button key={idx} type="button" onClick={() => {
+                      if (!alreadyAdded) {
+                        setEnrolledExams([...enrolledExams, item]);
+                        setCheckedExams((prev) => (prev.includes(item.ex) ? prev : [...prev, item.ex]));
+                      } else {
+                        setEnrolledExams(enrolledExams.filter((x) => x.ex !== item.ex));
+                        setCheckedExams(checkedExams.filter((x) => x !== item.ex));
+                      }
+                    }} className="w-full p-2 rounded-lg border border-slate-200 hover:bg-blue-50 flex items-center justify-between text-left">
+                          }} className="w-full p-2 rounded-lg border border-slate-200 hover:bg-blue-50 flex items-center justify-between text-left text-xs">
                               <div>
                                 <div className="font-black text-slate-900">{item.ex}</div>
                                 <div className="text-[10px] text-slate-400">{item.cat}</div>
