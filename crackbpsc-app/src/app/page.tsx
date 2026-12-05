@@ -6,11 +6,10 @@ import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
 import { PassCheckoutModal } from "./PassCheckoutModal";
 import { PassStoreView } from "./PassStoreView";
-import { getExamSyllabusSubjects, getExamTestSets, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
+import { getExamTestSets, getExamSyllabusSubjects, getWeakGrowthRecords, recordTestWeaknessAndGrowth, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
-
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
   "BPSC": ["72वीं BPSC CCE", "BPSC Assistant", "BPSC CDPO", "BPSC Auditor", "BPSC Judicial"],
   "Bihar Teacher": ["BPSC TRE 4.0 (PRT 1-5)", "BPSC TRE 4.0 (Middle 6-8)", "BPSC TRE 4.0 (TGT 9-10)", "BPSC TRE 4.0 (PGT 11-12)", "BPSC Head Teacher"],
@@ -23,7 +22,6 @@ const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
   "Banking": ["IBPS PO", "IBPS Clerk", "SBI PO", "SBI Clerk", "RBI Assistant"],
   "Defence": ["NDA", "CDS", "AFCAT", "Airforce Group X & Y", "Agniveer Army"],
 };
-
 const VAULT_KEY = 'crackbpsc_master_vault_v1';
 const getVault = () => typeof window !== 'undefined' ? JSON.parse(localStorage.getItem(VAULT_KEY) || '{"tests":[],"qs":[],"adminQs":[],"hasPass":false}') : {tests:[],qs:[],adminQs:[],hasPass:false};
 const saveVault = (data: any) => { localStorage.setItem(VAULT_KEY, JSON.stringify(data)); window.dispatchEvent(new Event('crackbpscSync')); };
@@ -38,14 +36,12 @@ const syncAttemptToAll = (quizInfo: any, attemptedQs: any[]) => {
   });
   saveVault(v);
 };
-
 const getSyncData = (examId?: string) => {
   const v = getVault();
   const tests = examId ? v.tests.filter((t: any) => t.examId === examId) : v.tests;
   const qs = examId ? v.qs.filter((q: any) => q.examId === examId) : v.qs;
   return { attempted: tests, mistakes: qs.filter((q: any) => !q.isCorrect && !q.mastered), flashcards: qs.filter((q: any) => (!q.isCorrect || q.bookmarked) && (q.nextReview || 0) <= Date.now()) };
 };
-
 const updateCardStatus = (id: string, days = 0, mastered = false) => {
   const v = getVault();
   v.qs = v.qs.map((q: any) => q.id === id ? { ...q, mastered, nextReview: Date.now() + days * 86400000 } : q);
@@ -73,7 +69,6 @@ function InPlaceMistakes({ examId }: { examId?: string }) {
     </div>
   );
 }
-
 function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
   const { attempted } = getSyncData(examId);
   const doneNames = attempted.map((t: any) => t.subject);
@@ -96,7 +91,6 @@ function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
     </div>
   );
 }
-
 function SmartFlashcardsBox({ examId }: { examId?: string }) {
   const [flipped, setFlipped] = useState(false);
   const { flashcards } = getSyncData(examId);
@@ -117,7 +111,6 @@ function SmartFlashcardsBox({ examId }: { examId?: string }) {
     </div>
   );
 }
-
 export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -209,16 +202,13 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     SSC: ["SSC CGL (Graduate)", "SSC CHSL (10+2)", "SSC MTS", "SSC GD", "SSC CPO"],
     Banking: ["SBI PO / Clerk", "IBPS PO / Clerk", "PNB / RRB Gramin Bank", "RBI Assistant"]
   });
-  const [examSections, setExamSections] = useState(["Full Length Test", "Mock Test", "Practice Test", "Subject-Wise Test", "PYQs", "Current Affairs"]);
-  
+  const [examSections, setExamSections] = useState(["Full Length Test", "Mock Test", "Practice Test", "Subject-Wise Test", "PYQs", "Current Affairs"]); 
   const [selCat, setSelCat] = useState(() =>
     typeof window !== "undefined" ? localStorage.getItem("cb_saved_cat") || "BPSC" : "BPSC"
   );
   const [selSubExam, setSelSubExam] = useState(() =>
     typeof window !== "undefined" ? localStorage.getItem("cb_saved_subExam") || "72वीं BPSC CCE" : "72वीं BPSC CCE"
   );
-
-
   const [selSection, setSelSection] = useState("Full Length Test");
   const [bankSub, setBankSub] = useState("ALL");
   const [adminBankCat, setAdminBankCat] = useState("BPSC");
@@ -322,7 +312,6 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [selectedState, setSelectedState] = useState<string>("Bihar");
   const [myExamsOpen, setMyExamsOpen] = useState<boolean>(false);
   const [addMoreExamsMode, setAddMoreExamsMode] = useState<boolean>(false);
-  
   const [enrolledExams, setEnrolledExams] = useState<Array<{ cat: string; ex: string }>>(() => {
     if (typeof window !== "undefined") {
       try {
@@ -356,6 +345,7 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   );
   const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
   const [activeSyllabusSubject, setActiveSyllabusSubject] = useState<string>("ALL_MOCKS");
+  const [weakDrawerOpen, setWeakDrawerOpen] = useState<boolean>(false);
   const [caPeriod, setCaPeriod] = useState<string>("DAILY");
   const [caDate, setCaDate] = useState<string>("2026-11-25");
   const [caWeek, setCaWeek] = useState<string>("Week 4 (22–28 Nov)");
@@ -412,7 +402,6 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     { id: "at2", sub: "PYQs", title: "70वीं BPSC Prelims Official Paper (2024)", score: "106 / 150", accuracy: "79%", date: "23 Nov" },
     { id: "at3", sub: "History", title: "आधुनिक भारत और बिहार किसान आंदोलन Quiz", score: "16 / 20", accuracy: "80%", date: "21 Nov" }
   ]);
-  
   const [weakExam, setWeakExam] = useState<string>(() =>
     typeof window !== "undefined" ? (sessionStorage.getItem("cb_weakExam") || "72वीं BPSC CCE") : "72वीं BPSC CCE"
   );
@@ -420,17 +409,13 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [showMyExamsModal, setShowMyExamsModal] = useState<boolean>(false);
   const [activeWeakModalSub, setActiveWeakModalSub] = useState<string | null>(() =>
     typeof window !== "undefined" ? (sessionStorage.getItem("cb_weakModalSub") || null) : null
-  );
-  
+  );  
 const [weakView, setWeakView] = useState<string>(() =>
   typeof window !== "undefined" ? (sessionStorage.getItem("cb_weakView") || "SUBJECTS") : "SUBJECTS"
 );
-
-
   const [weakSubject, setWeakSubject] = useState<string>(() =>
     typeof window !== "undefined" ? (sessionStorage.getItem("cb_weakSubject") || "History") : "History"
   );
-
   useEffect(() => {
     if (typeof window === "undefined") return;
     sessionStorage.setItem("cb_bottomTab", bottomTab);
@@ -440,7 +425,6 @@ const [weakView, setWeakView] = useState<string>(() =>
     sessionStorage.setItem("cb_weakView", weakView);
     sessionStorage.setItem("cb_weakSubject", weakSubject);
   }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);
-
 const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
   try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
 });
@@ -507,9 +491,7 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
         { id: 2, pyp: "68वीं BPSC Prelims", gotRightPct: 58, q_hi: "प्रथम बौद्ध संगीति का आयोजन किस शासक के शासनकाल में राजगृह की सप्तपर्णी गुफा में हुआ था?", q_en: "The First Buddhist Council was held at Saptaparni Cave in Rajagriha during the reign of which ruler?", opts_hi: ["अजातशत्रु", "कालाशोक", "अशोक", "कनिष्क"], opts_en: ["Ajatashatru", "Kalashoka", "Ashoka", "Kanishka"], ans: 0, kp_hi: "483 ईसा पूर्व में हर्यक वंश के शासक अजातशत्रु के संरक्षण और महाकश्यप की अध्यक्षता में प्रथम बौद्ध संगीति राजगृह में हुई थी।", kp_en: "The First Buddhist Council took place in 483 BCE at Rajagriha under the patronage of King Ajatashatru and presided over by Mahakassapa." }
       ]
     }
-  ]);
-
-  
+  ]);  
   const [adminStudioTab, setAdminStudioTab] = useState<string>("NEWS");
   const [flipNewsItems, setFlipNewsItems] = useState<any[]>([ 
     {
@@ -3562,13 +3544,300 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             </div>
           </div>
         </div>
-      )}
+      )} 
       
-      {(role === "ADMIN" || role === "WRITER") && (
-             
+                  {allWeakRecs.map((rec, rIdx) => {
+                    const pts =
+                      rec.history.length > 0
+                        ? rec.history
+                        : [{ label: "Test 1", correct: 0, total: 10, pct: rec.latestPct, date: "" }];
+                    const firstPt = pts[0];
+                    const lastPt = pts[pts.length - 1];
+                    const growthDiff = lastPt.pct - firstPt.pct;
+                    const W = 240;
+                    const H = 48;
+                    const coords = pts.map((p, i) => {
+                      const x = pts.length === 1 ? W / 2 : 16 + (i / (pts.length - 1)) * (W - 32);
+                      const y = H - 10 - (Math.min(100, Math.max(0, p.pct)) / 100) * (H - 18);
+                      return { x, y, pct: p.pct, correct: p.correct, total: p.total };
+                    });
+                    const polyPoints = coords.map((c) => `${c.x},${c.y}`).join(" ");
+                    return (
+                      <div key={rec.subject} className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200">
+                              #{rIdx + 1} {hi ? "सबसे कमज़ोर विषय" : "Weakest Subject"}
+                            </span>
+                            <h3 className="text-base font-black text-slate-900 mt-1">{rec.subject}</h3>
+                            <div className="text-xs font-bold text-slate-500">
+                              {hi
+                                ? `वर्तमान स्कोर: ${lastPt.correct}/${lastPt.total} प्रश्न सही (${lastPt.pct}%)`
+                                : `Current Score: ${lastPt.correct}/${lastPt.total} Correct (${lastPt.pct}%)`}
+                            </div>
+                          </div>
+                          <span
+                            className={`text-xs font-black px-2.5 py-1 rounded-full border ${
+                              growthDiff > 0
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
+                          >
+                            {growthDiff > 0
+                              ? hi
+                                ? `+${growthDiff}% ग्रोथ ↑`
+                                : `+${growthDiff}% Growth ↑`
+                              : hi
+                              ? "रिवीज़न बाकी"
+                              : "Needs Revision"}
+                          </span>
+                        </div>
+                        <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
+                          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-600 mb-1.5">
+                            <span>{hi ? "📈 रिवीज़न ग्रोथ ग्राफ (पहले → अब)" : "📈 Revision Growth Graph (Before → Now)"}</span>
+                            <span className="text-indigo-600">
+                              {firstPt.correct}/{firstPt.total} ({firstPt.pct}%) → {lastPt.correct}/{lastPt.total} ({lastPt.pct}%)
+                            </span>
+                          </div>
+                          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-14 overflow-visible">
+                            <defs>
+                              <linearGradient id={`fullSparkGrad_${rIdx}`} x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stopColor="#f43f5e" />
+                                <stop offset="50%" stopColor="#f59e0b" />
+                                <stop offset="100%" stopColor="#10b981" />
+                              </linearGradient>
+                            </defs>
+                            {coords.length > 1 && (
+                              <polyline
+                                fill="none"
+                                stroke={`url(#fullSparkGrad_${rIdx})`}
+                                strokeWidth="3"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                points={polyPoints}
+                                style={{ strokeDasharray: 400, strokeDashoffset: 0, transition: "all 0.8s ease" }}
+                              />
+                            )}
+                            {coords.map((c, ci) => (
+                              <g key={ci}>
+                                <circle
+                                  cx={c.x}
+                                  cy={c.y}
+                                  r={ci === coords.length - 1 ? 5 : 3.5}
+                                  fill={ci === coords.length - 1 ? "#4f46e5" : "#f59e0b"}
+                                  stroke="#ffffff"
+                                  strokeWidth="1.5"
+                                />
+                                <text
+                                  x={c.x}
+                                  y={c.y - 8}
+                                  textAnchor="middle"
+                                  className="text-[8px] font-black fill-slate-700"
+                                >
+                                  {c.pct}%
+                                </text>
+                              </g>
+                            ))}
+                          </svg>
+                        </div>
+                        {rec.chapters.length > 0 && (
+                          <div className="p-2.5 rounded-xl bg-rose-50/60 border border-rose-100 text-xs text-slate-700">
+                            <span className="font-black text-rose-700">
+                              {hi ? "📌 जिन चैप्टर्स से प्रश्न गलत हुए: " : "📌 Weak Chapters: "}
+                            </span>
+                            <span className="font-semibold">{rec.chapters.join(" • ")}</span>
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-extrabold text-slate-500">
+                            {hi ? "गलत प्रश्नों का प्रकार:" : "Wrong Question Types:"}
+                          </span>
+                          {rec.wrongTypes.statement > 0 && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {hi ? `कथन-कारण आधारित (${rec.wrongTypes.statement})` : `Assertion-Reason (${rec.wrongTypes.statement})`}
+                            </span>
+                          )}
+                          {rec.wrongTypes.match > 0 && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+                              {hi ? `कूट एवं मिलान वाले (${rec.wrongTypes.match})` : `Match & Code (${rec.wrongTypes.match})`}
+                            </span>
+                          )}
+                          {rec.wrongTypes.factual > 0 && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
+                              {hi ? `बहुविकल्पीय तथ्य (${rec.wrongTypes.factual})` : `Direct Factual MCQ (${rec.wrongTypes.factual})`}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setWeakDrawerOpen(false);
+                            setWeakExam(rec.examName || activeExamName);
+                            setWeakSubject(rec.subject);
+                            openPage("WEAK");
+                          }}
+                          className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition active:scale-98"
+                        >
+                          {hi ? `${rec.subject} के इन चैप्टर्स का अभ्यास करें →` : `Practice ${rec.subject} Chapters Now →`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
+       
+                  {allWeakRecs.map((rec, rIdx) => {
+                    const pts =
+                      rec.history.length > 0
+                        ? rec.history
+                        : [{ label: "Test 1", correct: 0, total: 10, pct: rec.latestPct, date: "" }];
+                    const firstPt = pts[0];
+                    const lastPt = pts[pts.length - 1];
+                    const growthDiff = lastPt.pct - firstPt.pct;
+                    const W = 240;
+                    const H = 48;
+                    const coords = pts.map((p, i) => {
+                      const x = pts.length === 1 ? W / 2 : 16 + (i / (pts.length - 1)) * (W - 32);
+                      const y = H - 10 - (Math.min(100, Math.max(0, p.pct)) / 100) * (H - 18);
+                      return { x, y, pct: p.pct, correct: p.correct, total: p.total };
+                    });
+                    const polyPoints = coords.map((c) => `${c.x},${c.y}`).join(" ");
+                   return (
+                      <div key={rec.subject} className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200">
+                              #{rIdx + 1} {hi ? "सबसे कमज़ोर विषय" : "Weakest Subject"}
+                            </span>
+                            <h3 className="text-base font-black text-slate-900 mt-1">{rec.subject}</h3>
+                            <div className="text-xs font-bold text-slate-500">
+                              {hi
+                                ? `वर्तमान स्कोर: ${lastPt.correct}/${lastPt.total} प्रश्न सही (${lastPt.pct}%)`
+                                : `Current Score: ${lastPt.correct}/${lastPt.total} Correct (${lastPt.pct}%)`}
+                            </div>
+                          </div>
+                          <span
+                            className={`text-xs font-black px-2.5 py-1 rounded-full border ${
+                              growthDiff > 0
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
+                          >
+                            {growthDiff > 0
+                              ? hi
+                                ? `+${growthDiff}% ग्रोथ ↑`
+                                : `+${growthDiff}% Growth ↑`
+                              : hi
+                              ? "रिवीज़न बाकी"
+                              : "Needs Revision"}
+                          </span>
+                        </div>
+                        <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
+                          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-600 mb-1.5">
+                            <span>{hi ? "📈 रिवीज़न ग्रोथ ग्राफ (पहले → अब)" : "📈 Revision Growth Graph (Before → Now)"}</span>
+                            <span className="text-indigo-600">
+                              {firstPt.correct}/{firstPt.total} ({firstPt.pct}%) → {lastPt.correct}/{lastPt.total} ({lastPt.pct}%)
+                            </span>
+                          </div>
+                          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-14 overflow-visible">
+                            <defs>
+                              <linearGradient id={`fullSparkGrad_${rIdx}`} x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stopColor="#f43f5e" />
+                                <stop offset="50%" stopColor="#f59e0b" />
+                                <stop offset="100%" stopColor="#10b981" />
+                              </linearGradient>
+                            </defs>
+
+                            {coords.length > 1 && (
+                              <polyline
+                                fill="none"
+                                stroke={`url(#fullSparkGrad_${rIdx})`}
+                                strokeWidth="3"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                points={polyPoints}
+                                style={{ strokeDasharray: 400, strokeDashoffset: 0, transition: "all 0.8s ease" }}
+                              />
+                            )}
+                            {coords.map((c, ci) => (
+                              <g key={ci}>
+                                <circle
+                                  cx={c.x}
+                                  cy={c.y}
+                                  r={ci === coords.length - 1 ? 5 : 3.5}
+                                  fill={ci === coords.length - 1 ? "#4f46e5" : "#f59e0b"}
+                                  stroke="#ffffff"
+                                  strokeWidth="1.5"
+                                />
+                                <text
+                                  x={c.x}
+                                  y={c.y - 8}
+                                  textAnchor="middle"
+                                  className="text-[8px] font-black fill-slate-700"
+                                >
+                                  {c.pct}%
+                                </text>
+                              </g>
+                            ))}
+                          </svg>
+                        </div>
+                        {rec.chapters.length > 0 && (
+                          <div className="p-2.5 rounded-xl bg-rose-50/60 border border-rose-100 text-xs text-slate-700">
+                            <span className="font-black text-rose-700">
+                              {hi ? "📌 जिन चैप्टर्स से प्रश्न गलत हुए: " : "📌 Weak Chapters: "}
+                            </span>
+                            <span className="font-semibold">{rec.chapters.join(" • ")}</span>
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-extrabold text-slate-500">
+                            {hi ? "गलत प्रश्नों का प्रकार:" : "Wrong Question Types:"}
+                          </span>
+                          {rec.wrongTypes.statement > 0 && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {hi ? `कथन-कारण आधारित (${rec.wrongTypes.statement})` : `Assertion-Reason (${rec.wrongTypes.statement})`}
+                            </span>
+                          )}
+                          {rec.wrongTypes.match > 0 && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+                              {hi ? `कूट एवं मिलान वाले (${rec.wrongTypes.match})` : `Match & Code (${rec.wrongTypes.match})`}
+                            </span>
+                          )}
+                          {rec.wrongTypes.factual > 0 && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
+                              {hi ? `बहुविकल्पीय तथ्य (${rec.wrongTypes.factual})` : `Direct Factual MCQ (${rec.wrongTypes.factual})`}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setWeakDrawerOpen(false);
+                            setWeakExam(rec.examName || activeExamName);
+                            setWeakSubject(rec.subject);
+                            openPage("WEAK");
+                          }}
+                          className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition active:scale-98"
+                        >
+                          {hi ? `${rec.subject} के इन चैप्टर्स का अभ्यास करें →` : `Practice ${rec.subject} Chapters Now →`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
+                            
+      {(role === "ADMIN" || role === "WRITER") && (           
 <FlipCurrentAffairsStudio items={flipNewsItems} setItems={setFlipNewsItems} caWeek={caWeek} caMonth={caMonth} />      
       )} 
-
       {role === "ADMIN" && (
         <div className="max-w-5xl mx-auto my-3 p-4 bg-slate-900 text-white rounded-2xl border border-amber-500/40 shadow-xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -3581,11 +3850,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               <button type="button" onClick={() => setAdminStudioTab("ALERTS")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "ALERTS" ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>📢 Job Alerts ({jobAlerts.length})</button>
               <button type="button" onClick={() => setAdminStudioTab("FLASH")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "FLASH" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white")}>🧠 Flashcards ({flashcardsList.length})</button>
             
-<button type="button" onClick={() => setAdminStudioTab("EXAMS")} className={`px-3 py-1 rounded-lg font-bold text-xs ${adminStudioTab === "EXAMS" ? "bg-emerald-500 text-slate-950" : "text-slate-300"}`}>🎯 Exams Show/Hide</button>
-              
+<button type="button" onClick={() => setAdminStudioTab("EXAMS")} className={`px-3 py-1 rounded-lg font-bold text-xs ${adminStudioTab === "EXAMS" ? "bg-emerald-500 text-slate-950" : "text-slate-300"}`}>🎯 Exams Show/Hide</button>              
             </div>
-          </div>
-          
+          </div>          
 {adminStudioTab === "EXAMS" && (
   <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-slate-800">
     <div className="font-bold text-emerald-300">🎯 सभी बोर्ड्स व परीक्षाओं को Show / Hide करें:</div>
