@@ -210,8 +210,15 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     Banking: ["SBI PO / Clerk", "IBPS PO / Clerk", "PNB / RRB Gramin Bank", "RBI Assistant"]
   });
   const [examSections, setExamSections] = useState(["Full Length Test", "Mock Test", "Practice Test", "Subject-Wise Test", "PYQs", "Current Affairs"]);
-  const [selCat, setSelCat] = useState("BPSC");
-  const [selSubExam, setSelSubExam] = useState("72वीं BPSC CCE");
+  
+  const [selCat, setSelCat] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("cb_saved_cat") || "BPSC" : "BPSC"
+  );
+  const [selSubExam, setSelSubExam] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("cb_saved_subExam") || "72वीं BPSC CCE" : "72वीं BPSC CCE"
+  );
+
+
   const [selSection, setSelSection] = useState("Full Length Test");
   const [bankSub, setBankSub] = useState("ALL");
   const [adminBankCat, setAdminBankCat] = useState("BPSC");
@@ -315,8 +322,37 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [selectedState, setSelectedState] = useState<string>("Bihar");
   const [myExamsOpen, setMyExamsOpen] = useState<boolean>(false);
   const [addMoreExamsMode, setAddMoreExamsMode] = useState<boolean>(false);
-  const [enrolledExams, setEnrolledExams] = useState<Array<{ cat: string; ex: string }>>([{ cat: "BPSC", ex: "72वीं BPSC CCE" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 6–8)" }, { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" }, { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" }]);
-  const [checkedExams, setCheckedExams] = useState<string[]>([]);
+  
+  const [enrolledExams, setEnrolledExams] = useState<Array<{ cat: string; ex: string }>>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("cb_enrolled_exams_v1");
+        if (saved) return JSON.parse(saved);
+      } catch {}
+    }
+    return [{ cat: "BPSC", ex: "72वीं BPSC CCE" }];
+  });
+  const [checkedExams, setCheckedExams] = useState<string[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("cb_checked_exams_v1");
+        if (saved) return JSON.parse(saved);
+      } catch {}
+    }
+    return ["72वीं BPSC CCE"];
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("cb_enrolled_exams_v1", JSON.stringify(enrolledExams));
+      localStorage.setItem("cb_checked_exams_v1", JSON.stringify(checkedExams));
+      localStorage.setItem("cb_saved_cat", selCat);
+      localStorage.setItem("cb_saved_subExam", selSubExam);
+    } catch {}
+  }, [enrolledExams, checkedExams, selCat, selSubExam]);
+
+
   
   const [bottomTab, setBottomTab] = useState<string>(() =>
     typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
