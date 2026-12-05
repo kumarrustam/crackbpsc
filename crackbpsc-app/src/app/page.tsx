@@ -354,7 +354,8 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
 
 
   
-  const [bottomTab, setBottomTab] = useState<string>(() =>
+  const [bottomTab, setBottomTab] = useState<string>(() =>    
+  const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
     typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
   );
 
@@ -1878,27 +1879,64 @@ useEffect(() => {
                           {examSets.length} Tests उपलब्ध
                         </span>
                       </div>
-
+                      
                       <div className="grid grid-cols-3 gap-2">
-                        <div className="p-2 rounded-xl bg-white/10 border border-white/10 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setTestSeriesFilter("ALL")}
+                          className={`p-2 rounded-xl border text-center transition active:scale-95 ${
+                            testSeriesFilter === "ALL"
+                              ? "bg-white/25 border-white ring-2 ring-white/60 shadow-sm"
+                              : "bg-white/10 border-white/10 hover:bg-white/15"
+                          }`}
+                        >
                           <div className="text-sm font-black text-white">{examSets.length}</div>
-                          <div className="text-[10px] font-semibold text-slate-300">Full Mocks</div>
-                        </div>
-                        <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-center">
+                          <div className="text-[10px] font-semibold text-slate-200">Full Mocks</div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTestSeriesFilter("FREE")}
+                          className={`p-2 rounded-xl border text-center transition active:scale-95 ${
+                            testSeriesFilter === "FREE"
+                              ? "bg-emerald-500/35 border-emerald-300 ring-2 ring-emerald-300/70 shadow-sm"
+                              : "bg-emerald-500/20 border-emerald-400/30 hover:bg-emerald-500/30"
+                          }`}
+                        >
                           <div className="text-sm font-black text-emerald-300">{examSets.filter((x) => x.isFree).length} Free</div>
                           <div className="text-[10px] font-semibold text-emerald-100">निःशुल्क टेस्ट</div>
-                        </div>
-                        <div className="p-2 rounded-xl bg-amber-500/20 border border-amber-400/30 text-center">
-                          <div className="text-sm font-black text-amber-300">{examSets.filter((x) => !x.isFree).length} Pro</div>
-                          <div className="text-[10px] font-semibold text-amber-100">Pass Locked</div>
-                        </div>
+                        </button>
+                        {passUnlocked ? (
+                          <button
+                            type="button"
+                            onClick={() => setTestSeriesFilter("ALL")}
+                            className="p-2 rounded-xl bg-indigo-500/30 border border-indigo-300/40 text-center transition active:scale-95"
+                          >
+                            <div className="text-sm font-black text-indigo-200">{examSets.length} Unlocked</div>
+                            <div className="text-[10px] font-semibold text-indigo-100">✓ Pass Active</div>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setTestSeriesFilter("PRO")}
+                            className={`p-2 rounded-xl border text-center transition active:scale-95 ${
+                              testSeriesFilter === "PRO"
+                                ? "bg-amber-500/35 border-amber-300 ring-2 ring-amber-300/70 shadow-sm"
+                                : "bg-amber-500/20 border-amber-400/30 hover:bg-amber-500/30"
+                            }`}
+                          >
+                            <div className="text-sm font-black text-amber-300">{examSets.filter((x) => !x.isFree).length} Pro</div>
+                            <div className="text-[10px] font-semibold text-amber-100">Pass Locked</div>
+                          </button>
+                        )}
                       </div>
+
+
 
                       <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 text-[10px] font-semibold text-slate-300">
                         <span>✓ Unlimited Attempts</span>
                         <span>✓ All-India Rank</span>
-                        <span>✓ Detailed Solutions</span>
-                        <span>✓ Real CBT Pattern</span>
+                        <span>✓ Real Exam's Pattern</span>
+                        <span>✓ Detailed Solutions</span>       
                         {!passUnlocked && (
                           <button
                             type="button"
@@ -1911,9 +1949,22 @@ useEffect(() => {
                       </div>
                     </div>
 
+                    
+                    {examSets
+                      .filter((t) =>
+                        passUnlocked
+                          ? testSeriesFilter === "FREE"
+                            ? t.isFree
+                            : true
+                          : testSeriesFilter === "FREE"
+                          ? t.isFree
+                          : testSeriesFilter === "PRO"
+                          ? !t.isFree
+                          : true
+                      )
+                      .map((t) => {
 
-
-                    {examSets.map((t) => {
+                        
                       const canAttempt = t.isFree || passUnlocked;
                       return (
                         <div
@@ -1945,6 +1996,8 @@ useEffect(() => {
                               onClick={() => {
                                 setSelSubExam(activeExamName);
                                 setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : t.sectionTag === "PYQs" ? "PYQs" : "Practice Test");
+                              setWeakExam(activeExamName);
+                                openPage("WEAK");                     
                               }}
                               className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
                             >
