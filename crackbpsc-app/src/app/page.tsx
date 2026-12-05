@@ -1373,7 +1373,9 @@ useEffect(() => {
                   if (examLang === "EN") return parts.slice(1).join(" / ");
                   return txt;
                 };
-                const rawLines = q.q.split("\n").map((l: string) => l.trim()).filter((x: string) => x.length > 0);
+                
+        const rawLines = String((q as any)?.q || (q as any)?.question || "प्रश्न लोड हो रहा है...").split("\n").map((l: string) => l.trim()).filter((x: string) => x);
+
                 const tableRows = rawLines.filter((l: string) => l.includes("|"));
                 const normalLines = rawLines.filter((l: string) => !l.includes("|"));
                 return (
@@ -1402,7 +1404,10 @@ useEffect(() => {
                 );
               })()}
                 <div className="space-y-2">
-                  {q.opts.map((o: any, idx: number) => (
+                  
+              {(Array.isArray((q as any)?.opts) ? (q as any).opts : Array.isArray((q as any)?.options) ? (q as any).options : []).map((o: any, idx: number) => (
+
+            
                     <div key={idx} onClick={() => setAns({ ...ans, [qIdx]: idx })} className={"p-3 rounded-xl border-2 cursor-pointer flex items-center gap-3 text-xs sm:text-sm font-bold transition " + (ans[qIdx] === idx ? "border-sky-500 bg-sky-500/20" : ((examTheme === "DARK" ? true : examTheme === "LIGHT" ? false : (new Date().getHours() >= 18 ? true : new Date().getHours() < 6)) ? "border-slate-700 bg-[#22252C]" : "border-slate-200 bg-slate-50"))}>
                       <span className={"w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 " + (ans[qIdx] === idx ? "bg-sky-500 text-white" : "bg-slate-600 text-white")}>{idx + 1}</span>
                       <span>{examLang === "HI" ? o.split(" / ").at(0) : examLang === "EN" ? (o.split(" / ").at(1) ? o.split(" / ").at(1) : o) : o}</span>
