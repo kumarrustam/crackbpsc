@@ -3546,8 +3546,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
         </div>
       )} 
      
-      {weakDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+      {weakDrawerOpen && (() => {
+        const hi = lang === "HI";
+        const activeExamName = selSubExam || "72वीं BPSC CCE";
+        const allWeakRecs: any[] = getWeakGrowthRecords(activeExamName) || [];
+        return (
+
+          <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
           <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-slate-50 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
               <div>
@@ -3703,13 +3708,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           {hi ? `${rec.subject} के इन चैप्टर्स का अभ्यास करें →` : `Practice ${rec.subject} Chapters Now →`}
                         </button>
                       </div>
-      
               );
             })}
             </>
           </div>
         </div>
-      )}
+      );
+})()}
       
       {(role === "ADMIN" || role === "WRITER") && (           
 <FlipCurrentAffairsStudio items={flipNewsItems} setItems={setFlipNewsItems} caWeek={caWeek} caMonth={caMonth} />      
