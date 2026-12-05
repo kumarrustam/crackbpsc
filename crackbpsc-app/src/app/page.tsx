@@ -841,12 +841,37 @@ useEffect(() => {
     }, 1000);
     return () => clearInterval(timer);
   }, [inExam, submitted, isPaused]);
-  if (!isLoaded) return <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white gap-2"><div className="w-8 h-8 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div><div className="text-xs font-black tracking-wide text-amber-300">CrackBPSC लोड हो रहा है...</div></div>;
+  if (!isLoaded) return <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white gap-2"><div className="w-8 h-8 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div><div className="text-xs font-black tracking-wide text-amber-300">CRACKBPSC लोड हो रहा है...</div></div>;
   if (inExam) {
-    const rawList = examQs.length > 0 ? examQs : questions;
-    const qLim = examQLimits[selSubExam + "_" + selSection];
-    const activeList = qLim ? rawList.slice(0, qLim) : rawList;
-    const q = activeList[qIdx];
+    const safeQuestions = Array.isArray(questions) && questions.length > 0 ? questions : [];
+    const fallbackDemoQs = [
+      {
+        q: `${selSubExam} (${selSection}) — बिहार का क्षेत्रफल भारत के कुल भौगोलिक क्षेत्रफल का लगभग कितना प्रतिशत है?`,
+        opts: ["2.86%", "3.12%", "4.05%", "1.98%", "उपर्युक्त में से कोई नहीं"],
+        correct: 0,
+        sub: "Bihar Special",
+        exp: "बिहार का कुल क्षेत्रफल 94,163 वर्ग किमी है, जो भारत के कुल क्षेत्रफल का लगभग 2.86% है।"
+      },
+      {
+        q: `${selSubExam} (${selSection}) — भारतीय संविधान के किस अनुच्छेद के अंतर्गत राष्ट्रपति को अध्यादेश जारी करने की शक्ति प्राप्त है?`,
+        opts: ["अनुच्छेद 123", "अनुच्छेद 213", "अनुच्छेद 143", "अनुच्छेद 356", "उपर्युक्त में से कोई नहीं"],
+        correct: 0,
+        sub: "Polity",
+        exp: "अनुच्छेद 123 के तहत भारत के राष्ट्रपति को संसद के विश्रांतिकाल में अध्यादेश जारी करने की शक्ति प्राप्त है।"
+      },
+      {
+        q: `${selSubExam} (${selSection}) — पटना में 1857 के विद्रोह का नेतृत्व किसने किया था?`,
+        opts: ["पीर अली", "कुंवर सिंह", "अमर सिंह", "मौलवी अहमदुल्लाह", "उपर्युक्त में से कोई नहीं"],
+        correct: 0,
+        sub: "History",
+        exp: "पटना में 3 जुलाई 1857 को पुस्तक विक्रेता पीर अली ने विद्रोह का नेतृत्व किया था।"
+      }
+    ];
+    const basePool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : fallbackDemoQs);
+    const qlim = examQLimits[selSubExam + "_" + selSection];
+    const activeList = qlim ? basePool.slice(0, qlim) : basePool;
+    const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
+    const q = activeList[safeIdx] || fallbackDemoQs[0];
     const useOptERule = Boolean(optERules[selSubExam]);
     let right = 0, wrong = 0, skipped = 0, blankPen = 0;
     activeList.forEach((item, i) => {
