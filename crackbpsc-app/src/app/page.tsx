@@ -2973,7 +2973,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
                   {[
                     { icon: "📝", label: "Mock Tests", action: () => openPage("TESTS") },
-                    { icon: "📜", label: "PYQs", action: () => { setSelSection("PYQs"); openPage("TESTS"); } },
+                    { icon: "📜", label: "PYPs", action: () => { setSelSection("PYQs"); openPage("TESTS"); } },
                     { icon: "📰", label: "Flip CA", action: () => openPage("CA") },
                     { icon: "🎯", label: "Custom Quiz", action: () => { setSelSection("Practice Test"); setDrillStep(3); } },
                     { icon: "❌", label: "Mistakes (" + mistakesList.length + ")", action: () => setRevTab("MISTAKES") },
