@@ -1862,10 +1862,56 @@ useEffect(() => {
                   </div>
 
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-black text-sm text-slate-900">{activeExamName} — उपलब्ध टेस्ट सीरीज़</h2>
-                      <span className="text-[11px] font-bold text-slate-500">{examSets.length} Tests</span>
+                    
+                    <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border border-indigo-500/20 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded bg-indigo-500/30 border border-indigo-400/30 text-[10px] font-extrabold uppercase tracking-wider text-indigo-200">
+                              Official Test Series
+                            </span>
+                            <span className="text-[10px] font-bold text-emerald-400">● Bilingual</span>
+                          </div>
+                          <h2 className="font-black text-base sm:text-lg text-white truncate">{activeExamName}</h2>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-xl bg-amber-400/15 border border-amber-400/30 text-[11px] font-black text-amber-300 shrink-0">
+                          {examSets.length} Tests उपलब्ध
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="p-2 rounded-xl bg-white/10 border border-white/10 text-center">
+                          <div className="text-sm font-black text-white">{examSets.length}</div>
+                          <div className="text-[10px] font-semibold text-slate-300">Full Mocks</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-center">
+                          <div className="text-sm font-black text-emerald-300">{examSets.filter((x) => x.isFree).length} Free</div>
+                          <div className="text-[10px] font-semibold text-emerald-100">निःशुल्क टेस्ट</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-amber-500/20 border border-amber-400/30 text-center">
+                          <div className="text-sm font-black text-amber-300">{examSets.filter((x) => !x.isFree).length} Pro</div>
+                          <div className="text-[10px] font-semibold text-amber-100">Pass Locked</div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 text-[10px] font-semibold text-slate-300">
+                        <span>✓ Unlimited Attempts</span>
+                        <span>✓ All-India Rank</span>
+                        <span>✓ Detailed Solutions</span>
+                        <span>✓ Real CBT Pattern</span>
+                        {!passUnlocked && (
+                          <button
+                            type="button"
+                            onClick={() => openPage("PASS")}
+                            className="text-amber-300 font-extrabold underline hover:text-amber-200"
+                          >
+                            Unlock All →
+                          </button>
+                        )}
+                      </div>
                     </div>
+
+
 
                     {examSets.map((t) => {
                       const canAttempt = t.isFree || passUnlocked;
