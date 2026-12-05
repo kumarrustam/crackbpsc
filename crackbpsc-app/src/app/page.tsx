@@ -2062,20 +2062,17 @@ useEffect(() => {
 
                           {canAttempt ? (
                             <button
-                              type="button"
-                              onClick={() => {
-                                setSelSubExam(activeExamName);
-                                setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : t.sectionTag === "PYQs" ? "PYQs" : "Practice Test");
-                                setWeakExam(activeExamName);
-                                setWeakSubject(selectedSubjectGroup ? selectedSubjectGroup.name : "General Studies");
-                                setWeakChapterId(`ch_${activeExamName}_${selectedSubjectGroup ? selectedSubjectGroup.name : "General Studies"}_1`);
-                                setWeakAnswers({});
-                                setWeakTimes({});
-                                setWeakQIdx(0);
-                                setWeakQStartTime(Date.now());
-                                setWeakView("QUIZ");
-                                openPage("WEAK");
-                              }}
+                              type="button"                                            
+                    onClick={() => {
+                      setSelSubExam(activeExamName);
+                      setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice Test");
+                      setQIdx(0);
+                      setQSec(0);
+                      setSubmitted(false);
+                      setDrillStep(4);
+                      setInExam(true);
+                      setBottomTab("HOME");
+                    }}
                         className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
                             >
                               Attempt →
@@ -3237,8 +3234,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 type="button"
                 onClick={() => {
                   setSelSubExam(actEx);
-                  setWeakExam(actEx);
-                  openPage("WEAK");
+                  openPage("TESTS");
                 }}
                 className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 active:scale-95 transition flex items-center gap-1.5"
               >
@@ -3272,11 +3268,19 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                   <button
                     type="button"
+                    
                     onClick={() => {
                       setSelSubExam(actEx);
-                      setWeakExam(actEx);
-                      openPage("WEAK");
+                      setSelSection("Practice Test");
+                      setQIdx(0);
+                      setQSec(0);
+                      setSubmitted(false);
+                      setDrillStep(6);
+                      setInExam(true);
+                      setBottomTab("HOME");
                     }}
+
+
                     className="px-3 py-2 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0 hover:bg-indigo-600 transition"
                   >
                     Start Test →
