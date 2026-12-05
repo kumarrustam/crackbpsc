@@ -6,13 +6,13 @@ import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
 import StudentAuthGate, { StudentProfile } from "./StudentAuthGate";
 import { PassCheckoutModal } from "./PassCheckoutModal";
 import { PassStoreView } from "./PassStoreView";
-import { getExamTestSets, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
+import { getExamSyllabusSubjects, getExamTestSets, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 const SB_URL = "https://supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
-  "BPSC": ["72वीं BPSC CCE", "71वीं BPSC CCE", "BPSC Assistant", "BPSC CDPO", "BPSC Auditor", "BPSC Judicial"],
+  "BPSC": ["72वीं BPSC CCE", "BPSC Assistant", "BPSC CDPO", "BPSC Auditor", "BPSC Judicial"],
   "Bihar Teacher": ["BPSC TRE 4.0 (PRT 1-5)", "BPSC TRE 4.0 (Middle 6-8)", "BPSC TRE 4.0 (TGT 9-10)", "BPSC TRE 4.0 (PGT 11-12)", "BPSC Head Teacher"],
   "Teaching Eligibility Test (TET)": ["CTET Paper 1 (Class 1-5)", "CTET Paper 2 (Class 6-8)", "Bihar STET Paper 1 & 2", "BTET (Bihar TET)", "UPTET Paper 1 & 2", "JTET (Jharkhand TET)", "REET (Rajasthan)", "HTET (Haryana)", "Super TET"],
   "Bihar Police": ["Bihar Police SI (दरोगा)", "Bihar Police Constable", "Bihar Prohibition SI", "Bihar Fireman"],
@@ -350,14 +350,12 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
       localStorage.setItem("cb_saved_cat", selCat);
       localStorage.setItem("cb_saved_subExam", selSubExam);
     } catch {}
-  }, [enrolledExams, checkedExams, selCat, selSubExam]);
-
-
-  
+  }, [enrolledExams, checkedExams, selCat, selSubExam]); 
   const [bottomTab, setBottomTab] = useState<string>(() =>    
   typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
   );
-const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
+  const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
+  const [activeSyllabusSubject, setActiveSyllabusSubject] = useState<string>("ALL_MOCKS");
   const [caPeriod, setCaPeriod] = useState<string>("DAILY");
   const [caDate, setCaDate] = useState<string>("2026-11-25");
   const [caWeek, setCaWeek] = useState<string>("Week 4 (22–28 Nov)");
