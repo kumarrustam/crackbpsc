@@ -429,11 +429,9 @@ function buildSubjectTests(
 export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): SyllabusSubjectGroup[] {
   const safeExam = examName || "72वीं BPSC CCE";
   if (!isExamTestSeriesEnabled(safeExam)) return [];
-
   const hi = isHindiLang(lang);
   const lower = safeExam.toLowerCase();
   const spec = getExamPatternSpec(safeExam, lang);
-
   const isTeacher = lower.includes("tre") || lower.includes("head teacher");
   const isTET = lower.includes("tet") || lower.includes("ctet") || lower.includes("stet") || lower.includes("reet");
   const isBihar = lower.includes("bpsc") || lower.includes("bihar") || lower.includes("bssc") || lower.includes("दरोगा") || lower.includes("tre") || lower.includes("civil court") || lower.includes("vidhan sabha");
@@ -442,9 +440,65 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
   const isRly = lower.includes("rrb") || lower.includes("rrc") || lower.includes("ntpc") || lower.includes("group d") || lower.includes("alp") || lower.includes("rpf");
   const isDefence = lower.includes("nda") || lower.includes("cds") || lower.includes("afcat") || lower.includes("airforce") || lower.includes("agniveer");
   const isUPSC = lower.includes("upsc") || lower.includes("epfo") || lower.includes("capf");
-
   const subjects: SyllabusSubjectGroup[] = [];
-
+  subjects.push({
+    id: "pyqs",
+    name: hi ? "Previous Year Papers (PYQs)" : "Previous Year Papers",
+    tests: [
+      {
+        id: `${safeExam}_pyq_latest_1`,
+        title: hi
+          ? `${safeExam} — नवीनतम प्रीवियस ईयर पेपर (हल सहित)`
+          : `${safeExam} — Latest Previous Year Paper (Solved)`,
+        subtitle: hi
+          ? `${spec.qCount} प्रश्न • ${spec.mins} मिनट • 100% निःशुल्क`
+          : `${spec.qCount} Qs • ${spec.mins} Mins • 100% Free`,
+        sectionTag: "PYQs",
+        isFree: true,
+        questionCount: spec.qCount,
+        durationMins: spec.mins,
+      },
+      {
+        id: `${safeExam}_pyq_prev_2`,
+        title: hi
+          ? `${safeExam} — पिछले वर्ष का प्रश्नपत्र सेट #2`
+          : `${safeExam} — Previous Year Question Paper Set #2`,
+        subtitle: hi
+          ? `${spec.qCount} प्रश्न • ${spec.mins} मिनट • विस्तृत व्याख्या`
+          : `${spec.qCount} Qs • ${spec.mins} Mins • Detailed Explanation`,
+        sectionTag: "PYQs",
+        isFree: true,
+        questionCount: spec.qCount,
+        durationMins: spec.mins,
+      },
+      {
+        id: `${safeExam}_pyq_prev_3`,
+        title: hi
+          ? `${safeExam} — पिछले वर्ष का प्रश्नपत्र सेट #3`
+          : `${safeExam} — Previous Year Question Paper Set #3`,
+        subtitle: hi
+          ? `${spec.qCount} प्रश्न • ${spec.mins} मिनट • 100% निःशुल्क`
+          : `${spec.qCount} Qs • ${spec.mins} Mins • 100% Free`,
+        sectionTag: "PYQs",
+        isFree: true,
+        questionCount: spec.qCount,
+        durationMins: spec.mins,
+      },
+      {
+        id: `${safeExam}_pyq_prev_4`,
+        title: hi
+          ? `${safeExam} — विगत वर्षों के महत्वपूर्ण प्रश्न संग्रह`
+          : `${safeExam} — Past Years High-Yield PYQ Compilation`,
+        subtitle: hi
+          ? `100 प्रश्न • 60 मिनट • 100% निःशुल्क`
+          : `100 Qs • 60 Mins • 100% Free`,
+        sectionTag: "PYQs",
+        isFree: true,
+        questionCount: 100,
+        durationMins: 60,
+      },
+    ],
+  });
   if (isBank) {
     subjects.push(
       {
