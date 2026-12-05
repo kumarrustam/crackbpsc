@@ -3547,9 +3547,11 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
       )} 
      
       {weakDrawerOpen && (() => {
-        const hi = lang === "HI";
+        const hi = true;
         const activeExamName = selSubExam || "72वीं BPSC CCE";
-        const allWeakRecs: any[] = getWeakGrowthRecords(activeExamName) || [];
+        const allWeakRecs: any[] = (getWeakGrowthRecords() || []).filter(
+          (r: any) => !r.examName || r.examName === activeExamName
+        );
         return (
 
           <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
@@ -3581,13 +3583,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     const lastPt = pts[pts.length - 1];
                     const growthDiff = lastPt.pct - firstPt.pct;
                     const W = 240;
-                    const H = 48;
-                    const coords = pts.map((p, i) => {
+                    const H = 48;                 
+        const coords = pts.map((p: any, i: number) => {
                       const x = pts.length === 1 ? W / 2 : 16 + (i / (pts.length - 1)) * (W - 32);
                       const y = H - 10 - (Math.min(100, Math.max(0, p.pct)) / 100) * (H - 18);
                       return { x, y, pct: p.pct, correct: p.correct, total: p.total };
-                    });
-                    const polyPoints = coords.map((c) => `${c.x},${c.y}`).join(" ");
+                    });                   
+        const polyPoints = coords.map((c: any) => `${c.x},${c.y}`).join(" ");
                    return (
                       <div key={rec.subject} className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-3">
                         <div className="flex items-start justify-between gap-2">
@@ -3644,8 +3646,8 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                                 points={polyPoints}
                                 style={{ strokeDasharray: 400, strokeDashoffset: 0, transition: "all 0.8s ease" }}
                               />
-                            )}
-                            {coords.map((c, ci) => (
+                            )}                           
+                {coords.map((c: any, ci: number) => (
                               <g key={ci}>
                                 <circle
                                   cx={c.x}
