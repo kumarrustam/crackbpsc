@@ -101,25 +101,11 @@ export function isUserPassValid(studentProfile: any): boolean {
   }
   return false;
 }
-
 const ADMIN_CUSTOM_TESTS_KEY = "crackbpsc_admin_custom_tests_v1";
-const DEFAULT_15_MOCK_NAMES: string[] = [
-  "All-India Mega Full Length Mock Test 01",
-  "Commission Pattern Full Length Mock Test 02",
-  "Bihar Special & History Ranker Mock Test 03",
-  "General Science & Polity Ranker Mock Test 04",
-  "Geography, Economy & Budget Mock Test 05",
-  "National & Bihar Current Affairs Mock Test 06",
-  "NCERT & Standard Books Full Mock Test 07",
-  "Statement & Analytical Level Mock Test 08",
-  "Previous Year Trend Full Length Mock Test 09",
-  "High-Yield Static GK & Core Mock Test 10",
-  "Speed & Accuracy Booster Mock Test 11",
-  "Super-150 Most Expected Full Mock Test 12",
-  "Final Revision Grand Full Mock Test 13",
-  "Pre-Exam Final Touch Full Mock Test 14",
-  "All-India Final Selection Grand Mock Test 15",
-];
+const DEFAULT_15_MOCK_NAMES: string[] = Array.from({ length: 15 }, (_, i) => {
+  const num = i + 1 < 10 ? `0${i + 1}` : `${i + 1}`;
+  return `Full Length Mock Test ${num}`;
+});
 export function getExamTestSets(examName: string, questions: any[]): ExamTestItem[] {
   const safeExam = examName || "72वीं BPSC CCE";
   const cfg = getAdminPassBannerConfig();
