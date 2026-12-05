@@ -1,4 +1,3 @@
-
 export interface ExamTestItem {
   id: string;
   title: string;
@@ -103,66 +102,72 @@ export function isUserPassValid(studentProfile: any): boolean {
   return false;
 }
 
+const ADMIN_CUSTOM_TESTS_KEY = "crackbpsc_admin_custom_tests_v1";
+const DEFAULT_15_MOCK_NAMES: string[] = [
+  "All-India Mega Full Length Mock Test 01",
+  "Commission Pattern Full Length Mock Test 02",
+  "Bihar Special & History Ranker Mock Test 03",
+  "General Science & Polity Ranker Mock Test 04",
+  "Geography, Economy & Budget Mock Test 05",
+  "National & Bihar Current Affairs Mock Test 06",
+  "NCERT & Standard Books Full Mock Test 07",
+  "Statement & Analytical Level Mock Test 08",
+  "Previous Year Trend Full Length Mock Test 09",
+  "High-Yield Static GK & Core Mock Test 10",
+  "Speed & Accuracy Booster Mock Test 11",
+  "Super-150 Most Expected Full Mock Test 12",
+  "Final Revision Grand Full Mock Test 13",
+  "Pre-Exam Final Touch Full Mock Test 14",
+  "All-India Final Selection Grand Mock Test 15",
+];
 export function getExamTestSets(examName: string, questions: any[]): ExamTestItem[] {
   const safeExam = examName || "72वीं BPSC CCE";
   const cfg = getAdminPassBannerConfig();
   const freeLimit = typeof cfg.globalFreeCount === "number" ? cfg.globalFreeCount : 2;
-
+  if (typeof window !== "undefined") {
+    try {
+      const customRaw = localStorage.getItem(ADMIN_CUSTOM_TESTS_KEY);
+      if (customRaw) {
+        const customMap = JSON.parse(customRaw);
+        if (Array.isArray(customMap?.[safeExam]) && customMap[safeExam].length > 0) {
+          return customMap[safeExam];
+        }
+      }
+    } catch {}
+  }
   const matched = Array.isArray(questions)
     ? questions.filter((q) => {
         const sub = String(q?.subExam || q?.exam || "").toLowerCase();
         return (sub && safeExam.toLowerCase().includes(sub)) || sub.includes(safeExam.toLowerCase());
       })
     : [];
-
   const liveCount = matched.length;
-  const liveTag = liveCount > 0 ? `Live Admin Bank (${liveCount} Qs)` : "150 Qs • 120 Mins • Bilingual";
-
-  const rawSets: Omit<ExamTestItem, "isFree">[] = [
-    {
-      id: `${safeExam}_mock_1`,
-      title: `${safeExam} — Full Length Mock Test #1`,
-      subtitle: liveTag,
+  return DEFAULT_15_MOCK_NAMES.map((mockLabel, idx) => {
+    const num = idx + 1;
+    const baseSubtitle = "150 Qs • 120 Mins • Bilingual • Negative Marking";
+    const subtitle =
+      num === 1 && liveCount > 0
+        ? `Live Admin Bank (${liveCount} Qs) • Bilingual`
+        : baseSubtitle;
+    return {
+      id: `${safeExam}_full_mock_${num}`,
+      title: `${safeExam} — ${mockLabel}`,
+      subtitle,
       sectionTag: "Practice Test",
-      questionCount: liveCount > 0 ? liveCount : 150,
+      isFree: idx < freeLimit,
+      questionCount: num === 1 && liveCount > 0 ? liveCount : 150,
       durationMins: 120,
-    },
-    {
-      id: `${safeExam}_pyq_1`,
-      title: `${safeExam} — Official Previous Year Paper (Solved)`,
-      subtitle: "100 Qs • 90 Mins • Detailed Explanation",
-      sectionTag: "PYQs",
-      questionCount: 100,
-      durationMins: 90,
-    },
-    {
-      id: `${safeExam}_mock_2`,
-      title: `${safeExam} — All-India Ranker Mock Test #2`,
-      subtitle: "150 Qs • 120 Mins • Negative Marking",
-      sectionTag: "Practice Test",
-      questionCount: 150,
-      durationMins: 120,
-    },
-    {
-      id: `${safeExam}_mock_3`,
-      title: `${safeExam} — Special Topic & Bihar GK Booster`,
-      subtitle: "100 Qs • 60 Mins • High-Yield Questions",
-      sectionTag: "Practice Test",
-      questionCount: 100,
-      durationMins: 60,
-    },
-    {
-      id: `${safeExam}_ca_1`,
-      title: `${safeExam} — Monthly Current Affairs Marathon`,
-      subtitle: "75 Qs • 45 Mins • National + Bihar CA",
-      sectionTag: "Current Affairs",
-      questionCount: 75,
-      durationMins: 45,
-    },
-  ];
-
-  return rawSets.map((item, idx) => ({
-    ...item,
-    isFree: idx < freeLimit,
-  }));
+    };
+  });
 }
+export function saveCustomExamTestSets(examName: string, sets: ExamTestItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = localStorage.getItem(ADMIN_CUSTOM_TESTS_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[examName] = sets;
+    localStorage.setItem(ADMIN_CUSTOM_TESTS_KEY, JSON.stringify(map));
+    window.dispatchEvent(new Event("crackbpsc_tests_updated"));
+  } catch {}
+}
+
