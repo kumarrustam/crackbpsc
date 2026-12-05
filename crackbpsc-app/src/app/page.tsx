@@ -366,25 +366,15 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     setTabHistory((prev) => prev.slice(0, -1));
     setBottomTab(last || "HOME");
   };  
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const savedTab = localStorage.getItem("cb_last_active_tab");
-      if (savedTab) setBottomTab(savedTab);
-      const savedSubj = localStorage.getItem("cb_last_syllabus_subj");
-      if (savedSubj) setActiveSyllabusSubject(savedSubj);
-    } catch {}
-  }, []);
-
+  
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
       localStorage.setItem("cb_last_active_tab", bottomTab);
-      if (activeSyllabusSubject) {
-        localStorage.setItem("cb_last_syllabus_subj", activeSyllabusSubject);
-      }
     } catch {}
-  }, [bottomTab, activeSyllabusSubject]);
+  }, [bottomTab]);
+
+
   const [aiNewsTopic, setAiNewsTopic] = useState<string>("");
   const [aiNewsLoading, setAiNewsLoading] = useState<boolean>(false);
   const [draftNews, setDraftNews] = useState<any>({ subject: "Bihar Special", examStage: "", title_hi: "", title_en: "", summary_hi: "", summary_en: "", tip_hi: "", tip_en: "", d1_hi: "", d2_hi: "", d3_hi: "", d1_en: "", d2_en: "", d3_en: "", tags: "72वीं BPSC CCE, BPSC TRE 4.0" });
