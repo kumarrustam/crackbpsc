@@ -1499,9 +1499,8 @@ useEffect(() => {
                         setCheckedExams(checkedExams.filter((x) => x !== item.ex));
                       }
                     }} className="w-full p-2 rounded-lg border border-slate-200 hover:bg-blue-50 flex items-center justify-between text-left">
-                          }} className="w-full p-2 rounded-lg border border-slate-200 hover:bg-blue-50 flex items-center justify-between text-left text-xs">
-                              <div>
-                                <div className="font-black text-slate-900">{item.ex}</div>
+                   <div>
+                             <div className="font-black text-slate-900">{item.ex}</div>
                                 <div className="text-[10px] text-slate-400">{item.cat}</div>
                               </div>
                               <span className="font-black text-blue-600">{alreadyAdded ? "✓ जोड़ा गया" : "+ जोड़ें"}</span>
