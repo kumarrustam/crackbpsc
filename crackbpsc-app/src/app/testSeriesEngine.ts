@@ -441,9 +441,11 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
   const isDefence = lower.includes("nda") || lower.includes("cds") || lower.includes("afcat") || lower.includes("airforce") || lower.includes("agniveer");
   const isUPSC = lower.includes("upsc") || lower.includes("epfo") || lower.includes("capf");
   const subjects: SyllabusSubjectGroup[] = [];
+  
+
   subjects.push({
     id: "pyqs",
-    name: hi ? "Previous Year Papers (PYQs)" : "Previous Year Papers",
+    name: hi ? "Previous Year Papers" : "Previous Year Papers",
     tests: [
       {
         id: `${safeExam}_pyq_latest_1`,
@@ -451,12 +453,12 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
           ? `${safeExam} — नवीनतम प्रीवियस ईयर पेपर (हल सहित)`
           : `${safeExam} — Latest Previous Year Paper (Solved)`,
         subtitle: hi
-          ? `${spec.qCount} प्रश्न • ${spec.mins} मिनट • 100% निःशुल्क`
-          : `${spec.qCount} Qs • ${spec.mins} Mins • 100% Free`,
+          ? "150 प्रश्न • 120 मिनट • 100% निःशुल्क"
+          : "150 Qs • 120 Mins • 100% Free",
         sectionTag: "PYQs",
         isFree: true,
-        questionCount: spec.qCount,
-        durationMins: spec.mins,
+        questionCount: 150,
+        durationMins: 120,
       },
       {
         id: `${safeExam}_pyq_prev_2`,
@@ -464,12 +466,12 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
           ? `${safeExam} — पिछले वर्ष का प्रश्नपत्र सेट #2`
           : `${safeExam} — Previous Year Question Paper Set #2`,
         subtitle: hi
-          ? `${spec.qCount} प्रश्न • ${spec.mins} मिनट • विस्तृत व्याख्या`
-          : `${spec.qCount} Qs • ${spec.mins} Mins • Detailed Explanation`,
+          ? "150 प्रश्न • 120 मिनट • विस्तृत व्याख्या"
+          : "150 Qs • 120 Mins • Detailed Explanation",
         sectionTag: "PYQs",
         isFree: true,
-        questionCount: spec.qCount,
-        durationMins: spec.mins,
+        questionCount: 150,
+        durationMins: 120,
       },
       {
         id: `${safeExam}_pyq_prev_3`,
@@ -477,12 +479,12 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
           ? `${safeExam} — पिछले वर्ष का प्रश्नपत्र सेट #3`
           : `${safeExam} — Previous Year Question Paper Set #3`,
         subtitle: hi
-          ? `${spec.qCount} प्रश्न • ${spec.mins} मिनट • 100% निःशुल्क`
-          : `${spec.qCount} Qs • ${spec.mins} Mins • 100% Free`,
+          ? "150 प्रश्न • 120 मिनट • 100% निःशुल्क"
+          : "150 Qs • 120 Mins • 100% Free",
         sectionTag: "PYQs",
         isFree: true,
-        questionCount: spec.qCount,
-        durationMins: spec.mins,
+        questionCount: 150,
+        durationMins: 120,
       },
       {
         id: `${safeExam}_pyq_prev_4`,
@@ -490,8 +492,8 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
           ? `${safeExam} — विगत वर्षों के महत्वपूर्ण प्रश्न संग्रह`
           : `${safeExam} — Past Years High-Yield PYQ Compilation`,
         subtitle: hi
-          ? `100 प्रश्न • 60 मिनट • 100% निःशुल्क`
-          : `100 Qs • 60 Mins • 100% Free`,
+          ? "100 प्रश्न • 60 मिनट • 100% निःशुल्क"
+          : "100 Qs • 60 Mins • 100% Free",
         sectionTag: "PYQs",
         isFree: true,
         questionCount: 100,
@@ -499,6 +501,10 @@ export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): 
       },
     ],
   });
+
+  
+  
+  
   if (isBank) {
     subjects.push(
       {
