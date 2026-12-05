@@ -355,10 +355,9 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
 
   
   const [bottomTab, setBottomTab] = useState<string>(() =>    
-  const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
-    typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
+  typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
   );
-
+const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
   const [caPeriod, setCaPeriod] = useState<string>("DAILY");
   const [caDate, setCaDate] = useState<string>("2026-11-25");
   const [caWeek, setCaWeek] = useState<string>("Week 4 (22–28 Nov)");
