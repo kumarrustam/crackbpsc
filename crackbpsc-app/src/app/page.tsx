@@ -1724,17 +1724,17 @@ useEffect(() => {
       
 <StudentAuthGate externalOpen={authModalOpen} onCloseExternal={() => setAuthModalOpen(false)} onProfileChange={setStudentProfile} />
 
-
       {role === "STUDENT" && (
           <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 space-y-4"}>                                                                                  
-            
-          {bottomTab === "TESTS" && (() => {
+                     
+          {(bottomTab === "TESTS" || bottomTab === "FREE") && (() => {
+            const isFreeOnlyTab = bottomTab === "FREE";
             const activeExamName = selSubExam || (checkedExams.length > 0 ? checkedExams[0] : "72वीं BPSC CCE");
   const syllabusSubjects = getExamSyllabusSubjects(activeExamName, caCardLang);
   const fullMockSets = getExamTestSets(activeExamName, Array.isArray(questions) ? questions : [], caCardLang);
   const selectedSubjectGroup = syllabusSubjects.find((s) => s.id === activeSyllabusSubject);
-  const examSets = selectedSubjectGroup ? selectedSubjectGroup.tests : fullMockSets;
-
+            const rawExamSets = selectedSubjectGroup ? selectedSubjectGroup.tests : fullMockSets;
+            const examSets = isFreeOnlyTab ? rawExamSets.filter((t: any) => t.isFree) : rawExamSets;
             const passUnlocked = isUserPassValid(studentProfile);        
             const bannerCfg = getAdminPassBannerConfig();
             const isDismissed = isBannerDismissedByUser(bannerCfg);
@@ -2115,91 +2115,7 @@ useEffect(() => {
                 </div>
               </div>
             );
-          })()}
-       
-          {bottomTab === "FREE" && (
-            <div className="min-h-[84vh] bg-slate-50 text-slate-900 pb-24 overscroll-contain space-y-4">
-              <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={goBackPage}
-                    aria-label="Back"
-                    className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold"
-                  >
-                    ←
-                  </button>
-                  <span className="font-black text-sm text-emerald-700">100% FREE ZONE (निःशुल्क अभ्यास)</span>
-                </div>
-                <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-black text-[10px] rounded-full">FREE</span>
-              </div>
-
-              <div className="px-3 space-y-4">
-                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                  <div>
-                    <h2 className="text-base font-black text-slate-900">सभी छात्रों के लिए निःशुल्क Live Tests, PYQs और Daily CA</h2>
-                    <p className="text-xs font-semibold text-slate-500">बिना किसी शुल्क के तुरंत अभ्यास शुरू करें</p>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => openPage("TESTS")}
-                      className="p-3.5 bg-emerald-50/70 hover:bg-emerald-100/70 rounded-xl border border-emerald-200 text-left space-y-1 transition"
-                    >
-                      <div className="font-black text-sm text-emerald-700">Free Mock Tests →</div>
-                      <div className="text-[11px] font-semibold text-slate-600">हर परीक्षा के शुरुआती निःशुल्क फुल प्रैक्टिस सेट</div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => openPage("TESTS")}
-                      className="p-3.5 bg-amber-50/70 hover:bg-amber-100/70 rounded-xl border border-amber-200 text-left space-y-1 transition"
-                    >
-                      <div className="font-black text-sm text-amber-700">Free Previous Year Papers →</div>
-                      <div className="text-[11px] font-semibold text-slate-600">पिछले वर्षों के हल प्रश्नपत्र और विस्तृत व्याख्या</div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => openPage("CA")}
-                      className="p-3.5 bg-sky-50/70 hover:bg-sky-100/70 rounded-xl border border-sky-200 text-left space-y-1 transition"
-                    >
-                      <div className="font-black text-sm text-sky-700">Free Daily CA Cards →</div>
-                      <div className="text-[11px] font-semibold text-slate-600">रोज़ाना Flip न्यूज़ कार्ड्स व डेली करंट अफेयर्स क्विज़</div>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-4 bg-emerald-600 rounded-full" />
-                      <h3 className="font-black text-sm text-slate-900">Explore More Exams</h3>
-                    </div>
-                    <span className="text-[11px] font-semibold text-slate-400">Test Series खोलने के लिए टैप करें</span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {Object.values(CENTRAL_EXAM_CATALOG)
-                      .flat()
-                      .map((examName) => (
-                        <button
-                          key={examName}
-                          type="button"
-                          onClick={() => {
-                            setSelSubExam(examName);
-                            openPage("TESTS");
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-800 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-bold transition"
-                        >
-                          {examName} →
-                        </button>
-                      ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          })()}           
             
         {bottomTab === "PASS" && (
           <PassStoreView
