@@ -102,58 +102,218 @@ export function isUserPassValid(studentProfile: any): boolean {
   return false;
 }
 const ADMIN_CUSTOM_TESTS_KEY = "crackbpsc_admin_custom_tests_v1";
-const DEFAULT_15_MOCK_NAMES: string[] = Array.from({ length: 15 }, (_, i) => {
-  const num = i + 1 < 10 ? `0${i + 1}` : `${i + 1}`;
-  return `Full Length Mock Test ${num}`;
-});
-export function getExamTestSets(examName: string, questions: any[]): ExamTestItem[] {
-  const safeExam = examName || "72वीं BPSC CCE";
-  const cfg = getAdminPassBannerConfig();
-  const freeLimit = typeof cfg.globalFreeCount === "number" ? cfg.globalFreeCount : 2;
-  if (typeof window !== "undefined") {
-    try {
-      const customRaw = localStorage.getItem(ADMIN_CUSTOM_TESTS_KEY);
-      if (customRaw) {
-        const customMap = JSON.parse(customRaw);
-        if (Array.isArray(customMap?.[safeExam]) && customMap[safeExam].length > 0) {
-          return customMap[safeExam];
-        }
-      }
-    } catch {}
-  }
-  const matched = Array.isArray(questions)
-    ? questions.filter((q) => {
-        const sub = String(q?.subExam || q?.exam || "").toLowerCase();
-        return (sub && safeExam.toLowerCase().includes(sub)) || sub.includes(safeExam.toLowerCase());
-      })
-    : [];
-  const liveCount = matched.length;
-  return DEFAULT_15_MOCK_NAMES.map((mockLabel, idx) => {
-    const num = idx + 1;
-    const baseSubtitle = "150 Qs • 120 Mins • Bilingual • Negative Marking";
-    const subtitle =
-      num === 1 && liveCount > 0
-        ? `Live Admin Bank (${liveCount} Qs) • Bilingual`
-        : baseSubtitle;
-    return {
-      id: `${safeExam}_full_mock_${num}`,
-      title: `${safeExam} — ${mockLabel}`,
-      subtitle,
-      sectionTag: "Practice Test",
-      isFree: idx < freeLimit,
-      questionCount: num === 1 && liveCount > 0 ? liveCount : 150,
-      durationMins: 120,
-    };
-  });
+const ADMIN_DISABLED_EXAMS_KEY = "crackbpsc_admin_disabled_exams_v1";
+
+export type TestLang = "HI" | "EN";
+
+export function isHindiLang(lang?: string): boolean {
+  const l = (lang || "").toUpperCase();
+  return l !== "EN" && l !== "ENGLISH";
 }
-export function saveCustomExamTestSets(examName: string, sets: ExamTestItem[]): void {
-  if (typeof window === "undefined") return;
+
+export function getDisabledExamsList(): string[] {
+  if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(ADMIN_CUSTOM_TESTS_KEY);
-    const map = raw ? JSON.parse(raw) : {};
-    map[examName] = sets;
-    localStorage.setItem(ADMIN_CUSTOM_TESTS_KEY, JSON.stringify(map));
+    const raw = localStorage.getItem(ADMIN_DISABLED_EXAMS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function isExamTestSeriesEnabled(examName: string): boolean {
+  if (!examName) return true;
+  if (examName.includes("71वीं BPSC")) return false;
+  return !getDisabledExamsList().includes(examName);
+}
+
+export function toggleExamTestSeriesEnabled(examName: string): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const list = getDisabledExamsList();
+    const exists = list.includes(examName);
+    const updated = exists ? list.filter((x) => x !== examName) : [...list, examName];
+    localStorage.setItem(ADMIN_DISABLED_EXAMS_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event("crackbpsc_tests_updated"));
-  } catch {}
+    return exists;
+  } catch {
+    return true;
+  }
+}
+
+export interface ExamPatternSpec {
+  questionCount: number;
+  durationMins: number;
+  negativeLabel: string;
+  positiveMark: number;
+  negativeMark: number;
+  optionPattern: string;
+  hasMandatoryFifthUnattemptedOption?: boolean;
+  blankPenalty?: number;
+}
+
+export interface SyllabusSubjectGroup {
+  id: string;
+  name: string;
+  tests: ExamTestItem[];
+}
+
+export function getExamPatternSpec(examName: string, lang: string = "HI"): ExamPatternSpec {
+  const e = (examName || "").toLowerCase();
+  const hi = isHindiLang(lang);
+
+  // 1. BIHAR TEACHER (BPSC TRE 4.0 PRT/6-8/TGT/PGT, Head Teacher) — -1/3 Negative, 5 Options (Option E अन-उत्तरित अनिवार्य)
+  if (e.includes("tre") || e.includes("head teacher")) {
+    return {
+      questionCount: 150,
+      durationMins: 150,
+      negativeLabel: hi ? "-1/3 नेगेटिव (विकल्प E अनिवार्य)" : "-1/3 Negative (Option E Mandatory)",
+      positiveMark: 1,
+      negativeMark: 1 / 3,
+      optionPattern: hi ? "5 विकल्प (A/B/C/D + E अनुत्तरित)" : "5 Options (A/B/C/D + E Unattempted)",
+      hasMandatoryFifthUnattemptedOption: true,
+      blankPenalty: 1 / 3,
+    };
+  }
+
+  // 2. BPSC (72वीं CCE, Assistant, CDPO, Auditor, Judicial)
+  if (e.includes("bpsc")) {
+    return {
+      questionCount: 150,
+      durationMins: 120,
+      negativeLabel: hi ? "-1/3 नेगेटिव" : "-1/3 Negative",
+      positiveMark: 1,
+      negativeMark: 1 / 3,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+
+  // 3. TET (CTET, Bihar STET, BTET, UPTET, JTET, REET, HTET, Super TET)
+  if (e.includes("tet") || e.includes("ctet") || e.includes("stet") || e.includes("reet")) {
+    return {
+      questionCount: 150,
+      durationMins: 150,
+      negativeLabel: hi ? "कोई नेगेटिव नहीं" : "No Negative",
+      positiveMark: 1,
+      negativeMark: 0,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+
+  // 4. BIHAR POLICE (SI दरोगा, Prohibition SI) & (Constable, Fireman)
+  if (e.includes("दरोगा") || e.includes("police si") || e.includes("prohibition si")) {
+    return {
+      questionCount: 100,
+      durationMins: 120,
+      negativeLabel: hi ? "-0.2 नेगेटिव (+2/-0.2)" : "-0.2 Negative (+2/-0.2)",
+      positiveMark: 2,
+      negativeMark: 0.2,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+  if (e.includes("constable") || e.includes("fireman")) {
+    return {
+      questionCount: 100,
+      durationMins: 120,
+      negativeLabel: hi ? "कोई नेगेटिव नहीं" : "No Negative",
+      positiveMark: 1,
+      negativeMark: 0,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+
+  // 5. BSSC & STATE (BSSC CGL-4, Inter Level, Civil Court, Vidhan Sabha)
+  if (e.includes("bssc")) {
+    return {
+      questionCount: 150,
+      durationMins: 135,
+      negativeLabel: hi ? "-1/4 नेगेटिव (+4/-1)" : "-1/4 Negative (+4/-1)",
+      positiveMark: 4,
+      negativeMark: 1,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+  if (e.includes("civil court") || e.includes("vidhan sabha")) {
+    return {
+      questionCount: 100,
+      durationMins: 120,
+      negativeLabel: hi ? "कोई नेगेटिव नहीं" : "No Negative",
+      positiveMark: 1,
+      negativeMark: 0,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+
+  // 6. UPSC (IAS/IPS, EPFO, CAPF AC)
+  if (e.includes("upsc") || e.includes("epfo") || e.includes("capf")) {
+    return {
+      questionCount: 100,
+      durationMins: 120,
+      negativeLabel: hi ? "-1/3 नेगेटिव" : "-1/3 Negative",
+      positiveMark: 2,
+      negativeMark: 2 / 3,
+      optionPattern: hi ? "4 विकल्प (कथन आधारित)" : "4 Options (Statement Based)",
+    };
+  }
+
+  // 7. SSC (CGL, CHSL, CPO, JE, MTS, GD)
+  if (e.includes("ssc")) {
+    const isGDorMTS = e.includes("gd") || e.includes("mts");
+    return {
+      questionCount: isGDorMTS ? 80 : 100,
+      durationMins: 60,
+      negativeLabel: isGDorMTS ? (hi ? "-0.25 नेगेटिव" : "-0.25 Negative") : (hi ? "-0.50 नेगेटिव" : "-0.50 Negative"),
+      positiveMark: 2,
+      negativeMark: isGDorMTS ? 0.25 : 0.5,
+      optionPattern: hi ? "4 विकल्प (TCS पैटर्न)" : "4 Options (TCS Pattern)",
+    };
+  }
+
+  // 8. RAILWAY (RRB NTPC, ALP, Technician, RRC Group D, RRB JE, RPF)
+  if (e.includes("rrb") || e.includes("rrc") || e.includes("ntpc") || e.includes("group d") || e.includes("alp") || e.includes("rpf")) {
+    const isALP = e.includes("alp") || e.includes("technician");
+    return {
+      questionCount: isALP ? 75 : 100,
+      durationMins: isALP ? 60 : 90,
+      negativeLabel: hi ? "-1/3 नेगेटिव" : "-1/3 Negative",
+      positiveMark: 1,
+      negativeMark: 1 / 3,
+      optionPattern: hi ? "4 विकल्प (CBT पैटर्न)" : "4 Options (CBT Pattern)",
+    };
+  }
+
+  // 9. BANKING (IBPS, SBI, RBI)
+  if (e.includes("ibps") || e.includes("sbi") || e.includes("rbi")) {
+    return {
+      questionCount: 100,
+      durationMins: 60,
+      negativeLabel: hi ? "-0.25 नेगेटिव" : "-0.25 Negative",
+      positiveMark: 1,
+      negativeMark: 0.25,
+      optionPattern: hi ? "5 विकल्प (A/B/C/D/E)" : "5 Options (A/B/C/D/E)",
+    };
+  }
+
+  // 10. DEFENCE (NDA, CDS, AFCAT, Airforce, Agniveer)
+  if (e.includes("nda") || e.includes("cds") || e.includes("afcat") || e.includes("airforce") || e.includes("agniveer")) {
+    const isAgni = e.includes("agniveer") || e.includes("airforce");
+    return {
+      questionCount: isAgni ? 50 : 100,
+      durationMins: isAgni ? 45 : 120,
+      negativeLabel: isAgni ? (hi ? "-0.25 नेगेटिव" : "-0.25 Negative") : (hi ? "-1/3 नेगेटिव" : "-1/3 Negative"),
+      positiveMark: isAgni ? 1 : 2.5,
+      negativeMark: isAgni ? 0.25 : 2.5 / 3,
+      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+    };
+  }
+
+  return {
+    questionCount: 150,
+    durationMins: 120,
+    negativeLabel: hi ? "-1/3 नेगेटिव" : "-1/3 Negative",
+    positiveMark: 1,
+    negativeMark: 1 / 3,
+    optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+  };
 }
 
