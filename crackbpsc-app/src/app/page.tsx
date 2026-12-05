@@ -1748,7 +1748,11 @@ useEffect(() => {
             
           {bottomTab === "TESTS" && (() => {
             const activeExamName = selSubExam || (checkedExams.length > 0 ? checkedExams[0] : "72वीं BPSC CCE");
-            const examSets = getExamTestSets(activeExamName, Array.isArray(questions) ? questions : []);
+  const syllabusSubjects = getExamSyllabusSubjects(activeExamName, caCardLang);
+  const fullMockSets = getExamTestSets(activeExamName, Array.isArray(questions) ? questions : [], caCardLang);
+  const selectedSubjectGroup = syllabusSubjects.find((s) => s.id === activeSyllabusSubject);
+  const examSets = selectedSubjectGroup ? selectedSubjectGroup.tests : fullMockSets;
+
             const passUnlocked = isUserPassValid(studentProfile);        
             const bannerCfg = getAdminPassBannerConfig();
             const isDismissed = isBannerDismissedByUser(bannerCfg);
@@ -1859,6 +1863,74 @@ useEffect(() => {
                     ))}
                   </div>
 
+
+                    <div className="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                          {caCardLang === "EN" ? "Select Subject / Syllabus" : "विषय / सिलेबस चुनें"}
+                        </span>
+                        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                          <button
+                            type="button"
+                            onClick={() => setCaCardLang("HI")}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${
+                              caCardLang !== "EN" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"
+                            }`}
+                          >
+                            हिंदी
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCaCardLang("EN")}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${
+                              caCardLang === "EN" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"
+                            }`}
+                          >
+                            English
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveSyllabusSubject("ALL_MOCKS");
+                            setTestSeriesFilter("ALL");
+                          }}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${
+                            activeSyllabusSubject === "ALL_MOCKS"
+                              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                          }`}
+                        >
+                          {caCardLang === "EN"
+                            ? `Full Length Mocks (${fullMockSets.length})`
+                            : `फुल लेंथ मॉक टेस्ट (${fullMockSets.length})`}
+                        </button>
+
+                        {syllabusSubjects.map((subj) => (
+                          <button
+                            key={subj.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveSyllabusSubject(subj.id);
+                              setTestSeriesFilter("ALL");
+                            }}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${
+                              activeSyllabusSubject === subj.id
+                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                            }`}
+                          >
+                            {subj.name} ({subj.tests.length})
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                  
+                  
                   <div className="space-y-2.5">
                     
                     <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border border-indigo-500/20 space-y-3">
