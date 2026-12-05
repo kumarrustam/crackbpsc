@@ -29,7 +29,7 @@ const USER_BANNER_DISMISS_KEY = "crackbpsc_user_banner_dismissed_v2";
 
 export const DEFAULT_PASS_BANNER_CONFIG: AdminPassBannerConfig = {
   text: "CrackBPSC Pass लें — सभी PRO टेस्ट सीरीज़ और PYQs अनलॉक करें!",
-  subText: "50,000+ Mock Tests, PYQs, Live Rank और सभी परीक्षाओं का अनलिमिटेड एक्सेस",
+  subText: "500+ Mock Tests, PYQs, Live Rank और सभी परीक्षाओं का अनलिमिटेड एक्सेस",
   badgeText: "PASS",
   buttonText: "Buy →",
   imageUrl: "",
@@ -315,5 +315,310 @@ export function getExamPatternSpec(examName: string, lang: string = "HI"): ExamP
     negativeMark: 1 / 3,
     optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
   };
+}
+
+export function getExamTestSets(examName: string, questions: any[], lang: string = "HI"): ExamTestItem[] {
+  const safeExam = examName || "72वीं BPSC CCE";
+  if (!isExamTestSeriesEnabled(safeExam)) return [];
+
+  const hi = isHindiLang(lang);
+  const cfg = getAdminPassBannerConfig();
+  const freeLimit = typeof cfg.globalFreeCount === "number" ? cfg.globalFreeCount : 2;
+  const spec = getExamPatternSpec(safeExam, lang);
+
+  if (typeof window !== "undefined") {
+    try {
+      const customRaw = localStorage.getItem(ADMIN_CUSTOM_TESTS_KEY);
+      if (customRaw) {
+        const customMap = JSON.parse(customRaw);
+        if (Array.isArray(customMap?.[safeExam]) && customMap[safeExam].length > 0) {
+          return customMap[safeExam];
+        }
+      }
+    } catch {}
+  }
+
+  const matched = Array.isArray(questions)
+    ? questions.filter((q) => {
+        const sub = String(q?.subExam || q?.exam || "").toLowerCase();
+        return (sub && safeExam.toLowerCase().includes(sub)) || sub.includes(safeExam.toLowerCase());
+      })
+    : [];
+
+  const liveCount = matched.length;
+
+  return Array.from({ length: 15 }, (_, idx) => {
+    const num = idx + 1;
+    const numStr = num < 10 ? `0${num}` : `${num}`;
+    const mockTitle = hi
+      ? `${safeExam} — फुल लेंथ मॉक टेस्ट ${numStr}`
+      : `${safeExam} — Full Length Mock Test ${numStr}`;
+    const baseSubtitle = hi
+      ? `${spec.questionCount} प्रश्न • ${spec.durationMins} मिनट • ${spec.negativeLabel} • ${spec.optionPattern}`
+      : `${spec.questionCount} Qs • ${spec.durationMins} Mins • ${spec.negativeLabel} • ${spec.optionPattern}`;
+    const subtitle =
+      num === 1 && liveCount > 0
+        ? hi
+          ? `लाइव प्रश्न बैंक (${liveCount} प्रश्न) • ${spec.durationMins} मिनट • ${spec.negativeLabel}`
+          : `Live Bank (${liveCount} Qs) • ${spec.durationMins} Mins • ${spec.negativeLabel}`
+        : baseSubtitle;
+
+    return {
+      id: `${safeExam}_full_mock_${num}`,
+      title: mockTitle,
+      subtitle,
+      sectionTag: "Practice Test",
+      isFree: idx < freeLimit,
+      questionCount: num === 1 && liveCount > 0 ? liveCount : spec.questionCount,
+      durationMins: spec.durationMins,
+    };
+  });
+}
+
+export function saveCustomExamTestSets(examName: string, sets: ExamTestItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = localStorage.getItem(ADMIN_CUSTOM_TESTS_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[examName] = sets;
+    localStorage.setItem(ADMIN_CUSTOM_TESTS_KEY, JSON.stringify(map));
+    window.dispatchEvent(new Event("crackbpsc_tests_updated"));
+  } catch {}
+}
+
+const MONTHS_12_BILINGUAL: Array<{ hi: string; en: string }> = [
+  { hi: "जनवरी मासिक करंट अफेयर्स विशेष", en: "January Monthly Current Affairs Special" },
+  { hi: "फरवरी मासिक करंट अफेयर्स विशेष", en: "February Monthly Current Affairs Special" },
+  { hi: "मार्च मासिक करंट अफेयर्स विशेष", en: "March Monthly Current Affairs Special" },
+  { hi: "अप्रैल मासिक करंट अफेयर्स विशेष", en: "April Monthly Current Affairs Special" },
+  { hi: "मई मासिक करंट अफेयर्स विशेष", en: "May Monthly Current Affairs Special" },
+  { hi: "जून मासिक करंट अफेयर्स विशेष", en: "June Monthly Current Affairs Special" },
+  { hi: "जुलाई मासिक करंट अफेयर्स विशेष", en: "July Monthly Current Affairs Special" },
+  { hi: "अगस्त मासिक करंट अफेयर्स विशेष", en: "August Monthly Current Affairs Special" },
+  { hi: "सितंबर मासिक करंट अफेयर्स विशेष", en: "September Monthly Current Affairs Special" },
+  { hi: "अक्टूबर मासिक करंट अफेयर्स विशेष", en: "October Monthly Current Affairs Special" },
+  { hi: "नवंबर मासिक करंट अफेयर्स विशेष", en: "November Monthly Current Affairs Special" },
+  { hi: "दिसंबर मासिक करंट अफेयर्स विशेष", en: "December Monthly Current Affairs Special" },
+];
+
+function buildSubjectTests(
+  examName: string,
+  subjectLabel: string,
+  chapters: Array<{ hi: string; en: string }>,
+  spec: ExamPatternSpec,
+  lang: string = "HI",
+  sectionTag: "Practice Test" | "PYQs" | "Current Affairs" = "Practice Test"
+): ExamTestItem[] {
+  const hi = isHindiLang(lang);
+  return chapters.map((ch, idx) => {
+    const num = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
+    return {
+      id: `${examName}_${subjectLabel}_ch_${idx + 1}`,
+      title: `${subjectLabel} ${num} — ${hi ? ch.hi : ch.en}`,
+      subtitle: hi
+        ? `50 प्रश्न • 40 मिनट • ${spec.negativeLabel} • ${spec.optionPattern}`
+        : `50 Qs • 40 Mins • ${spec.negativeLabel} • ${spec.optionPattern}`,
+      sectionTag,
+      isFree: idx < 2,
+      questionCount: 50,
+      durationMins: 40,
+    };
+  });
+}
+
+export function getExamSyllabusSubjects(examName: string, lang: string = "HI"): SyllabusSubjectGroup[] {
+  const safeExam = examName || "72वीं BPSC CCE";
+  if (!isExamTestSeriesEnabled(safeExam)) return [];
+
+  const hi = isHindiLang(lang);
+  const lower = safeExam.toLowerCase();
+  const spec = getExamPatternSpec(safeExam, lang);
+
+  const isTeacher = lower.includes("tre") || lower.includes("head teacher");
+  const isTET = lower.includes("tet") || lower.includes("ctet") || lower.includes("stet") || lower.includes("reet");
+  const isBihar = lower.includes("bpsc") || lower.includes("bihar") || lower.includes("bssc") || lower.includes("दरोगा") || lower.includes("tre") || lower.includes("civil court") || lower.includes("vidhan sabha");
+  const isBank = lower.includes("ibps") || lower.includes("sbi") || lower.includes("rbi");
+  const isSSC = lower.includes("ssc");
+  const isRly = lower.includes("rrb") || lower.includes("rrc") || lower.includes("ntpc") || lower.includes("group d") || lower.includes("alp") || lower.includes("rpf");
+  const isDefence = lower.includes("nda") || lower.includes("cds") || lower.includes("afcat") || lower.includes("airforce") || lower.includes("agniveer");
+  const isUPSC = lower.includes("upsc") || lower.includes("epfo") || lower.includes("capf");
+
+  const subjects: SyllabusSubjectGroup[] = [];
+
+  if (isBank) {
+    subjects.push(
+      {
+        id: "quant_aptitude",
+        name: hi ? "संख्यात्मक अभियोग्यता (Quant)" : "Quantitative Aptitude",
+        tests: buildSubjectTests(safeExam, hi ? "गणित" : "Quant", [
+          { hi: "सरलीकरण, सन्निकटन एवं संख्या श्रृंखला", en: "Simplification, Approximation & Number Series" },
+          { hi: "द्विघात समीकरण एवं असमानताएं", en: "Quadratic Equations & Inequalities" },
+          { hi: "डेटा इंटरप्रिटेशन (Bar, Line, Pie & Caselet DI)", en: "Data Interpretation (Bar, Line, Pie & Caselet DI)" },
+          { hi: "प्रतिशत, लाभ-हानि एवं बट्टा", en: "Percentage, Profit-Loss & Discount" },
+          { hi: "अनुपात, औसत, मिश्रण एवं साझेदारी", en: "Ratio, Average, Mixture & Partnership" },
+          { hi: "समय एवं कार्य, नल एवं टंकी", en: "Time & Work, Pipes & Cisterns" },
+          { hi: "चाल, समय, दूरी, नाव एवं रेलगाड़ी", en: "Time, Speed, Distance, Boats & Trains" },
+          { hi: "साधारण एवं चक्रवृद्धि ब्याज, क्षेत्रमिति", en: "Simple & Compound Interest, Mensuration" },
+        ], spec, lang),
+      },
+      {
+        id: "reasoning_ability",
+        name: hi ? "तर्कशक्ति (Reasoning)" : "Reasoning Ability",
+        tests: buildSubjectTests(safeExam, hi ? "तर्कशक्ति" : "Reasoning", [
+          { hi: "बैठक व्यवस्था (रेखीय, वृत्ताकार एवं वर्गाकार)", en: "Seating Arrangement (Linear, Circular & Square)" },
+          { hi: "फ्लोर, बॉक्स एवं शेड्यूलिंग पज़ल्स", en: "Floor, Box & Scheduling Puzzles" },
+          { hi: "न्याय निगमन (Syllogism) एवं कोडेड असमानता", en: "Syllogism & Coded Inequalities" },
+          { hi: "रक्त संबंध, दिशा एवं क्रम-रैंकिंग", en: "Blood Relations, Direction & Order-Ranking" },
+          { hi: "अल्फ़ान्यूमेरिक सीरीज़ एवं कोडिंग-डिकोडिंग", en: "Alphanumeric Series & Coding-Decoding" },
+          { hi: "डेटा पर्याप्तता एवं तार्किक तर्कशक्ति", en: "Data Sufficiency & Logical Reasoning" },
+        ], spec, lang),
+      },
+      {
+        id: "english_lang",
+        name: hi ? "अंग्रेजी भाषा (English)" : "English Language",
+        tests: buildSubjectTests(safeExam, "English", [
+          { hi: "अपठित गद्यांश (Reading Comprehension) एवं शब्दावली", en: "Reading Comprehension & Vocabulary" },
+          { hi: "क्लोज़ टेस्ट एवं रिक्त स्थान पूर्ति", en: "Cloze Test & Fillers" },
+          { hi: "त्रुटि सुधार (Error Spotting & Sentence Improvement)", en: "Error Spotting & Sentence Improvement" },
+          { hi: "वाक्य पुनर्व्यवस्था (Para Jumbles)", en: "Para Jumbles & Sentence Rearrangement" },
+          { hi: "मुहावरे एवं शब्द प्रतिस्थापन (Idioms & Word Swap)", en: "Idioms, Phrases & Word Swap" },
+        ], spec, lang),
+      },
+      {
+        id: "banking_awareness",
+        name: hi ? "बैंकिंग एवं वित्तीय जागरूकता" : "Banking & Financial GK",
+        tests: buildSubjectTests(safeExam, hi ? "बैंकिंग GK" : "Banking GK", [
+          { hi: "RBI की संरचना, कार्य एवं मौद्रिक नीति", en: "RBI Structure, Functions & Monetary Policy" },
+          { hi: "बैंकिंग इतिहास, बैंकों के प्रकार एवं खाते", en: "Banking History, Types of Banks & Accounts" },
+          { hi: "डिजिटल बैंकिंग, UPI, NEFT, RTGS एवं NPCI", en: "Digital Banking, UPI, NEFT, RTGS & NPCI" },
+          { hi: "वित्तीय बाजार, मुद्रा बाजार एवं पूंजी बाजार", en: "Financial Markets, Money Market & Capital Market" },
+          { hi: "केंद्रीय बजट, आर्थिक सर्वेक्षण एवं सरकारी योजनाएं", en: "Union Budget, Economic Survey & Govt Schemes" },
+          { hi: "स्टैटिक बैंकिंग एवं अंतर्राष्ट्रीय वित्तीय संस्थाएं", en: "Static Banking & International Financial Bodies" },
+        ], spec, lang),
+      },
+      {
+        id: "current_affairs",
+        name: hi ? "करंट अफेयर्स (12 माह)" : "Current Affairs (12M)",
+        tests: buildSubjectTests(safeExam, hi ? "करंट अफेयर्स" : "Current Affairs", MONTHS_12_BILINGUAL, spec, lang, "Current Affairs"),
+      }
+    );
+    return subjects;
+  }
+
+  if (isTET || isTeacher) {
+    subjects.push({
+      id: "cdp_pedagogy",
+      name: hi ? "बाल विकास एवं शिक्षाशास्त्र" : "CDP & Pedagogy",
+      tests: buildSubjectTests(safeExam, hi ? "शिक्षाशास्त्र" : "Pedagogy", [
+
+  
+  subjects.push(
+    {
+      id: "history",
+      name: hi ? (isUPSC ? "इतिहास एवं कला-संस्कृति" : "इतिहास (History)") : isUPSC ? "History & Art Culture" : "History",
+      tests: buildSubjectTests(safeExam, hi ? "इतिहास" : "History", [
+        { hi: "सिंधु घाटी सभ्यता एवं वैदिक काल", en: "Indus Valley Civilization & Vedic Period" },
+        { hi: "बौद्ध धर्म, जैन धर्म एवं महाजनपद काल", en: "Buddhism, Jainism & Mahajanapada Period" },
+        { hi: "मौर्य साम्राज्य एवं गुप्त काल", en: "Mauryan Empire & Gupta Period" },
+        { hi: "दिल्ली सल्तनत एवं भक्ति-सूफी आंदोलन", en: "Delhi Sultanate & Bhakti-Sufi Movements" },
+        { hi: "मुगल साम्राज्य एवं क्षेत्रीय शक्तियाँ", en: "Mughal Empire & Regional Powers" },
+        { hi: "1857 की क्रांति एवं ब्रिटिश शासन का प्रभाव", en: "Revolt of 1857 & Impact of British Rule" },
+        { hi: "भारतीय राष्ट्रीय आंदोलन (1885–1919)", en: "Indian National Movement (1885–1919)" },
+        { hi: "गांधी युग, सविनय अवज्ञा एवं भारत छोड़ो आंदोलन", en: "Gandhian Era, Civil Disobedience & Quit India" },
+        { hi: "भारतीय कला, संस्कृति एवं विरासत", en: "Indian Art, Culture & Heritage" },
+      ], spec, lang),
+    },
+    {
+      id: "geography",
+      name: hi ? (isUPSC ? "भूगोल एवं पर्यावरण" : "भूगोल (Geography)") : isUPSC ? "Geography & Environment" : "Geography",
+      tests: buildSubjectTests(safeExam, hi ? "भूगोल" : "Geography", [
+        { hi: "सौरमंडल, पृथ्वी की गतियाँ एवं स्थलमंडल", en: "Solar System, Earth Motions & Lithosphere" },
+        { hi: "वायुमंडल, जलवायु एवं महासागरीय धाराएं", en: "Atmosphere, Climate & Ocean Currents" },
+        { hi: "भारत का भौतिक स्वरूप एवं पर्वत श्रृंखलाएं", en: "Physiography & Mountain Ranges of India" },
+        { hi: "भारत की नदियाँ, अपवाह तंत्र एवं झीलें", en: "Rivers, Drainage System & Lakes of India" },
+        { hi: "भारतीय मानसून, मृदा एवं प्राकृतिक वनस्पति", en: "Indian Monsoon, Soils & Natural Vegetation" },
+        { hi: "भारत के खनिज, ऊर्जा संसाधन एवं उद्योग", en: "Minerals, Energy Resources & Industries of India" },
+        { hi: "भारत की कृषि, सिंचाई एवं परिवहन तंत्र", en: "Agriculture, Irrigation & Transport in India" },
+        { hi: "पर्यावरण, जैव विविधता, जलवायु परिवर्तन एवं विश्व भूगोल", en: "Environment, Biodiversity, Climate Change & World Geography" },
+      ], spec, lang),
+    },
+    {
+      id: "polity",
+      name: hi ? "भारतीय राजव्यवस्था (Polity)" : "Indian Polity",
+      tests: buildSubjectTests(safeExam, hi ? "राजव्यवस्था" : "Polity", [
+        { hi: "संविधान निर्माण, प्रस्तावना एवं विशेषताएं", en: "Making of Constitution, Preamble & Features" },
+        { hi: "मौलिक अधिकार, नीति निदेशक तत्व एवं मूल कर्तव्य", en: "Fundamental Rights, DPSP & Fundamental Duties" },
+        { hi: "राष्ट्रपति, उपराष्ट्रपति एवं मंत्रिपरिषद", en: "President, Vice-President & Council of Ministers" },
+        { hi: "संसद, लोकसभा, राज्यसभा एवं विधायी प्रक्रिया", en: "Parliament, Lok Sabha, Rajya Sabha & Bills" },
+        { hi: "राज्यपाल, मुख्यमंत्री एवं राज्य विधानमंडल", en: "Governor, Chief Minister & State Legislature" },
+        { hi: "सर्वोच्च न्यायालय, उच्च न्यायालय एवं न्यायिक समीक्षा", en: "Supreme Court, High Courts & Judicial Review" },
+        { hi: "पंचायती राज एवं नगर निकाय (73वां-74वां संशोधन)", en: "Panchayati Raj & Municipalities (73rd-74th Amendments)" },
+        { hi: "संवैधानिक एवं गैर-संवैधानिक आयोग", en: "Constitutional & Non-Constitutional Bodies" },
+      ], spec, lang),
+    },
+    {
+      id: "economy",
+      name: hi ? "अर्थव्यवस्था (Economy)" : "Economy",
+      tests: buildSubjectTests(safeExam, hi ? "अर्थव्यवस्था" : "Economy", [
+        { hi: "राष्ट्रीय आय, GDP एवं आर्थिक संवृद्धि", en: "National Income, GDP & Economic Growth" },
+        { hi: "मुद्रा, बैंकिंग प्रणाली एवं RBI की मौद्रिक नीति", en: "Money, Banking System & RBI Monetary Policy" },
+        { hi: "राजकोषीय नीति, केंद्रीय बजट एवं कर प्रणाली (GST)", en: "Fiscal Policy, Union Budget & Taxation (GST)" },
+        { hi: "पंचवर्षीय योजनाएं, नीति आयोग एवं गरीबी-बेरोजगारी", en: "Five-Year Plans, NITI Aayog, Poverty & Unemployment" },
+        { hi: "भारतीय कृषि, खाद्य सुरक्षा एवं औद्योगिक नीति", en: "Indian Agriculture, Food Security & Industrial Policy" },
+        { hi: "विदेशी व्यापार, भुगतान संतुलन एवं अंतर्राष्ट्रीय संगठन", en: "Foreign Trade, Balance of Payments & Global Bodies" },
+      ], spec, lang),
+    },
+    {
+      id: "science",
+      name: hi ? (isUPSC ? "विज्ञान एवं प्रौद्योगिकी" : "सामान्य विज्ञान (Science)") : isUPSC ? "Science & Tech" : "General Science",
+      tests: buildSubjectTests(safeExam, hi ? "विज्ञान" : "Science", [
+        { hi: "भौतिकी: मात्रक, गति, बल एवं कार्य-ऊर्जा", en: "Physics: Units, Motion, Force, Work & Energy" },
+        { hi: "भौतिकी: प्रकाश, ध्वनि, ऊष्मा एवं विद्युत-चुंबकत्व", en: "Physics: Light, Sound, Heat & Electromagnetism" },
+        { hi: "रसायन: परमाणु संरचना, अम्ल-क्षार एवं धातु-अधातु", en: "Chemistry: Atomic Structure, Acids-Bases & Metals" },
+        { hi: "रसायन: कार्बनिक रसायन, ईंधन एवं दैनिक जीवन विज्ञान", en: "Chemistry: Organic Chemistry, Fuels & Everyday Science" },
+        { hi: "जीव विज्ञान: कोशिका, ऊतक एवं पादप जगत", en: "Biology: Cell, Tissues & Plant Kingdom" },
+        { hi: "जीव विज्ञान: मानव शरीर तंत्र (पाचन, श्वसन, रक्त)", en: "Biology: Human Body Systems (Digestion, Respiration, Blood)" },
+        { hi: "जीव विज्ञान: पोषण, विटामिन, रोग एवं टीकाकरण", en: "Biology: Nutrition, Vitamins, Diseases & Immunization" },
+        { hi: "अंतरिक्ष, रक्षा, जैव प्रौद्योगिकी एवं पर्यावरण विज्ञान", en: "Space, Defence, Biotechnology & Environmental Science" },
+      ], spec, lang),
+    },
+    {
+      id: "current_affairs",
+      name: hi ? "करंट अफेयर्स (12 माह)" : "Current Affairs (12M)",
+      tests: buildSubjectTests(safeExam, hi ? "करंट अफेयर्स" : "Current Affairs", MONTHS_12_BILINGUAL, spec, lang, "Current Affairs"),
+    },
+    {
+      id: "maths_reasoning",
+      name: hi
+        ? isUPSC ? "CSAT एवं तर्कशक्ति" : "गणित एवं तर्कशक्ति"
+        : isUPSC ? "CSAT & Reasoning" : "Maths & Reasoning",
+      tests: buildSubjectTests(safeExam, hi ? "गणित-रीजनिंग" : "Maths & Reasoning", [
+        { hi: "संख्या पद्धति, प्रतिशत एवं लाभ-हानि", en: "Number System, Percentage & Profit-Loss" },
+        { hi: "अनुपात, औसत, समय-कार्य एवं चाल-दूरी", en: "Ratio, Average, Time-Work & Speed-Distance" },
+        { hi: "साधारण एवं चक्रवृद्धि ब्याज, बीजगणित एवं ज्यामिति", en: "Simple & Compound Interest, Algebra & Geometry" },
+        { hi: "डेटा इंटरप्रिटेशन (DI) एवं सांख्यिकी", en: "Data Interpretation (DI) & Statistics" },
+        { hi: "कोडिंग-डिकोडिंग, श्रृंखला एवं दिशा ज्ञान", en: "Coding-Decoding, Series & Direction Sense" },
+        { hi: "रक्त संबंध, न्याय निगमन (Syllogism) एवं तार्किक पहेली", en: "Blood Relations, Syllogism & Logical Puzzles" },
+      ], spec, lang),
+    }
+  );
+
+  if (isSSC || isDefence || isTeacher || isTET) {
+    subjects.push({
+      id: "language_english_hindi",
+      name: hi
+        ? isSSC || isDefence ? "अंग्रेजी भाषा (English)" : "हिंदी एवं अंग्रेजी भाषा"
+        : isSSC || isDefence ? "English Comprehension" : "Hindi & English Language",
+      tests: buildSubjectTests(safeExam, hi ? "भाषा" : "Language", [
+        { hi: "अपठित गद्यांश (Reading Comprehension)", en: "Reading Comprehension & Unseen Passage" },
+        { hi: "व्याकरण: काल, वाच्य एवं नरेशन (Grammar)", en: "Grammar, Tense, Voice & Narration" },
+        { hi: "शब्दावली, पर्यायवाची, विलोम एवं मुहावरे", en: "Vocabulary, Synonyms, Antonyms & Idioms" },
+        { hi: "वाक्य शुद्धि एवं त्रुटि पहचान", en: "Error Spotting & Sentence Correction" },
+        { hi: "हिंदी व्याकरण: संधि, समास, उपसर्ग-प्रत्यय एवं रस-छंद", en: "Hindi Grammar: Sandhi, Samas & Sentence Usage" },
+      ], spec, lang),
+    });
+  }
+
+  return subjects;
 }
 
