@@ -5984,22 +5984,24 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             </div>
             <button onClick={() => { setAdVer(adVer + 1); setPopupOpen(true); setAdHideToday(false); alert("🚀 नया विज्ञापन लाइव हो गया! (प्रतिदिन अधिकतम " + adMaxDaily + " बार दिखेगा)"); }} className="w-full py-2.5 bg-emerald-600 text-white rounded-xl font-black shadow">🚀 नया विज्ञापन लाइव करें (सभी छात्रों को 1 बार नया दिखेगा)</button>
           </div> 
-      )}
-      
+      )}      
    <WeakAreasAdminStudio isHeadAdmin={true} />  
 <div className="h-40 pb-24 shrink-0" />    
      </>
   )}
         </div>
-  )}
-      
-      {mistakesList.length > 0 && (
+  )}      
+           {mistakesList.length > 0 && (
         <button
           type="button"
           onClick={() => setMistakeReviewOpen(true)}
-          className="fixed bottom-20 right-4 z-40 px-4 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-xs font-extrabold shadow-xl border border-white/20 flex items-center gap-1.5 animate-bounce"
+          title="Weak Areas पॉपअप खोलें"
+          className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-gradient-to-b from-amber-500 via-orange-600 to-rose-600 text-white shadow-2xl border-l-2 border-y-2 border-amber-200/80 rounded-l-2xl py-3 px-1.5 flex flex-col items-center gap-1 hover:px-2.5 active:scale-95 transition-all"
         >
-          🎯 Weak Areas ({mistakesList.length})
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          <span className="[writing-mode:vertical-rl] rotate-180 text-[11px] font-black tracking-wider leading-none">
+            Weak Areas ({mistakesList.length})
+          </span>
         </button>
       )}
       {mistakeReviewOpen && (
@@ -6008,8 +6010,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           subjectName={selSection || "सभी विषय"}
           onClose={() => setMistakeReviewOpen(false)}
         />
-      )}
-      
+      )}      
       {loginOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
