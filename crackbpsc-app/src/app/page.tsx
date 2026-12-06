@@ -2083,11 +2083,52 @@ useEffect(() => {
                       );
                     })}
                   </div>
-
                   <div id="cb_pal_list_wrap" style={{ display: savedTab === "LIST" ? "block" : "none" }} className="space-y-3.5">
                     {secGroups.map((sec, sIdx) => {
                       const st = countStats(sec.items);
+                      const isOpen = savedSec === "ALL" ? sIdx === secGroups.length - 1 : savedSec === sec.key;
+                      return (
+                        <div key={sec.key} className="space-y-2 border-b border-slate-100 pb-2.5">
+                          <button type="button" onClick={() => { const el = document.getElementById(`cb_sec_list_${sIdx}`); if (el) { const next = el.style.display === "none"; el.style.display = next ? "block" : "none"; try { localStorage.setItem("cb_palette_sec", next ? sec.key : "NONE"); } catch {} } }} className="w-full flex items-center justify-between text-left py-1">
+                            <span className="font-extrabold text-xs text-slate-900">{sec.title}</span>
+                            <span className="text-slate-400 text-xs font-bold">⌄</span>
+                          </button>
+                          <div className="flex items-center gap-3 text-[11px] font-extrabold text-slate-700">
+                            <span className="w-4 h-4 rounded-t-[5px] rounded-b-[1px] bg-[#16a34a] text-white text-[9px] flex items-center justify-center">{st.attempted}</span>
+                            <span className="w-4 h-4 rounded-b-[5px] rounded-t-[1px] bg-[#dc2626] text-white text-[9px] flex items-center justify-center">{st.notAns}</span>
+                            <span className="w-4 h-4 rounded-full bg-[#6d28d9] text-white text-[9px] flex items-center justify-center">{st.marked}</span>
+                            <span className="w-4 h-4 rounded-[3px] bg-slate-100 border border-slate-300 text-slate-700 text-[9px] flex items-center justify-center">{st.notVis}</span>
+                          </div>
+                          <div id={`cb_sec_list_${sIdx}`} style={{ display: isOpen ? "block" : "none" }} className="divide-y divide-slate-100 pt-1">
+                            {sec.items.map(({ item, idx }) => {
+                              const status = getQStatus(idx);
+                              return (
+                                <button key={idx} type="button" onClick={() => { setQIdx(idx); setQSec(0); closePal(); }} className="w-full text-left py-2.5 flex items-start gap-2.5 hover:bg-slate-50 transition">
+                                  <span className={`relative w-7 h-7 text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${getTcsShape(status)}`}>
+                                    {idx + 1}
+                                    {status === "ANS_MARKED" && <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#16a34a] border border-white" />}
+                                  </span>
+                                  <span className="text-xs text-slate-800 leading-relaxed font-medium">{renderBilingualQ(item)}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
 
+                <div className="p-3 bg-white border-t border-slate-200 shrink-0">
+                  <button type="button" onClick={() => { closePal(); handleFinalSubmit(); }} className="w-full py-2.5 rounded-lg bg-[#8ea3b0] hover:bg-slate-700 text-white font-extrabold text-xs tracking-wide uppercase shadow-sm transition">
+                    SUBMIT TEST
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+                          
         {reportOpen && (
           <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
             <div className="w-full max-w-sm bg-white rounded-xl shadow-2xl overflow-hidden">
