@@ -355,7 +355,11 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [passBannerPrice, setPassBannerPrice] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_price") || "₹199 / 1 वर्ष" : "₹199 / 1 वर्ष"));
   const [showPassBanner, setShowPassBanner] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_show") !== "false" : true));
   const [proSectionsMap, setProSectionsMap] = useState<Record<string, boolean>>(() => {
-    
+   if (typeof window !== "undefined") {
+      try { const s = localStorage.getItem("cb_pro_sections_v1"); if (s) return JSON.parse(s); } catch {}
+    }
+    return {};
+  }); 
   const PASS_31_THEMES = [
     "from-amber-500 via-orange-600 to-rose-600",
     "from-indigo-600 via-blue-700 to-cyan-600",
@@ -504,11 +508,7 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const active31Gradient = PASS_31_THEMES[today31Index];
 
     
-    if (typeof window !== "undefined") {
-      try { const s = localStorage.getItem("cb_pro_sections_v1"); if (s) return JSON.parse(s); } catch {}
-    }
-    return {};
-  });
+    
   const [activeSyllabusSubject, setActiveSyllabusSubject] = useState<string>("ALL_MOCKS");
   const [weakDrawerOpen, setWeakDrawerOpen] = useState<boolean>(false);
   const [caPeriod, setCaPeriod] = useState<string>("DAILY");
@@ -2852,7 +2852,7 @@ useEffect(() => {
                   {passRightTag}
                 </span>
               )}
-              <div className={`relative overflow-hidden w-full ${bannerCfg.size === "LARGE" ? "p-3.5" : bannerCfg.size === "MEDIUM" ? "p-3" : "px-3 py-2"} rounded-2xl bg-gradient-to-r ${th} text-white shadow-lg flex items-center justify-between gap-2`}>
+              <div className={`relative overflow-hidden w-full ${bannerCfg.size === "LARGE" ? "p-3.5" : bannerCfg.size === "MODERATE" ? "p-3" : "px-3 py-2"} rounded-2xl bg-gradient-to-r ${th} text-white shadow-lg flex items-center justify-between gap-2`}>
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full animate-[shimmer_7s_ease-in-out_infinite]"
