@@ -365,20 +365,18 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     const last = tabHistory[tabHistory.length - 1];
     setTabHistory((prev) => prev.slice(0, -1));
     setBottomTab(last || "HOME");
-  };  
-  
+  };    
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
       localStorage.setItem("cb_last_active_tab", bottomTab);
     } catch {}
   }, [bottomTab]);
-
-
+  const [userSubExam, setUserSubExam] = useState<string>("");
+  const [showConfetti, setShowConfetti] = useState<boolean>(false);
   const [aiNewsTopic, setAiNewsTopic] = useState<string>("");
   const [aiNewsLoading, setAiNewsLoading] = useState<boolean>(false);
-  const [draftNews, setDraftNews] = useState<any>({ subject: "Bihar Special", examStage: "", title_hi: "", title_en: "", summary_hi: "", summary_en: "", tip_hi: "", tip_en: "", d1_hi: "", d2_hi: "", d3_hi: "", d1_en: "", d2_en: "", d3_en: "", tags: "72वीं BPSC CCE, BPSC TRE 4.0" });
-  
+  const [draftNews, setDraftNews] = useState<any>({ subject: "Bihar Special", examStage: "", title_hi: "", title_en: "", summary_hi: "", summary_en: "", tip_hi: "", tip_en: "", d1_hi: "", d2_hi: "", d3_hi: "", d1_en: "", d2_en: "", d3_en: "", tags: "72वीं BPSC CCE, BPSC TRE 4.0" });  
   const [homeSearch, setHomeSearch] = useState<string>("");
   const [streakDays, setStreakDays] = useState<number>(5);
   const [customSub, setCustomSub] = useState<string>("Bihar Special");
