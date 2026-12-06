@@ -1016,10 +1016,16 @@ useEffect(() => {
         exp: "UNSC में 5 स्थायी सदस्य (अमेरिका, रूस, ब्रिटेन, फ्रांस, चीन) और 10 अस्थायी सदस्य होते हैं।"
       },
       {
-        id: 10,
+        id: 10,      
         text: "1905 में 'बंगाल विभाजन' किस वायसराय के कार्यकाल में हुआ था?\nDuring which Viceroy's tenure did the Partition of Bengal (1905) take place?",
+        opts: ["लॉर्ड कर्जन / Lord Curzon", "लॉर्ड मिंटो / Lord Minto", "लॉर्ड हार्डिंग / Lord Hardinge", "लॉर्ड चेम्सफोर्ड / Lord Chelmsford"],
+        correct: 0,
+        sub: "History",
+        year: "UPSC / SSC PYP",
+        exp: "1905 में लॉर्ड कर्जन के शासनकाल में बंगाल का विभाजन किया गया था, जिसे 1911 में रद्द किया गया।"
+      }
+    ];
 
-      
     const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : (isBiharExam ? biharDemo10 : centralDemo10));
     const isTre4Rule = /tre|4\.0|teacher|शिक्षक/i.test(examTitleStr);
     const enhancedPool = rawPool.map((item: any) => {
