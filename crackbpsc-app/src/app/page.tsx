@@ -1459,11 +1459,10 @@ useEffect(() => {
                 className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold"
               >
                 ←
-              </button>
-              
+              </button>             
             <div>
-              <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>
-              <div className="text-[11px] text-slate-300">{boardName}</div>
+              <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>             
+              <div className="text-[11px] text-slate-300">{selCat || "BPSC"} • Scorecard</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
