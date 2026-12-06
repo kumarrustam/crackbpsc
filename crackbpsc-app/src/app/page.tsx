@@ -5912,6 +5912,16 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
   )}
         </div>
   )}
+      
+      <WeakAreasPro
+        mistakes={mistakesList}
+        activeExam={selSubExam}
+        onRetryTopic={(topic) => {
+          setSelSection(topic);
+          setDrillStep(5);
+        }}
+      />
+      
       {loginOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
