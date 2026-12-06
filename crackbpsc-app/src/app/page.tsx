@@ -5913,14 +5913,17 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
         </div>
   )}
       
-      <WeakAreasPro
+      
+      <WeakAreasPlayerModal
         mistakes={mistakesList}
         activeExam={selSubExam}
-        onRetryTopic={(topic) => {
+        onRetryTopic={(topic: string) => {
           setSelSection(topic);
           setDrillStep(5);
         }}
       />
+
+
       
       {loginOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
