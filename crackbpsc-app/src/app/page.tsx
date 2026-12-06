@@ -833,600 +833,1078 @@ useEffect(() => {
   }, [inExam, submitted, isPaused]);
   if (!isLoaded) return <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white gap-2"><div className="w-8 h-8 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div><div className="text-xs font-black tracking-wide text-amber-300">CRACKBPSC लोड हो रहा है...</div></div>;
   if (inExam) {
+
+   
+
     const safeQuestions = Array.isArray(questions) && questions.length > 0 ? questions : [];
-    const fallbackDemoQs = [
+    const examTitleStr = String(selSubExam || "");
+    const isBiharExam = /bpsc|bihar|बिहार|tre|bssc|daroga|constable|patna|btet|stet|beltron|civil court/i.test(examTitleStr);
+
+    const biharDemo10 = [
       {
-        q: `${selSubExam} (${selSection}) — बिहार का क्षेत्रफल भारत के कुल भौगोलिक क्षेत्रफल का लगभग कितना प्रतिशत है?`,
-        opts: ["2.86%", "3.12%", "4.05%", "1.98%", "उपर्युक्त में से कोई नहीं"],
+        id: 1,
+        text: "चंपारण सत्याग्रह (1917) में महात्मा गांधी को बिहार आने के लिए किसने आमंत्रित किया था?\nWho invited Mahatma Gandhi to Bihar during the Champaran Satyagraha (1917)?",
+        opts: ["राजकुमार शुक्ल / Rajkumar Shukla", "राजेंद्र प्रसाद / Rajendra Prasad", "मजहरुल हक / Mazharul Haque", "जयप्रकाश नारायण / Jayaprakash Narayan"],
         correct: 0,
-        sub: "Bihar Special",
+        sub: "History",
+        year: "BPSC PYP",
+        exp: "1916 के लखनऊ अधिवेशन में राजकुमार शुक्ल ने गांधीजी को चंपारण आने के लिए आमंत्रित किया था।"
+      },
+      {
+        id: 2,
+        text: "बिहार का कुल भौगोलिक क्षेत्रफल भारत के कुल क्षेत्रफल का लगभग कितना प्रतिशत है?\nWhat percentage of India's total geographical area is covered by Bihar?",
+        opts: ["2.86% / 2.86%", "3.42% / 3.42%", "1.95% / 1.95%", "4.10% / 4.10%"],
+        correct: 0,
+        sub: "Bihar Geography",
+        year: "BPSC PYP",
         exp: "बिहार का कुल क्षेत्रफल 94,163 वर्ग किमी है, जो भारत के कुल क्षेत्रफल का लगभग 2.86% है।"
       },
       {
-        q: `${selSubExam} (${selSection}) — भारतीय संविधान के किस अनुच्छेद के अंतर्गत राष्ट्रपति को अध्यादेश जारी करने की शक्ति प्राप्त है?`,
-        opts: ["अनुच्छेद 123", "अनुच्छेद 213", "अनुच्छेद 143", "अनुच्छेद 356", "उपर्युक्त में से कोई नहीं"],
-        correct: 0,
-        sub: "Polity",
-        exp: "अनुच्छेद 123 के तहत भारत के राष्ट्रपति को संसद के विश्रांतिकाल में अध्यादेश जारी करने की शक्ति प्राप्त है।"
-      },
-      {
-        q: `${selSubExam} (${selSection}) — पटना में 1857 के विद्रोह का नेतृत्व किसने किया था?`,
-        opts: ["पीर अली", "कुंवर सिंह", "अमर सिंह", "मौलवी अहमदुल्लाह", "उपर्युक्त में से कोई नहीं"],
+        id: 3,
+        text: "1857 के विद्रोह का नेतृत्व बिहार के जगदीशपुर से किसने किया था?\nWho led the Revolt of 1857 from Jagdishpur in Bihar?",
+        opts: ["बाबू कुंवर सिंह / Babu Kunwar Singh", "पीर अली / Pir Ali", "अमर सिंह / Amar Singh", "नाना साहेब / Nana Saheb"],
         correct: 0,
         sub: "History",
-        exp: "पटना में 3 जुलाई 1857 को पुस्तक विक्रेता पीर अली ने विद्रोह का नेतृत्व किया था।"
+        year: "BPSC PYP",
+        exp: "80 वर्ष की आयु में बाबू कुंवर सिंह ने जगदीशपुर (आरा) से 1857 के विद्रोह का नेतृत्व किया था।"
+      },
+      {
+        id: 4,
+        text: "बिहार में 'बराबर की गुफाओं' का निर्माण किस राजवंश के शासनकाल में हुआ था?\nDuring which dynasty were the Barabar Caves constructed in Bihar?",
+        opts: ["मौर्य वंश / Maurya Dynasty", "गुप्त वंश / Gupta Dynasty", "पाल वंश / Pala Dynasty", "शुंग वंश / Shunga Dynasty"],
+        correct: 0,
+        sub: "History",
+        year: "BPSC PYP",
+        exp: "सम्राट अशोक और उनके पौत्र दशरथ ने आजीवक संप्रदाय के लिए बराबर की गुफाओं का निर्माण करवाया था।"
+      },
+      {
+        id: 5,
+        text: "बिहार की सबसे बड़ी सिंचाई परियोजना कौन-सी है?\nWhich is the largest irrigation project in Bihar?",
+        opts: ["गंडक परियोजना / Gandak Project", "कोसी परियोजना / Kosi Project", "सोन परियोजना / Sone Project", "बागमती परियोजना / Bagmati Project"],
+        correct: 0,
+        sub: "Bihar Geography",
+        year: "BPSC PYP",
+        exp: "गंडक परियोजना बिहार और उत्तर प्रदेश की संयुक्त परियोजना है और यह बिहार की सबसे बड़ी सिंचाई परियोजना है।"
+      },
+      {
+        id: 6,
+        text: "पटना उच्च न्यायालय (Patna High Court) की स्थापना किस वर्ष हुई थी?\nIn which year was the Patna High Court established?",
+        opts: ["1916 / 1916", "1912 / 1912", "1920 / 1920", "1935 / 1935"],
+        correct: 0,
+        sub: "Polity",
+        year: "BPSC PYP",
+        exp: "पटना उच्च न्यायालय की स्थापना 3 फरवरी 1916 को हुई थी।"
+      },
+      {
+        id: 7,
+        text: "बिहार के किस जिले में 'वाल्मीकि राष्ट्रीय उद्यान' स्थित है?\nIn which district of Bihar is Valmiki National Park located?",
+        opts: ["पश्चिमी चंपारण / West Champaran", "पूर्वी चंपारण / East Champaran", "कैमूर / Kaimur", "जमुई / Jamui"],
+        correct: 0,
+        sub: "Bihar Geography",
+        year: "BPSC PYP",
+        exp: "वाल्मीकि टाइगर रिजर्व और राष्ट्रीय उद्यान बिहार के पश्चिमी चंपारण जिले में स्थित है।"
+      },
+      {
+        id: 8,
+        text: "1922 में भारतीय राष्ट्रीय कांग्रेस का 'गया अधिवेशन' किसकी अध्यक्षता में हुआ था?\nWho presided over the 1922 Gaya Session of the Indian National Congress?",
+        opts: ["चितरंजन दास / Chittaranjan Das", "राजेंद्र प्रसाद / Rajendra Prasad", "हकीम अजमल खान / Hakim Ajmal Khan", "मोतीलाल नेहरू / Motilal Nehru"],
+        correct: 0,
+        sub: "History",
+        year: "BPSC PYP",
+        exp: "1922 के गया अधिवेशन की अध्यक्षता देशबंधु चितरंजन दास ने की थी।"
+      },
+      {
+        id: 9,
+        text: "बिहार में सर्वाधिक साक्षरता दर (2011 जनगणना के अनुसार) किस जिले की है?\nWhich district in Bihar has the highest literacy rate as per Census 2011?",
+        opts: ["रोहतास / Rohtas", "पटना / Patna", "भोजपुर / Bhojpur", "मुंगेर / Munger"],
+        correct: 0,
+        sub: "Bihar Special",
+        year: "BPSC PYP",
+        exp: "2011 की जनगणना के अनुसार रोहतास जिले (73.37%) की साक्षरता दर बिहार में सर्वाधिक है।"
+      },
+      {
+        id: 10,
+        text: "नालंदा विश्वविद्यालय की स्थापना किस गुप्त शासक ने की थी?\nWhich Gupta ruler founded Nalanda University?",
+        opts: ["कुमारगुप्त प्रथम / Kumaragupta I", "समुद्रगुप्त / Samudragupta", "चंद्रगुप्त द्वितीय / Chandragupta II", "स्कंदगुप्त / Skandagupta"],
+        correct: 0,
+        sub: "History",
+        year: "BPSC PYP",
+        exp: "पाँचवीं शताब्दी में गुप्त सम्राट कुमारगुप्त प्रथम ने नालंदा महाविहार की स्थापना की थी।"
       }
     ];
-    const basePool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : fallbackDemoQs);
+
+    const centralDemo10 = [
+      {
+        id: 1,
+        text: "भारतीय संविधान के किस अनुच्छेद के अंतर्गत राष्ट्रपति को अध्यादेश जारी करने की शक्ति प्राप्त है?\nUnder which Article of the Indian Constitution can the President promulgate an Ordinance?",
+        opts: ["अनुच्छेद 123 / Article 123", "अनुच्छेद 213 / Article 213", "अनुच्छेद 143 / Article 143", "अनुच्छेद 356 / Article 356"],
+        correct: 0,
+        sub: "Polity",
+        year: "SSC / UPSC PYP",
+        exp: "अनुच्छेद 123 के तहत संसद के सत्र में न होने पर राष्ट्रपति अध्यादेश जारी कर सकते हैं।"
+      },
+      {
+        id: 2,
+        text: "शैव संतों के लेखन के संग्रह को पाँचवाँ वेद भी समझा जाता है। इस संग्रह का क्या नाम है?\nThe collection of writings of Shaiva saints is also regarded as the Fifth Veda. What is its name?",
+        opts: ["शिल्पट्टीकरण / Silappatikaram", "मणीमेखलय / Manimekalai", "तिरुमुरई / Tirumurai", "तोल्कापियम / Tolkappiyam"],
+        correct: 2,
+        sub: "History",
+        year: "UPSC PYP",
+        exp: "तिरुमुरई 12 खंडों में संकलित शैव नयनार संतों के भजनों का संग्रह है, जिसे पाँचवाँ वेद कहा जाता है।"
+      },
+      {
+        id: 3,
+        text: "भारत में 'मौलिक कर्तव्यों' (Fundamental Duties) को किस समिति की सिफारिश पर जोड़ा गया था?\nOn the recommendation of which committee were Fundamental Duties added to the Indian Constitution?",
+        opts: ["स्वर्ण सिंह समिति / Swaran Singh Committee", "सरकारिया आयोग / Sarkaria Commission", "वर्मा समिति / Verma Committee", "बलवंत राय समिति / Balwant Rai Committee"],
+        correct: 0,
+        sub: "Polity",
+        year: "SSC CGL PYP",
+        exp: "42वें संविधान संशोधन (1976) द्वारा सरदार स्वर्ण सिंह समिति की सिफारिश पर भाग 4A में मौलिक कर्तव्य जोड़े गए।"
+      },
+      {
+        id: 4,
+        text: "प्रकाश वर्ष (Light Year) निम्नलिखित में से किसकी इकाई है?\nLight Year is a unit of which of the following?",
+        opts: ["खगोलीय दूरी / Astronomical Distance", "समय / Time", "प्रकाश की तीव्रता / Intensity of Light", "द्रव्यमान / Mass"],
+        correct: 0,
+        sub: "General Science",
+        year: "RRB NTPC PYP",
+        exp: "निर्वात में प्रकाश द्वारा एक वर्ष में तय की गई दूरी को प्रकाश वर्ष कहते हैं; यह दूरी की इकाई है।"
+      },
+      {
+        id: 5,
+        text: "भारतीय रिजर्व बैंक (RBI) का राष्ट्रीयकरण किस वर्ष किया गया था?\nIn which year was the Reserve Bank of India (RBI) nationalized?",
+        opts: ["1949 / 1949", "1935 / 1935", "1955 / 1955", "1969 / 1969"],
+        correct: 0,
+        sub: "Economy",
+        year: "Banking PYP",
+        exp: "RBI की स्थापना 1 अप्रैल 1935 को हुई थी और 1 जनवरी 1949 को इसका राष्ट्रीयकरण किया गया।"
+      },
+      {
+        id: 6,
+        text: "वायुमंडल की किस परत में ओजोन परत (Ozone Layer) मुख्य रूप से पाई जाती है?\nIn which layer of the atmosphere is the Ozone Layer mainly found?",
+        opts: ["समताप मंडल / Stratosphere", "क्षोभ मंडल / Troposphere", "मध्य मंडल / Mesosphere", "आयन मंडल / Ionosphere"],
+        correct: 0,
+        sub: "Geography",
+        year: "SSC / CTET PYP",
+        exp: "ओजोन परत समताप मंडल (Stratosphere) में स्थित होती है जो सूर्य की पराबैंगनी किरणों को अवशोषित करती है।"
+      },
+      {
+        id: 7,
+        text: "भारत का सबसे लंबा राष्ट्रीय राजमार्ग (National Highway) कौन-सा है?\nWhich is the longest National Highway in India?",
+        opts: ["NH-44 / NH-44", "NH-27 / NH-27", "NH-48 / NH-48", "NH-19 / NH-19"],
+        correct: 0,
+        sub: "Geography",
+        year: "SSC CHSL PYP",
+        exp: "NH-44 श्रीनगर से कन्याकुमारी तक जाता है और यह भारत का सबसे लंबा राष्ट्रीय राजमार्ग है।"
+      },
+      {
+        id: 8,
+        text: "मानव शरीर में रक्त का शुद्धिकरण (Filtration of Blood) किस अंग द्वारा होता है?\nWhich organ in the human body filters blood?",
+        opts: ["वृक्क (किडनी) / Kidney", "यकृत (लीवर) / Liver", "हृदय / Heart", "फेफड़े / Lungs"],
+        correct: 0,
+        sub: "General Science",
+        year: "RRB Group D PYP",
+        exp: "वृक्क (Kidney) नेफ्रॉन की सहायता से रक्त को छानकर अपशिष्ट पदार्थों को बाहर निकालता है।"
+      },
+      {
+        id: 9,
+        text: "संयुक्त राष्ट्र सुरक्षा परिषद (UNSC) में कुल कितने स्थायी सदस्य देश हैं?\nHow many permanent member countries are there in the UN Security Council?",
+        opts: ["5 / 5", "10 / 10", "15 / 15", "7 / 7"],
+        correct: 0,
+        sub: "Current Affairs",
+        year: "UPSC / SSC PYP",
+        exp: "UNSC में 5 स्थायी सदस्य (अमेरिका, रूस, ब्रिटेन, फ्रांस, चीन) और 10 अस्थायी सदस्य होते हैं।"
+      },
+      {
+        id: 10,
+        text: "1905 में 'बंगाल विभाजन' किस वायसराय के कार्यकाल में हुआ था?\nDuring which Viceroy's tenure did the Partition of Bengal (1905) take place?",
+
+      
+    const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : (isBiharExam ? biharDemo10 : centralDemo10));
+    const isTre4Rule = /tre|4\.0|teacher|शिक्षक/i.test(examTitleStr);
+    const enhancedPool = rawPool.map((item: any) => {
+      const baseOpts = Array.isArray(item.opts) ? [...item.opts] : Array.isArray(item.options) ? [...item.options] : [];
+      if (isTre4Rule && baseOpts.length === 4) {
+        baseOpts.push("अनुत्तरित / Unattempted");
+      }
+      return { ...item, opts: baseOpts };
+    });
+
     const qlim = examQLimits[selSubExam + "_" + selSection];
-    const activeList = qlim ? basePool.slice(0, qlim) : basePool;
+    const activeList = qlim ? enhancedPool.slice(0, qlim) : enhancedPool;
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
-    const q = activeList[safeIdx] || fallbackDemoQs[0];
-    const useOptERule = Boolean(optERules[selSubExam]);
-    let right = 0, wrong = 0, skipped = 0, blankPen = 0;
-    activeList.forEach((item, i) => {
-      const hasOptE = Array.isArray(item.opts) && item.opts.length >= 5;
-      const chosenTxt = ans[i] !== undefined && item.opts ? String(item.opts[ans[i]]).toLowerCase() : "";
-     const isUnattemptedE = useOptERule && hasOptE && ans[i] === 4 && /अनुत्तरित|not attempted|unattempted/.test(chosenTxt);
-      if (isUnattemptedE) {
-        skipped++;
-      } else if (ans[i] === undefined) {
-        skipped++;
-        if (useOptERule && hasOptE) blankPen++;
-      } else if (ans[i] === item.correct) {
-        right++;
+    const q: any = activeList[safeIdx] || enhancedPool[0];
+
+    const getBoardPattern = () => {
+      if (isTre4Rule) {
+        return {
+          board: "BPSC TRE 4.0 Pattern (5 Options)",
+          pos: 1,
+          neg: Number((1 / 3).toFixed(2)),
+          negLabel: "-1/3 (0.33)",
+          blankPenalty: true,
+          ruleNote: "सही उत्तर पर +1 अंक; गलत उत्तर पर -1/3 (0.33) कटेंगे। 5वाँ विकल्प (अनुत्तरित) चुनने पर कोई नेगेटिव नहीं कटेगा, लेकिन प्रश्न को पूरी तरह खाली छोड़ने पर भी -1/3 अंक कटेंगे।"
+        };
+      }
+      if (/bpsc|72/i.test(examTitleStr)) {
+        return {
+          board: "BPSC Prelims Pattern",
+          pos: 1,
+          neg: Number((1 / 3).toFixed(2)),
+          negLabel: "-1/3 (0.33)",
+          blankPenalty: false,
+          ruleNote: "सही उत्तर पर +1 अंक तथा प्रत्येक गलत उत्तर पर 1/3 (0.33) अंक काटे जाएंगे। अनुत्तरित (छोड़े गए) प्रश्न पर कोई नेगेटिव मार्किंग नहीं है।"
+        };
+      }
+      if (/si|daroga|दरोगा/i.test(examTitleStr)) {
+        return {
+          board: "BPSSC Bihar SI Pattern",
+          pos: 2,
+          neg: 0.2,
+          negLabel: "-0.20 (1/10th)",
+          blankPenalty: false,
+          ruleNote: "सही उत्तर पर +2 अंक मिलेंगे तथा प्रत्येक गलत उत्तर पर 0.2 अंक (1/10) काटे जाएंगे।"
+        };
+      }
+      if (/ctet|btet|stet|tet/i.test(examTitleStr)) {
+        return {
+          board: "TET / Teaching Eligibility Pattern",
+          pos: 1,
+          neg: 0,
+          negLabel: "No Negative (0)",
+          blankPenalty: false,
+          ruleNote: "सही उत्तर पर +1 अंक मिलेगा। इस परीक्षा में कोई नेगेटिव मार्किंग नहीं है।"
+        };
+      }
+      if (/upsc/i.test(examTitleStr)) {
+        return {
+          board: "UPSC Civil Services Pattern",
+          pos: 2,
+          neg: Number((2 / 3).toFixed(2)),
+          negLabel: "-0.66 (1/3rd)",
+          blankPenalty: false,
+          ruleNote: "सही उत्तर पर +2 अंक तथा प्रत्येक गलत उत्तर पर 1/3 (0.66) अंक काटे जाएंगे।"
+        };
+      }
+      if (/ssc/i.test(examTitleStr)) {
+        return {
+          board: "SSC CBT Exam Pattern",
+          pos: 2,
+          neg: 0.5,
+          negLabel: "-0.50 (1/4th)",
+          blankPenalty: false,
+          ruleNote: "सही उत्तर पर +2 अंक तथा प्रत्येक गलत उत्तर पर 0.50 (1/4) अंक काटे जाएंगे।"
+        };
+      }
+      if (/rrb|railway|ntpc|group/i.test(examTitleStr)) {
+        return {
+          board: "Railway RRB CBT Pattern",
+          pos: 1,
+          neg: Number((1 / 3).toFixed(2)),
+          negLabel: "-1/3 (0.33)",
+          blankPenalty: false,
+          ruleNote: "सही उत्तर पर +1 अंक तथा प्रत्येक गलत उत्तर पर 1/3 (0.33) अंक काटे जाएंगे।"
+        };
+      }
+      return {
+        board: isBiharExam ? "Bihar Exam Standard Pattern" : "Central Exam Standard Pattern",
+        pos: activePosMark || 1,
+        neg: activeNegEnabled ? (activeNegVal || 0.25) : 0,
+        negLabel: activeNegEnabled ? `-${activeNegVal || 0.25}` : "None",
+        blankPenalty: false,
+        ruleNote: activeNegEnabled
+          ? `सही उत्तर पर +${activePosMark || 1} अंक तथा गलत उत्तर पर -${activeNegVal || 0.25} अंक कटेंगे।`
+          : `सही उत्तर पर +${activePosMark || 1} अंक मिलेंगे। कोई नेगेटिव मार्किंग नहीं है।`
+      };
+    };
+
+    const boardSpec = getBoardPattern();
+
+    const categoryOptions = isBiharExam
+      ? [
+          { code: "UR", label: "UR (Unreserved / सामान्य)", pct: 64 },
+          { code: "EWS", label: "EWS (आर्थिक रूप से कमजोर वर्ग)", pct: 59 },
+          { code: "BC", label: "BC (पिछड़ा वर्ग)", pct: 60 },
+          { code: "EBC", label: "EBC (अत्यंत पिछड़ा वर्ग)", pct: 56 },
+          { code: "SC", label: "SC (अनुसूचित जाति)", pct: 51 },
+          { code: "ST", label: "ST (अनुसूचित जनजाति)", pct: 52 },
+          { code: "WBC", label: "WBC (पिछड़े वर्ग की महिला)", pct: 53 },
+          { code: "PwBD", label: "PwBD (दिव्यांगजन)", pct: 46 },
+        ]
+      : [
+          { code: "General", label: "General / UR (Unreserved)", pct: 68 },
+          { code: "EWS", label: "EWS (Economically Weaker Section)", pct: 63 },
+          { code: "OBC", label: "OBC - NCL (Other Backward Class)", pct: 64 },
+          { code: "SC", label: "SC (Scheduled Caste)", pct: 55 },
+          { code: "ST", label: "ST (Scheduled Tribe)", pct: 50 },
+          { code: "PwBD", label: "PwBD (Persons with Benchmark Disabilities)", pct: 48 },
+        ];
+    const validCodes = categoryOptions.map((c) => c.code);
+    const activeCategoryCode = validCodes.includes(userSubExam) ? userSubExam : categoryOptions[0].code;
+    const myCatObj = categoryOptions.find((c) => c.code === activeCategoryCode) || categoryOptions[0];
+
+    let right = 0, wrong = 0, skipped = 0, unattemptedPenaltyCount = 0;
+    activeList.forEach((item: any, i: number) => {
+      const optsArr = Array.isArray(item.opts) ? item.opts : [];
+      const userPick = ans[i];
+      const chosenTxt = userPick !== undefined && optsArr[userPick] ? String(optsArr[userPick]).toLowerCase() : "";
+      const choseOptionE = userPick !== undefined && (userPick === 4 || /अनुत्तरित|unattempted/i.test(chosenTxt));
+
+      if (boardSpec.blankPenalty) {
+        if (choseOptionE) {
+          skipped++;
+        } else if (userPick === undefined) {
+          skipped++;
+          unattemptedPenaltyCount++;
+        } else if (userPick === item.correct) {
+          right++;
+        } else {
+          wrong++;
+        }
       } else {
-        wrong++;
+        if (userPick === undefined || choseOptionE) {
+          skipped++;
+        } else if (userPick === item.correct) {
+          right++;
+        } else {
+          wrong++;
+        }
       }
     });
-    const posTotal = right * activePosMark;
-    const negTotal = activeNegEnabled ? (wrong + blankPen) * activeNegVal : 0;
+
+    const posTotal = right * boardSpec.pos;
+    const negTotal = (wrong + unattemptedPenaltyCount) * boardSpec.neg;
     const score = (posTotal - negTotal).toFixed(2);
-    return (
-      <div className="min-h-screen bg-slate-200 text-slate-950 p-4">
-  <div className="max-w-3xl mx-auto bg-white text-slate-950 rounded-2xl border-2 border-slate-300 shadow-lg p-5 space-y-4">
-          <div className="flex justify-between items-center border-b pb-3">
-            <div className="flex flex-wrap items-center gap-1.5"><h2 className="font-bold text-blue-700">{goal}</h2><span className="px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 rounded text-[10px] font-black">+{activePosMark} | {activeNegEnabled ? "-" + activeNegLabel + " Neg" : "No Negative"}</span></div>
-          {!submitted ? <button onClick={() => { const hk = activeSeriesKey ? activeSeriesKey : (selSubExam + "_" + selSection); const prev = attemptHistory[hk] ? attemptHistory[hk] : []; setAttemptHistory({ ...attemptHistory, [hk]: [...prev, { score: score, right: right, wrong: wrong, skipped: skipped, ans: ans, date: new Date().toLocaleDateString("hi-IN") }] }); setSubmitted(true); }} className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold shadow-xs">टेस्ट सबमिट करें</button> : <div className="flex items-center gap-1.5"><span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-black">✓ Submitted</span><button onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }} className="px-2.5 py-1 bg-slate-900 text-amber-300 rounded-lg text-xs font-black">🏠 होम</button></div>}
-          </div>
-          {submitted ? (
-            <div className="space-y-3">
-            <div className="p-4 bg-amber-100 border-2 border-amber-400 rounded-xl text-slate-950 font-black">🏆 कुल स्कोर: {score} / {questions.length}</div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-extrabold">
-              <button onClick={() => { const fi = activeList.findIndex((it: any, idx: number) => ans[idx] === it.correct); setSolFilter("RIGHT"); setQIdx(fi >= 0 ? fi : 0); setSubmitted(false); setSolMode(true); }} className="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded-lg text-left">✅ सही: {right} (+{posTotal.toFixed(2)}) ➔</button>
-                <button onClick={() => { const fi = activeList.findIndex((it: any, idx: number) => ans[idx] !== undefined && ans[idx] !== it.correct); setSolFilter("WRONG"); setQIdx(fi >= 0 ? fi : 0); setSubmitted(false); setSolMode(true); }} className="bg-rose-600 hover:bg-rose-500 text-white p-2 rounded-lg text-left">❌ गलत: {wrong} (-{negTotal.toFixed(2)}) ➔</button>
-                <button onClick={() => { const fi = activeList.findIndex((_: any, idx: number) => ans[idx] === undefined); setSolFilter("SKIP"); setQIdx(fi >= 0 ? fi : 0); setSubmitted(false); setSolMode(true); }} className="bg-slate-600 hover:bg-slate-500 text-white p-2 rounded-lg text-left">⏭️ छोड़े: {skipped} ➔</button>
-                <button onClick={() => { setSolFilter("ALL"); setQIdx(0); setSubmitted(false); setSolMode(true); }} className="bg-indigo-700 hover:bg-indigo-600 text-white p-2 rounded-lg text-left">🏆 कुल स्कोर: {score} ➔</button>
-            </div>
-              <button onClick={() => { setSolFilter("ALL"); setQIdx(0); setSubmitted(false); setSolMode(true); }} className="mt-2.5 w-full py-2 px-3 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white rounded-xl font-black text-xs shadow-md flex items-center justify-center gap-2">
-                📖 Solution &amp; Explanation Page (सभी प्रश्न व व्याख्या देखें) ➔
-              </button>
-              {bookmarkedQs.length > 0 && (
-            <div className="bg-amber-50 p-3 rounded-xl border-2 border-amber-400 space-y-2 text-xs text-slate-950">
-              <div className="font-black text-amber-900">⭐ आपके बुकमार्क किए गए प्रश्न ({bookmarkedQs.length}):</div>
-              {bookmarkedQs.map((bi: number) => activeList.at(bi) && (
-                <div key={bi} className="p-2 bg-white rounded-lg border border-amber-300 space-y-1">
-                  <div className="font-bold">Q{bi + 1}. {activeList.at(bi).q}</div>
-                  <div className="text-[11px] font-black text-emerald-700">✅ सही उत्तर: {activeList.at(bi).opts.at(activeList.at(bi).correct)}</div>
+    const attemptedCount = Object.keys(ans).length;
+
+    const renderBilingualQ = (item: any) => {
+      const raw = String(item?.text || item?.q || item?.question || "");
+      const lines = raw.split("\n").map((l: string) => l.trim()).filter(Boolean);
+      const hiLines = lines.filter((l: string) => /[\u0900-\u097F]/.test(l));
+      const enLines = lines.filter((l: string) => !/[\u0900-\u097F]/.test(l));
+      if (examLang === "HI" && hiLines.length > 0) return hiLines.join("\n");
+      if (examLang === "EN" && enLines.length > 0) return enLines.join("\n");
+      if (hiLines.length > 0 && enLines.length > 0) {
+        return hiLines.join("\n") + "\n" + enLines.join("\n");
+      }
+      return raw;
+    };
+
+    const renderBilingualOpt = (o: any) => {
+      const s = String(o || "");
+      const parts = s.split(" / ");
+      if (parts.length < 2) return s;
+      if (examLang === "HI") return parts[0];
+      if (examLang === "EN") return parts.slice(1).join(" / ");
+      return `${parts[0]}  |  ${parts.slice(1).join(" / ")}`;
+    };
+
+    const handleFinalSubmit = () => {
+      try {
+        const wrongItems: any[] = [];
+        activeList.forEach((item: any, idx: number) => {
+          const pick = ans[idx];
+          const optsArr = Array.isArray(item.opts) ? item.opts : [];
+          const chosenTxt = pick !== undefined && optsArr[pick] ? String(optsArr[pick]).toLowerCase() : "";
+          const choseOptionE = pick !== undefined && (pick === 4 || /अनुत्तरित|unattempted/i.test(chosenTxt));
+          if (pick !== undefined && !choseOptionE && pick !== item.correct) {
+            wrongItems.push({
+              id: Date.now() + idx,
+              q: renderBilingualQ(item),
+              opts: optsArr,
+              correct: item.correct,
+              sub: item.sub || item.subject || selSection || "General Studies",
+              exam: selSubExam,
+              exp: item.exp || item.explanation || "",
+            });
+          }
+        });
+        if (wrongItems.length > 0 && typeof setMistakesList === "function") {
+          setMistakesList((prev: any[]) => [...wrongItems, ...(Array.isArray(prev) ? prev : [])]);
+        }
+      } catch {}
+      setShowConfetti(true);
+      setSubmitted(true);
+      setTimeout(() => setShowConfetti(false), 3800);
+    };
+
+    const reportReasons = [
+      "Wrong Translation",
+      "Scroll Not Working",
+      "Wrong Question",
+      "Out of Syllabus",
+      "Question and Options not visible",
+      "Blinking Screen Issue",
+      "Formatting Issues",
+      "Question not visible, but Options are",
+      "Other"
+    ];
+
+ 
+    if (drillStep === 6) {
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
+          <div>
+            <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setInExam(false); setDrillStep(1); }}
+                  className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold"
+                >
+                  ←
+                </button>
+                <div>
+                  <div className="font-bold text-sm">{selSubExam || "Mock Test"}</div>
+                  <div className="text-[11px] text-slate-300">Step 1 of 2 • Exam Instructions</div>
                 </div>
+              </div>
+              <span className="px-2.5 py-1 rounded bg-white/10 text-[11px] font-bold">
+                {boardSpec.board}
+              </span>
+            </div>
+
+            <div className="max-w-2xl mx-auto p-4 space-y-4">
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
+                    📋 परीक्षा के नियम एवं निर्देश (Exam Instructions)
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                    {isBiharExam ? "Bihar Board" : "Central Board"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div className="text-[11px] text-slate-500 font-semibold">कुल प्रश्न</div>
+                    <div className="text-base font-black text-slate-900">{activeList.length}</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div className="text-[11px] text-slate-500 font-semibold">सही उत्तर अंक</div>
+                    <div className="text-base font-black text-emerald-600">+{boardSpec.pos}</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div className="text-[11px] text-slate-500 font-semibold">नेगेटिव मार्किंग</div>
+                    <div className="text-base font-black text-rose-600">{boardSpec.negLabel}</div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 font-medium leading-relaxed">
+                  <b>विशेष बोर्ड नियम ({boardSpec.board}):</b> {boardSpec.ruleNote}
+                </div>
+
+                <ul className="text-xs text-slate-700 space-y-2 pt-1 list-disc pl-4 leading-relaxed">
+                  <li>सभी प्रश्न द्विभाषी (हिंदी और अंग्रेजी दोनों में) हैं। ऊपर <b>H|E</b> बटन से आप भाषा मोड बदल सकते हैं।</li>
+                  <li>परीक्षा के दौरान उत्तर या व्याख्या नहीं दिखेगी; सभी प्रश्न हल करने के बाद <b>Submit Test ✓</b> दबाएं।</li>
+                  <li>यदि आपको बीच में बाहर निकलना हो, तो ऊपर बाईं तरफ़ <b>←</b> या नीचे <b>Pause</b> दबाकर टेस्ट सेव कर सकते हैं।</li>
+                  <li>गलत प्रश्न होने पर <b>⚠ Report</b> दबाकर सीधे एडमिन को सूचित करें।</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border-t border-slate-200 px-4 py-3 sticky bottom-0">
+            <div className="max-w-2xl mx-auto">
+              <button
+                type="button"
+                onClick={() => setDrillStep(7)}
+                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-md transition"
+              >
+                Next (श्रेणी चुनें / Select Category) →
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (drillStep === 7) {
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
+          <div>
+            <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDrillStep(6)}
+                  className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold"
+                >
+                  ←
+                </button>
+                <div>
+                  <div className="font-bold text-sm">{selSubExam || "Mock Test"}</div>
+                  <div className="text-[11px] text-slate-300">Step 2 of 2 • Universal Category Selection</div>
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded bg-white/10 text-[11px] font-bold">
+                {isBiharExam ? "Bihar Universal" : "Central Universal"}
+              </span>
+            </div>
+
+            <div className="max-w-2xl mx-auto p-4 space-y-4">
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                <div>
+                  <div className="text-sm font-extrabold text-slate-900">
+                    अपनी आरक्षण श्रेणी चुनें (Select Your Category)
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    {isBiharExam
+                      ? "बिहार राज्य परीक्षाओं के यूनिवर्सल मानक (UR, EWS, BC, EBC, SC, ST, WBC, PwBD) — इसी आधार पर आपका कट-ऑफ व रैंक बनेगा।"
+                      : "केंद्रीय परीक्षाओं के यूनिवर्सल मानक (General, EWS, OBC-NCL, SC, ST, PwBD) — इसी आधार पर आपका कट-ऑफ व रैंक बनेगा।"}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  {categoryOptions.map((cat) => {
+                    const isAct = activeCategoryCode === cat.code;
+                    return (
+                      <button
+                        key={cat.code}
+                        type="button"
+                        onClick={() => setUserSubExam(cat.code)}
+                        className={`px-3.5 py-3 rounded-xl border text-left text-xs font-bold flex items-center justify-between transition ${
+                          isAct
+                            ? "bg-indigo-50 border-indigo-600 text-indigo-950 shadow-xs"
+                            : "bg-white border-slate-200 hover:border-slate-300 text-slate-700"
+                        }`}
+                      >
+                        <span>{cat.label}</span>
+                        <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] ${
+                          isAct ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300"
+                        }`}>
+                          {isAct ? "✓" : ""}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border-t border-slate-200 px-4 py-3 sticky bottom-0">
+            <div className="max-w-2xl mx-auto flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDrillStep(6)}
+                className="px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs"
+              >
+                ← Instructions
+              </button>
+              <button
+                type="button"
+                onClick={() => { setQIdx(0); setQSec(0); setDrillStep(4); }}
+                className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition"
+              >
+                Next (परीक्षा शुरू करें / Start Exam) →
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+  
+    if (submitted) {
+      const maxTotalMarks = activeList.length * boardSpec.pos;
+      const numScore = parseFloat(score) || 0;
+      const scorePct = maxTotalMarks > 0 ? Math.max(0, (numScore / maxTotalMarks) * 100) : 0;
+      const estSeats = /72|bpsc/i.test(examTitleStr)
+        ? 1950
+        : /tre/i.test(examTitleStr)
+        ? 42000
+        : /si|daroga/i.test(examTitleStr)
+        ? 1275
+        : /ssc/i.test(examTitleStr)
+        ? 14500
+        : 2500;
+      const estAspirants = estSeats * 48;
+      const percentile = Math.min(99.9, Math.max(12.5, Number((scorePct * 0.96 + (right > 0 ? 4 : 0)).toFixed(1))));
+      const estRank = Math.max(1, Math.round(((100 - percentile) / 100) * estAspirants));
+      const myCutoffMarks = Number(((myCatObj.pct / 100) * maxTotalMarks).toFixed(2));
+      const isQualified = numScore >= myCutoffMarks;
+
+      return (
+        <div className="min-h-screen bg-slate-100 text-slate-900 pb-10 relative">
+          {showConfetti && (
+            <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden flex items-start justify-center">
+              <div className="mt-14 px-5 py-2.5 rounded-full bg-slate-900/90 text-white text-xs font-extrabold shadow-xl animate-bounce">
+                🎉 बधाई हो! टेस्ट सफलतापूर्वक सबमिट हो गया! 🎊
+              </div>
+              {Array.from({ length: 36 }).map((_, cIdx) => (
+                <span
+                  key={cIdx}
+                  style={{
+                    left: `${(cIdx * 19) % 100}%`,
+                    animationDelay: `${(cIdx % 7) * 0.12}s`,
+                  }}
+                  className="absolute top-0 text-lg animate-ping"
+                >
+                  {["🎉", "🎊", "🌸", "✨", "🍃", "🌼"][cIdx % 6]}
+                </span>
               ))}
             </div>
           )}
-            {(() => {
-                const yourSec = Object.values(qTimes).reduce((a: number, b: number) => a + b, 0) + 1;
-                const topperSec = Math.max(15, Math.round(activeList.length * 16));
-                const avgSec = Math.max(25, Math.round(activeList.length * 34));
-                const maxBar = Math.max(yourSec, topperSec, avgSec, 1);
-                const totalAttempts = 1284 + activeList.length * 7;
-                const pctRank = Math.min(99.8, Math.max(42.5, Number((55 + (right / Math.max(1, activeList.length)) * 44).toFixed(1))));
-                let sillyCnt = 0; let trapCnt = 0; let masterCnt = 0;
-                activeList.forEach((item: any, idx: number) => {
-                  const t = qTimes[idx] ? qTimes[idx] : 12;
-                  if (ans[idx] === item.correct && t <= 20) masterCnt++;
-                  else if (ans[idx] !== undefined && ans[idx] !== item.correct && t < 15) sillyCnt++;
-                  else if (t > 90) trapCnt++;
-                });
-                const subNames = Array.from(new Set(activeList.map((q: any) => q.sub ? q.sub : "सामान्य ज्ञान")));
-                const subStats = subNames.map((sub: any) => {
-                  const sq = activeList.filter((q: any) => (q.sub ? q.sub : "सामान्य ज्ञान") === sub);
-                  let sr = 0; let st = 0;
-                  activeList.forEach((q: any, idx: number) => {
-                    if ((q.sub ? q.sub : "सामान्य ज्ञान") === sub) {
-                      if (ans[idx] === q.correct) sr++;
-                      st += qTimes[idx] ? qTimes[idx] : 15;
-                    }
-                  });
-                  const pct = Math.round((sr / Math.max(1, sq.length)) * 100);
-                  return { sub, total: sq.length, right: sr, pct, avgT: Math.round(st / Math.max(1, sq.length)) };
-                });
-                const sortedSubs = [...subStats].sort((a, b) => b.pct - a.pct);
-                const strongest = sortedSubs.at(0);
-                const weakest = sortedSubs.at(sortedSubs.length - 1);
-                const cutoffPct = 66;
-                const myPct = Math.round((right / Math.max(1, activeList.length)) * 100);
-              return (
-                  <div className="space-y-3">
-                    {(() => {
-                        const maxM = Math.max(1, activeList.length * activePosMark);
-                        const myNum = Math.max(0, Number(score));
-                        const topNum = Number((maxM * 0.88).toFixed(2));
-                        const avgNum = Number((maxM * 0.54).toFixed(2));
-                        return (
-                          <div className="p-3 bg-slate-950/90 rounded-2xl border border-cyan-500/40 space-y-2 text-xs text-white">
-                            <div className="font-black text-cyan-300">📊 स्कोर तुलना ग्राफ़ (Topper vs आपका स्कोर vs Average)</div>
-                            <div className="space-y-1.5 font-bold">
-                              <div>
-                                <div className="flex justify-between text-[11px]"><span>🥇 Topper स्कोर</span><span className="text-amber-300">{topNum} / {maxM}</span></div>
-                                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div className="h-full bg-amber-400" style={{ width: "88%" }} /></div>
-                              </div>
-                              <div>
-                                <div className="flex justify-between text-[11px]"><span>👤 आपका स्कोर</span><span className="text-emerald-300">{score} / {maxM}</span></div>
-                                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div className="h-full bg-emerald-400" style={{ width: Math.min(100, Math.round((myNum / maxM) * 100)) + "%" }} /></div>
-                              </div>
-                              <div>
-                                <div className="flex justify-between text-[11px]"><span>👥 Average स्कोर</span><span className="text-indigo-300">{avgNum} / {maxM}</span></div>
-                                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div className="h-full bg-indigo-400" style={{ width: "54%" }} /></div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    <div className="p-3 bg-slate-900 text-white rounded-2xl border-2 border-cyan-500/60 space-y-2.5 text-xs">
-                      <div className="flex flex-wrap justify-between items-center gap-1">
-                        <span className="font-black text-cyan-300 text-sm">📈 समय तुलना व लाइव सहभागिता ग्राफ़</span>
-                        <span className="px-2 py-0.5 bg-emerald-600 rounded-full font-black text-[11px]">👥 कुल Attempt: {totalAttempts} छात्र • {pctRank}%ile</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 items-end h-28 pt-4 px-2 bg-slate-950/80 rounded-xl border border-slate-800">
-                        <div className="flex flex-col items-center gap-1">
-                          <span className="text-[10px] font-black text-emerald-400">{Math.floor(topperSec / 60)}m {topperSec % 60}s</span>
-                          <div style={{ height: Math.max(18, Math.round((topperSec / maxBar) * 68)) + "px" }} className="w-10 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-t-lg shadow" />
-                          <span className="text-[10px] font-bold text-slate-300">🏆 Topper</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          <span className="text-[10px] font-black text-cyan-400">{Math.floor(yourSec / 60)}m {yourSec % 60}s</span>
-                          <div style={{ height: Math.max(18, Math.round((yourSec / maxBar) * 68)) + "px" }} className="w-10 bg-gradient-to-t from-blue-600 to-cyan-400 rounded-t-lg shadow" />
-                          <span className="text-[10px] font-bold text-white">⏱️ आपका समय</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          <span className="text-[10px] font-black text-amber-400">{Math.floor(avgSec / 60)}m {avgSec % 60}s</span>
-                          <div style={{ height: Math.max(18, Math.round((avgSec / maxBar) * 68)) + "px" }} className="w-10 bg-gradient-to-t from-amber-600 to-amber-400 rounded-t-lg shadow" />
-                          <span className="text-[10px] font-bold text-slate-300">👥 Average</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="p-3 bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 text-white rounded-2xl border-2 border-emerald-500/60 space-y-2.5 text-xs">
-                      <div className="font-black text-emerald-300 text-sm">🏏 360° Cricket Wagon Wheel — Subject Strength & Weakness</div>
-                      <div className="flex flex-col sm:flex-row items-center gap-3">
-                        <svg viewBox="0 0 220 220" className="w-52 h-52 shrink-0">
-                          <circle cx="110" cy="110" r="95" fill="#064e3b" stroke="#34d399" strokeWidth="2" />
-                          <circle cx="110" cy="110" r="62" fill="none" stroke="#6ee7b7" strokeDasharray="4 3" strokeWidth="1.2" />
-                          <circle cx="110" cy="110" r="30" fill="none" stroke="#fbbf24" strokeDasharray="3 3" strokeWidth="1.2" />
-                          <rect x="105" y="96" width="10" height="28" fill="#fde68a" rx="2" />
-                          {subStats.map((st, idx) => {
-                            const ang = (idx / Math.max(1, subStats.length)) * 2 * Math.PI - Math.PI / 2;
-                            const rLen = 20 + (st.pct / 100) * 72;
-                            const x2 = 110 + rLen * Math.cos(ang);
-                            const y2 = 110 + rLen * Math.sin(ang);
-                            const lx = 110 + 84 * Math.cos(ang);
-                            const ly = 110 + 84 * Math.sin(ang);
-                            const col = st.pct >= 70 ? "#34d399" : st.pct >= 45 ? "#fbbf24" : "#f87171";
-                            return (
-                              <g key={st.sub}>
-                                <line x1="110" y1="110" x2={x2} y2={y2} stroke={col} strokeWidth="3.5" strokeLinecap="round" />
-                                <circle cx={x2} cy={y2} r="4" fill={col} />
-                                <text x={lx} y={ly} fill="#ffffff" fontSize="7.5" fontWeight="bold" textAnchor="middle">{st.sub.slice(0, 8)} ({st.pct}%)</text>
-                              </g>
-                            );
-                          })}
-                        </svg>
-                        <div className="flex-1 space-y-1.5 w-full">
-                          <div className="p-2 bg-slate-950/80 rounded-xl border border-emerald-500/40 space-y-1">
-                            <div className="font-black text-emerald-300">📋 Demographic & Strength-Weakness रिपोर्ट:</div>
-                            {strongest && <div className="text-emerald-200">💪 <b>सबसे मज़बूत विषय:</b> {strongest.sub} ({strongest.pct}% सटीकता • औसत {strongest.avgT}s/प्रश्न)</div>}
-                            {weakest && <div className="text-rose-300">⚠️ <b>सबसे कमज़ोर विषय:</b> {weakest.sub} ({weakest.pct}% सटीकता • औसत {weakest.avgT}s/प्रश्न)</div>}
-                            <div className="text-amber-200">🎯 <b>Cut-Off Predictor:</b> आपका स्कोर <b>{myPct}%</b> है (कट-ऑफ <b>{cutoffPct}%</b> — {myPct >= cutoffPct ? "🎉 सुरक्षित ज़ोन में!" : "📈 +" + (cutoffPct - myPct) + "% और चाहिए"})</div>
-                          </div>
-                          <div className="grid grid-cols-3 gap-1.5 text-center">
-                            <div className="p-1.5 bg-emerald-900/70 rounded-lg border border-emerald-500/40"><div className="font-black text-emerald-300">{masterCnt}</div><div className="text-[10px]">🎯 Mastery Shot</div></div>
-                            <div className="p-1.5 bg-amber-900/70 rounded-lg border border-amber-500/40"><div className="font-black text-amber-300">{sillyCnt}</div><div className="text-[10px]">⚡ Silly Mistake</div></div>
-                            <div className="p-1.5 bg-rose-900/70 rounded-lg border border-rose-500/40"><div className="font-black text-rose-300">{trapCnt}</div><div className="text-[10px]">🐢 Time Trap</div></div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="space-y-1 pt-1 border-t border-white/15">
-                        {subStats.map((st) => (
-                          <div key={st.sub} className="flex items-center justify-between gap-2 text-[11px] bg-black/30 px-2.5 py-1 rounded-lg">
-                            <span className="font-bold">{st.sub} ({st.right}/{st.total})</span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-slate-300">⏱️ {st.avgT}s/Q</span>
-                              <span className={"px-2 py-0.5 rounded font-black " + (st.pct >= 70 ? "bg-emerald-600 text-white" : st.pct >= 45 ? "bg-amber-500 text-slate-950" : "bg-rose-600 text-white")}>{st.pct >= 70 ? "💪 Strong (" + st.pct + "%)" : st.pct >= 45 ? "⚖️ Average (" + st.pct + "%)" : "⚠️ Weak (" + st.pct + "%)"}</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <button
-                      onClick={() => {
-                        const c = document.createElement("canvas");
-                        c.width = 900;
-                        c.height = 520;
-                        const ctx = c.getContext("2d");
-                        if (ctx) {
-                          ctx.fillStyle = "#0f172a";
-                          ctx.fillRect(0, 0, 900, 520);
-                          ctx.fillStyle = "#f59e0b";
-                          ctx.fillRect(0, 0, 900, 14);
-                          ctx.fillStyle = "#38bdf8";
-                          ctx.font = "bold 34px sans-serif";
-                          ctx.fillText("🏆 CRACKBPSC ALL-INDIA SCORECARD", 40, 75);
-                          ctx.fillStyle = "#e2e8f0";
-                          ctx.font = "bold 24px sans-serif";
-                          ctx.fillText("परीक्षा: " + selSubExam + " (" + selSection + ")", 40, 125);
-                          ctx.fillStyle = "#10b981";
-                          ctx.font = "bold 46px sans-serif";
-                          ctx.fillText("आपका स्कोर: " + score + " / " + (activeList.length * activePosMark).toFixed(0), 40, 205);
-                          ctx.fillStyle = "#fbbf24";
-                          ctx.font = "bold 26px sans-serif";
-                          ctx.fillText("🥇 Topper स्कोर: " + (activeList.length * activePosMark * 0.88).toFixed(2) + "   |   👥 Avg: " + (activeList.length * activePosMark * 0.54).toFixed(2), 40, 260);
-                          ctx.fillStyle = "#f8fafc";
-                          ctx.font = "bold 24px sans-serif";
-                          ctx.fillText("✅ सही: " + right + "     ❌ गलत: " + wrong + "     ⏭️ छोड़े: " + skipped, 40, 325);
-                          ctx.fillStyle = "#818cf8";
-                          ctx.font = "bold 22px sans-serif";
-                          ctx.fillText("🌐 अभी लाइव टेस्ट दें: https://vercel.app", 40, 445);
-                          c.toBlob((blob) => {
-                            if (blob && navigator.share) {
-                              const file = new File([blob], "CrackBPSC-Scorecard.png", { type: "image/png" });
-                              navigator.share({ title: "CrackBPSC Scorecard", text: "मेरा स्कोर: " + score + " — अभी टेस्ट दें: https://vercel.app", files: [file] }).catch(() => {});
-                            } else {
-                              const link = document.createElement("a");
-                              link.download = "CrackBPSC-Scorecard.png";
-                              link.href = c.toDataURL("image/png");
-                              link.click();
-                              alert("✅ Scorecard कार्ड डाउनलोड हो गया है — अब आप इसे WhatsApp या Facebook पर शेयर कर सकते हैं!");
-                            }
-                          });
-                        }
-                      }}
-                      className="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 rounded-xl font-black text-xs shadow-lg"
-                    >
-                      📲 WhatsApp / Facebook पर Scorecard कार्ड शेयर करें
-                    </button> 
-                    </div>
-                    <div className="p-2 bg-slate-950/85 rounded-xl border border-indigo-500/40 space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
-                        <span className="text-cyan-300">📖 उत्तर व व्याख्या:</span>
-                        <div className="flex flex-wrap gap-1">
-                          <button onClick={() => { setSolFilter("ALL"); setQIdx(0); setSubmitted(false); setSolMode(true); }} className="px-2 py-0.5 bg-indigo-600/90 hover:bg-indigo-500 text-white rounded-md">सभी ({activeList.length})</button>
-                          <button onClick={() => { const fi = activeList.findIndex((it: any, idx: number) => ans[idx] === it.correct); setSolFilter("RIGHT"); setQIdx(fi >= 0 ? fi : 0); setSubmitted(false); setSolMode(true); }} className="px-2 py-0.5 bg-emerald-600/90 hover:bg-emerald-500 text-white rounded-md">✓ सही ({right})</button>
-                          <button onClick={() => { const fi = activeList.findIndex((it: any, idx: number) => ans[idx] !== undefined && ans[idx] !== it.correct); setSolFilter("WRONG"); setQIdx(fi >= 0 ? fi : 0); setSubmitted(false); setSolMode(true); }} className="px-2 py-0.5 bg-rose-600/90 hover:bg-rose-500 text-white rounded-md">✕ गलत ({wrong})</button>
-                          <button onClick={() => { const fi = activeList.findIndex((_: any, idx: number) => ans[idx] === undefined); setSolFilter("SKIP"); setQIdx(fi >= 0 ? fi : 0); setSubmitted(false); setSolMode(true); }} className="px-2 py-0.5 bg-amber-500/90 hover:bg-amber-400 text-slate-950 rounded-md">⏭ छोड़े ({skipped})</button>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto pt-1 border-t border-slate-800/80">
-                        {activeList.map((it: any, idx: number) => {
-                          const isR = ans[idx] === it.correct;
-                          const isW = ans[idx] !== undefined && ans[idx] !== it.correct;
-                          const bCls = isR ? "bg-emerald-600/90 text-white" : isW ? "bg-rose-600/90 text-white" : "bg-amber-500/90 text-slate-950";
-                          return (
-                            <button key={idx} onClick={() => { setSolFilter("ALL"); setQIdx(idx); setSubmitted(false); setSolMode(true); }} className={"w-6 h-6 rounded-md font-bold text-[10px] flex items-center justify-center " + bCls}>
-                              {idx + 1}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setSubmitted(false);
-                        setSolMode(false);
-                        setInExam(false);
-                      }}
-                      className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/50 rounded-xl font-black text-xs shadow-md"
-                    >
-                      🏠 होम पर जाएं (Back to Home)
-                    </button>
-                  </div>
-                );
-              })()}
-          </div>
-          ) : solMode ? (
-          <div
-              onTouchStart={(e) => { (e.currentTarget as any)._tx = e.touches.item(0)?.clientX; }}
-              onTouchEnd={(e) => {
-                const endX = e.changedTouches.item(0)?.clientX;
-                const dx = (endX !== undefined ? endX : 0) - ((e.currentTarget as any)._tx ? (e.currentTarget as any)._tx : 0);
-                if (dx < -50 && qIdx + 1 < activeList.length) setQIdx(qIdx + 1);
-                if (dx > 50 && qIdx > 0) setQIdx(qIdx - 1);
-              }}
-              className="p-3 sm:p-4 space-y-2.5"
+
+          <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold"
+              >
+                ←
+              </button>
+              <div>
+                <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>
+                <div className="text-[11px] text-slate-300">Category: {myCatObj.label} • {boardSpec.board}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"
             >
-              <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-700/80">
-                <span className="font-extrabold text-xs sm:text-sm text-cyan-300">📖 व्याख्या व उत्तर ({qIdx + 1}/{activeList.length})</span>
-                <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
-                  <button onClick={() => setExamLang(examLang === "BO" ? "HI" : examLang === "HI" ? "EN" : "BO")} className="px-2 py-0.5 bg-cyan-600 text-white rounded-md">अ/A {examLang}</button>
-                  <button onClick={() => setSolFilter("ALL")} className={"px-2 py-0.5 rounded-md " + (solFilter === "ALL" ? "bg-indigo-600 text-white" : "bg-slate-800 text-slate-300")}>सभी</button>
-                  <button onClick={() => setSolFilter("RIGHT")} className={"px-2 py-0.5 rounded-md " + (solFilter === "RIGHT" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300")}>✓ सही</button>
-                  <button onClick={() => setSolFilter("WRONG")} className={"px-2 py-0.5 rounded-md " + (solFilter === "WRONG" ? "bg-rose-600 text-white" : "bg-slate-800 text-slate-300")}>✕ गलत</button>
-                  <button onClick={() => setSolFilter("SKIP")} className={"px-2 py-0.5 rounded-md " + (solFilter === "SKIP" ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-300")}>⏭ छोड़े</button>
-                  <button onClick={() => { setSolMode(false); setSubmitted(true); }} className="px-2 py-0.5 bg-slate-700 text-amber-300 rounded-md">📊 रिजल्ट</button>
+              Done
+            </button>
+          </div>
+
+          <div className="max-w-3xl mx-auto p-4 space-y-4">
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">आपका कुल स्कोर</div>
+                  <div className="text-3xl font-black text-indigo-600">
+                    {score} <span className="text-sm font-bold text-slate-400">/ {maxTotalMarks}</span>
+                  </div>
+                </div>
+                <div className={`px-3.5 py-2 rounded-xl border text-right ${isQualified ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-amber-50 border-amber-300 text-amber-800"}`}>
+                  <div className="text-[11px] font-bold">{myCatObj.code} Cut-off: {myCutoffMarks}</div>
+                  <div className="text-xs font-black">
+                    {isQualified ? "✅ QUALIFIED (कट-ऑफ पार)" : `⚠️ ${(myCutoffMarks - numScore).toFixed(2)} अंक कम`}
+                  </div>
                 </div>
               </div>
-            <div className="flex flex-wrap gap-1 max-h-16 overflow-y-auto p-1.5 bg-slate-900/70 rounded-lg border border-slate-800">
-                {activeList.map((it: any, idx: number) => {
-                  const isR = ans[idx] === it.correct;
-                  const isW = ans[idx] !== undefined && ans[idx] !== it.correct;
-                  const isS = ans[idx] === undefined;
-                  if (solFilter === "RIGHT" && !isR) return null;
-                  if (solFilter === "WRONG" && !isW) return null;
-                  if (solFilter === "SKIP" && !isS) return null;
-                  const c = qIdx === idx ? "ring-1 ring-white bg-cyan-500 text-slate-950" : isR ? "bg-emerald-600/90 text-white" : isW ? "bg-rose-600/90 text-white" : "bg-amber-500/90 text-slate-950";
-                  return <button key={idx} onClick={() => setQIdx(idx)} className={"w-6 h-6 rounded-md font-bold text-[10px] " + c}>{idx + 1}</button>;
+
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+                <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                  <div className="text-[10px] font-bold text-indigo-600 uppercase">कुल सीटें (Vacancy)</div>
+                  <div className="text-sm font-black text-slate-900">{estSeats.toLocaleString()}</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
+                  <div className="text-[10px] font-bold text-sky-600 uppercase">अनुमानित रैंक</div>
+                  <div className="text-sm font-black text-slate-900">#{estRank.toLocaleString()} <span className="text-[10px] font-normal text-slate-500">/ {(estAspirants / 1000).toFixed(0)}k</span></div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                  <div className="text-[10px] font-bold text-emerald-600 uppercase">पर्सेंटाइल</div>
+                  <div className="text-sm font-black text-emerald-700">{percentile}%</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 text-xs font-bold text-center">
+                <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">Correct: {right} (+{posTotal})</div>
+                <div className="p-2 rounded-lg bg-rose-50 text-rose-700">Incorrect: {wrong} (-{negTotal.toFixed(2)})</div>
+                <div className="p-2 rounded-lg bg-slate-100 text-slate-700">
+                  Skipped: {skipped}{unattemptedPenaltyCount > 0 ? ` (${unattemptedPenaltyCount} Blank Pen.)` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+              <div className="flex items-center justify-between flex-wrap gap-1">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  📊 Category-Wise Cut-Off ({estSeats.toLocaleString()} Seats)
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500">Total Aspirants: {estAspirants.toLocaleString()}</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {categoryOptions.map((c) => {
+                  const cMarks = Number(((c.pct / 100) * maxTotalMarks).toFixed(1));
+                  const isMine = c.code === activeCategoryCode;
+                  const passed = numScore >= cMarks;
+                  return (
+                    <div
+                      key={c.code}
+                      className={`p-2.5 rounded-xl border text-xs ${
+                        isMine
+                          ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-300"
+                          : "bg-slate-50/70 border-slate-200"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-extrabold text-slate-800">
+                        <span>{c.code}</span>
+                        {isMine && <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">YOU</span>}
+                      </div>
+                      <div className="mt-1 flex items-baseline justify-between">
+                        <span className="text-sm font-black text-slate-900">{cMarks}</span>
+                        <span className={`text-[10px] font-bold ${passed ? "text-emerald-600" : "text-rose-500"}`}>
+                          {passed ? "Pass ✓" : `${c.pct}%`}
+                        </span>
+                      </div>
+                    </div>
+                  );
                 })}
               </div>
-            
-                      {(() => {
-                        const rawQ = examLang === "EN" && q.q_en ? String(q.q_en) : String(q.q || "");
-                        const trLine = (txt: string) => {
-                          const s = String(txt || "").replace(/^\[(?:हिन्दी|हिंदी|English)\]\s*/i, "").trim();
-                          const parts = s.split(" / ");
-                          if (parts.length >= 2) return examLang === "EN" ? parts.slice(1).join(" / ").trim() : (parts.at(0) || "").trim();
-                          return s;
-                        };
-                        const allLines = rawQ.split("\n").map((l: string) => l.replace(/^[#*\u2022]+\s*/, "").trim()).filter((x: string) => x.length > 0 && !/^(?:कूट|code|codes)\s*:?$/i.test(x));
-                        const isHiLine = (l: string) => /[\u0900-\u097F]/.test(l);
-                        const hasBothLangs = !q.q_en && allLines.some(isHiLine) && allLines.some((l: string) => !isHiLine(l) && /[a-zA-Z]{3,}/.test(l));
-                        const langLines = hasBothLangs ? allLines.filter((l: string) => l.includes("|") || (examLang === "EN" ? !isHiLine(l) : isHiLine(l))) : allLines;
-                        const tableRows = langLines.filter((l: string) => l.includes("|") && !/^\|?[-:\s|]+\|?$/.test(l));
-                        const normalLines = langLines.filter((l: string) => !l.includes("|"));
-                        let h1 = examLang === "EN" ? "List-I" : "सूची-I (List-I)";
-                        let h2 = examLang === "EN" ? "List-II" : "सूची-II (List-II)";
-                        const joinedNorm = normalLines.join(" ");               
-        const m1 = joinedNorm.match(/(?:सूची|List)\s*[-–]?\s*(?:I|1)\s*\(([^()]{1,60})\)/i);
-        const m2 = joinedNorm.match(/(?:सूची|List)\s*[-–]?\s*(?:II|2)\s*\(([^()]{1,60})\)/i);
-        if (m1 && m1[1]) h1 = (examLang === "EN" ? "List-I (" : "सूची-I (") + m1[1].trim() + ")";
-        if (m2 && m2[1]) h2 = (examLang === "EN" ? "List-II (" : "सूची-II (") + m2[1].trim() + ")";
-       const rawExp = String(examLang === "EN" && q.exp_en ? q.exp_en : (q.exp || q.explanation || "इस प्रश्न की व्याख्या उपलब्ध नहीं है।")).replace(/^\[(?:हिन्दी|हिंदी|English)\]\s*/gi, "").trim();         
+            </div>
+
+            <div className="space-y-3">
+              {activeList.map((item: any, idx: number) => {
+                const userPick = ans[idx];
+                const isRight = userPick === item.correct;
+                const optsArr = Array.isArray(item.opts) ? item.opts : [];
+                return (
+                  <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-slate-700">Q.{idx + 1}</span>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${userPick === undefined ? "bg-slate-100 text-slate-600" : isRight ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                        {userPick === undefined ? "Skipped" : isRight ? `Correct (+${boardSpec.pos})` : `Incorrect (-${boardSpec.neg})`}
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900 whitespace-pre-line">{renderBilingualQ(item)}</div>
+                    <div className="space-y-1.5">
+                      {optsArr.map((op: any, oi: number) => {
+                        const isCorr = oi === item.correct;
+                        const isChosen = oi === userPick;
                         return (
-                          <div className="p-3 bg-slate-900 rounded-xl border border-slate-700/80 space-y-2">
-                            <div className="flex items-center justify-between text-[11px] font-bold">
-                              <span className="text-amber-300">प्रश्न #{qIdx + 1}</span>
-                              <span className={"px-2 py-0.5 rounded-full text-[10px] " + (ans[qIdx] === q.correct ? "bg-emerald-500/20 text-emerald-300" : ans[qIdx] !== undefined ? "bg-rose-500/20 text-rose-300" : "bg-slate-700 text-slate-300")}>
-                                {ans[qIdx] === q.correct ? "✓ सही उत्तर" : ans[qIdx] !== undefined ? "✗ गलत उत्तर" : "— छोड़ा गया"}
-                              </span>
-                            </div>
-                            <div className="font-bold text-sm leading-relaxed space-y-1">
-                              {normalLines.map((ln: string, i: number) => <div key={i}>{trLine(ln)}</div>)}
-                            </div>
-                            {tableRows.length > 0 && (
-                              <div className="rounded-xl overflow-hidden border-2 border-indigo-400/60 text-xs">
-                                <div className="grid grid-cols-2 divide-x divide-indigo-300/40 bg-indigo-700 text-white font-black px-2 py-1.5 text-[11px]">
-                                  <div className="pr-1">{h1}</div>
-                                  <div className="pl-2">{h2}</div>
-                                </div>
-                                {tableRows.map((row: string, rIdx: number) => {
-                                  const cleanR = row.replace(/^\||\|$/g, "");
-                                  const cols = cleanR.split("|");
-                                  const leftCol = trLine(String(cols.at(0) || "").trim());
-                                  const rightCol = trLine(cols.slice(1).join("|").trim());
-                                  if (/^(?:सूची|List)\s*[-–]?\s*(?:I|1)/i.test(leftCol)) return null;
-                                  return (
-                                    <div key={rIdx} className="grid grid-cols-2 divide-x divide-indigo-400/30 bg-slate-800/80">
-                                      <div className="p-2">{leftCol}</div>
-                                      <div className="p-2">{rightCol}</div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                   <div className="space-y-1.5">
-                      {q.opts.map((o: any, idx: number) => {
-                        const isCorrectOpt = idx === q.correct;
-                        const isUserWrong = ans[qIdx] === idx && idx !== q.correct;
-                        const boxCls = isCorrectOpt ? "bg-emerald-900/70 border-emerald-400 text-emerald-100" : isUserWrong ? "bg-rose-900/70 border-rose-400 text-rose-100" : "bg-slate-800/70 border-slate-700 text-slate-300";
-                        return (
-                          <div key={idx} className={"py-2 px-2.5 rounded-lg border flex items-center justify-between gap-2 text-xs font-semibold " + boxCls}>
-                            <span><b>({String.fromCharCode(65 + idx)})</b> {trLine(o)}</span>
-                            {isCorrectOpt && <span className="px-1.5 py-0.5 bg-emerald-500 text-slate-950 rounded font-bold text-[10px] shrink-0">✓ सही</span>}
-                            {isUserWrong && <span className="px-1.5 py-0.5 bg-rose-500 text-white rounded font-bold text-[10px] shrink-0">✕ आपका</span>}
+                          <div
+                            key={oi}
+                            className={`px-3 py-2 rounded-lg border text-xs font-medium ${
+                              isCorr
+                                ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold"
+                                : isChosen
+                                ? "bg-rose-50 border-rose-400 text-rose-900"
+                                : "bg-white border-slate-200 text-slate-700"
+                            }`}
+                          >
+                            {oi === 4 ? "E." : `${oi + 1}.`} {renderBilingualOpt(op)}
                           </div>
                         );
                       })}
                     </div>
-                    <div className="p-2.5 rounded-lg bg-indigo-950/80 border border-cyan-500/40 text-xs space-y-1">
-                      <div className="font-bold text-cyan-300">💡 विस्तृत व्याख्या:</div>
-                      <div className="text-slate-100 leading-relaxed whitespace-pre-line">{trLine(rawExp)}</div>
-                    </div>
-                  </div>
-                );
-              })()}
-              <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                <button onClick={() => { if (qIdx > 0) setQIdx(qIdx - 1); }} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg border border-slate-600">⬅ पिछला</button>
-                <button onClick={() => { setSolMode(false); setSubmitted(true); }} className="px-3 py-1.5 bg-amber-400/90 hover:bg-amber-400 text-slate-950 rounded-lg">📊 रिजल्ट</button>
-                <button onClick={() => { if (qIdx + 1 < activeList.length) setQIdx(qIdx + 1); }} className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg">अगला ➔</button>
-              </div>
-            </div> 
-          ) : (
-            <div className={((examTheme === "DARK" ? true : examTheme === "LIGHT" ? false : (new Date().getHours() >= 18 ? true : new Date().getHours() < 6)) ? "bg-[#181A1F] text-slate-100 border-slate-700" : "bg-white text-slate-900 border-slate-300") + " rounded-2xl border-2 overflow-hidden shadow-xl"}>
-            <div className={((examTheme === "DARK" ? true : examTheme === "LIGHT" ? false : (new Date().getHours() >= 18 ? true : new Date().getHours() < 6)) ? "bg-[#111317] border-slate-800" : "bg-slate-100 border-slate-300") + " px-3 py-2.5 border-b flex justify-between items-center gap-2"}>
-              <div className="flex items-center gap-2.5">
-                <button onClick={() => setIsPaused(!isPaused)} className="w-8 h-8 rounded-full bg-slate-700/80 text-white flex items-center justify-center font-black text-xs">{isPaused ? "▶️" : "⏸️"}</button>
-                <div>
-                  <div className="text-xs font-black tracking-wide text-sky-400">⏱ {String(Math.floor(totalSec / 3600)).padStart(2, "0")}:{String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0")}:{String(totalSec % 60).padStart(2, "0")}</div>
-                  <div className="text-[11px] font-bold opacity-80 truncate max-w-[160px] sm:max-w-xs">{goal}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button onClick={() => setExamTheme(examTheme === "AUTO" ? "DARK" : examTheme === "DARK" ? "LIGHT" : "AUTO")} className="px-2 py-1 rounded bg-slate-700 text-amber-300 font-black text-[10px]">{examTheme === "AUTO" ? "⏰ Auto" : examTheme === "DARK" ? "🌙 Dark" : "☀️ Light"}</button>
-                <button onClick={() => setExamLang(examLang === "BI" ? "HI" : examLang === "HI" ? "EN" : "BI")} className="px-2 py-1 rounded bg-slate-700 text-white font-black text-[11px]">अ/A ({examLang})</button>
-                <button onClick={() => setShowPalette(!showPalette)} className="px-2.5 py-1 rounded bg-indigo-600 text-white font-black text-xs">☰</button>
-              </div>
-            </div>
-              {isPaused ? (
-              <div className="p-10 text-center space-y-4">
-                <div className="text-3xl">⏸️</div>
-                <div className="text-base font-black text-amber-400">परीक्षा अस्थायी रूप से रोकी गई है (Test Paused)</div>
-                <button onClick={() => setIsPaused(false)} className="px-5 py-2.5 bg-emerald-600 text-white rounded-xl font-black text-xs">▶️ परीक्षा फिर से शुरू करें (Resume)</button>
-              </div>
-            ) : (
-              <div
-            onTouchStart={(e) => { (e.currentTarget as any)._tx = e.touches.item(0)?.clientX; }}
-         onTouchEnd={(e) => {
-           const endX = e.changedTouches.item(0)?.clientX;
-           const dx = (endX !== undefined ? endX : 0) - ((e.currentTarget as any)._tx ? (e.currentTarget as any)._tx : 0);
-              if (dx < -50 && qIdx + 1 < activeList.length) { setQIdx(qIdx + 1); setQSec(0); }
-              if (dx > 50 && qIdx > 0) { setQIdx(qIdx - 1); setQSec(0); }
-            }}
-            className="p-3 sm:p-4 space-y-3"
-          >
-                <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-700/50 text-xs">
-                  <div className="flex items-center gap-2 font-black">
-                    <span className="px-2 py-0.5 rounded bg-slate-700 text-white">{qIdx + 1} / {activeList.length}</span>
-                    <span className="text-slate-400 font-bold">⏱ {String(Math.floor(qSec / 60)).padStart(2, "0")}:{String(qSec % 60).padStart(2, "0")}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 font-black text-[11px]">
-                    <span className="px-2 py-0.5 rounded bg-emerald-600/20 text-emerald-400 border border-emerald-500/40">+ {activePosMark.toFixed(1)}</span>
-                    <span className="px-2 py-0.5 rounded bg-rose-600/20 text-rose-400 border border-rose-500/40">- {activeNegEnabled ? activeNegVal.toFixed(2) : "0.0"}</span>
-                    <button onClick={() => setReportOpen(!reportOpen)} className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black">⚠️ Report</button>
-                    <button onClick={() => { if (bookmarkedQs.includes(qIdx)) { setBookmarkedQs(bookmarkedQs.filter((x) => x !== qIdx)); setSavedBms(savedBms.filter((b: any) => b.q !== q.q)); } else { setBookmarkedQs([...bookmarkedQs, qIdx]); setSavedBms([{ qIdx: qIdx, q: q.q, opts: q.opts, ans: q.opts.at(q.correct), exp: q.exp ? q.exp : "इस प्रश्न की विस्तृत व्याख्या उपलब्ध है।" }, ...savedBms]); } }} className="px-2 py-0.5 rounded bg-slate-700/80 text-amber-300 font-black">{bookmarkedQs.includes(qIdx) ? "★ Saved" : "☆"}</button> 
-                  </div>
-                </div>
-                {reportOpen && (
-                  <div className="p-3 rounded-xl bg-amber-950/90 border-2 border-amber-400 text-white space-y-2 text-xs">
-                    <div className="flex justify-between items-center font-black text-amber-300">
-                      <span>⚠️ इस प्रश्न की गलती रिपोर्ट करें (सीधे Admin को जाएगा):</span>
-                      <button onClick={() => setReportOpen(false)} className="px-2 py-0.5 bg-slate-700 rounded">✖️</button>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div>
-                        <label className="text-[10px] font-bold text-rose-300 block mb-0.5">❌ कौन-सा ऑप्शन / हिस्सा गलत है?</label>
-                        <select value={repWrongOpt} onChange={(e) => setRepWrongOpt(e.target.value)} className="w-full p-1.5 rounded bg-slate-900 border border-slate-600 text-white font-bold">
-                          <option value="Option 1">Option 1 गलत है</option>
-                          <option value="Option 2">Option 2 गलत है</option>
-                          <option value="Option 3">Option 3 गलत है</option>
-                          <option value="Option 4">Option 4 गलत है</option>
-                          <option value="Option 5">Option 5 गलत है</option>
-                          <option value="पूरा प्रश्न ही गलत है">पूरा प्रश्न ही गलत है</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold text-emerald-300 block mb-0.5">✅ सही ऑप्शन क्या होना चाहिए?</label>
-                        <select value={repCorrectOpt} onChange={(e) => setRepCorrectOpt(e.target.value)} className="w-full p-1.5 rounded bg-slate-900 border border-slate-600 text-white font-bold">
-                          <option value="Option 1">Option 1 सही है</option>
-                          <option value="Option 2">Option 2 सही है</option>
-                          <option value="Option 3">Option 3 सही है</option>
-                          <option value="Option 4">Option 4 सही है</option>
-                          <option value="Option 5">Option 5 सही है</option>
-                        </select>
-                      </div>
-                    </div>
-                    <textarea rows={2} value={repExp} onChange={(e) => setRepExp(e.target.value)} placeholder="अपना Explanation / प्रमाण यहाँ लिखें..." className="w-full p-2 rounded bg-slate-900 border border-slate-600 text-white font-semibold" />
-                    <button onClick={() => { setQReports([{ id: Date.now(), qText: q.q, opts: q.opts, wrongOpt: repWrongOpt, correctOpt: repCorrectOpt, exp: repExp, time: new Date().toLocaleTimeString() }, ...qReports]); setRepExp(""); setReportOpen(false); alert("✅ आपकी रिपोर्ट पूरे प्रश्न, सही ऑप्शन व Explanation के साथ Admin को भेज दी गई है!"); }} className="w-full py-2 bg-emerald-600 text-white rounded-lg font-black">📤 रिपोर्ट सबमिट करें</button>
-                  </div>
-                )}
-                {showPalette && (
-            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end">
-              <div className="w-80 sm:w-96 h-full bg-slate-900 border-l-2 border-indigo-500 text-white p-3.5 flex flex-col justify-between shadow-2xl">
-                <div className="space-y-2.5 overflow-hidden flex flex-col flex-1">
-                  <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-                    <span className="font-black text-sm text-cyan-300">📊 Question Palette डैशबोर्ड</span>
-                    <button onClick={() => setShowPalette(false)} className="px-2.5 py-1 bg-rose-600 rounded-lg font-black text-xs">✕ बंद करें</button>
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-black">
-                    <div className="p-1.5 bg-emerald-900/70 border border-emerald-500/40 rounded-lg text-emerald-300">🟢 हल: {Object.keys(ans).length}</div>
-                    <div className="p-1.5 bg-purple-900/70 border border-purple-500/40 rounded-lg text-purple-300">🟣 Review: {reviewQs.length}</div>
-                    <div className="p-1.5 bg-slate-800 border border-slate-600 rounded-lg text-slate-300">⚪ बाकी: {Math.max(0, activeList.length - Object.keys(ans).length)}</div>
-                  </div>
-                  <div className="flex-1 overflow-y-auto pr-1 pt-1">
-                    <div className="grid grid-cols-5 gap-1.5">
-                      {activeList.map((_: any, i: number) => {
-                        const isAns = ans[i] !== undefined;
-                        const isRev = reviewQs.includes(i);
-                        const isCur = qIdx === i;
-                        const cls = isCur ? "bg-amber-400 text-slate-950 ring-2 ring-white" : isRev ? "bg-purple-600 text-white" : isAns ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 border border-slate-700";
-                        return (
-                          <button key={i} onClick={() => { setQIdx(i); setQSec(0); setShowPalette(false); }} className={"py-2 rounded-lg font-black text-xs transition " + cls}>
-                            {i + 1}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-                <div className="pt-2.5 border-t border-slate-700 space-y-2">
-                  <div className="grid grid-cols-3 gap-1.5 text-[11px] font-black">
-                    <button onClick={() => { if (qIdx > 0) { setQIdx(qIdx - 1); setQSec(0); setShowPalette(false); } }} className="py-2 bg-slate-800 border border-slate-600 rounded-lg">⬅ पिछला</button>
-                    <button onClick={() => { setReviewQs(reviewQs.includes(qIdx) ? reviewQs.filter((x) => x !== qIdx) : [...reviewQs, qIdx]); }} className="py-2 bg-purple-700 text-white rounded-lg">🟣 Review</button>
-                    <button onClick={() => { if (qIdx + 1 < activeList.length) { setQIdx(qIdx + 1); setQSec(0); setShowPalette(false); } }} className="py-2 bg-indigo-600 text-white rounded-lg">अगला ➔</button>
-                  </div>
-                  <button onClick={() => { setShowPalette(false); setSubmitted(true); }} className="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-green-600 text-slate-950 rounded-xl font-black text-xs shadow-lg">
-                    ✅ Submit Test (अंतिम सबमिट करें)
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-                {(() => {
-                const trLine = (txt: string) => {
-                  const parts = txt.split(" / ");
-                  if (parts.length < 2) return txt;
-                  if (examLang === "HI") return parts.at(0);
-                  if (examLang === "EN") return parts.slice(1).join(" / ");
-                  return txt;
-                };
-                
-        const rawLines = String((q as any)?.q || (q as any)?.question || "प्रश्न लोड हो रहा है...").split("\n").map((l: string) => l.trim()).filter((x: string) => x);
 
-                const tableRows = rawLines.filter((l: string) => l.includes("|"));
-                const normalLines = rawLines.filter((l: string) => !l.includes("|"));
-                return (
-                  <div className="space-y-2.5">
-                    <div className="font-extrabold text-sm sm:text-base leading-relaxed space-y-1">
-                      {normalLines.map((ln: string, i: number) => (
-                        <div key={i}>{trLine(ln)}</div>
-                      ))}
-                    </div>
-                    {tableRows.length > 0 && (
-                      <div className="rounded-xl overflow-hidden border-2 border-indigo-400/60 bg-slate-900/90 text-white text-xs sm:text-sm">
-                        {tableRows.map((row: string, rIdx: number) => {
-                          const cols = row.split("|");
-                          const leftCol = trLine(String(cols.at(0) ? cols.at(0) : "").trim());
-                          const rightCol = trLine((cols.slice(1).join("|")).trim());
-                          return (
-                            <div key={rIdx} className={"grid grid-cols-2 divide-x divide-indigo-400/50 border-b border-indigo-400/30 last:border-b-0 " + (rIdx === 0 ? "bg-indigo-700 font-black text-amber-200" : "font-bold")}>
-                              <div className="p-2 sm:p-2.5">{leftCol}</div>
-                              <div className="p-2 sm:p-2.5">{rightCol}</div>
-                            </div>
-                          );
-                        })}
+              
+                    {(item.exp || item.explanation) && (
+                      <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-800">
+                        <span className="font-bold text-sky-800">व्याख्या: </span>
+                        {item.exp || item.explanation}
                       </div>
                     )}
                   </div>
                 );
-              })()}
-                <div className="space-y-2">
-                  
-              {(Array.isArray((q as any)?.opts) ? (q as any).opts : Array.isArray((q as any)?.options) ? (q as any).options : []).map((o: any, idx: number) => (
-
-            
-                    <div key={idx} onClick={() => setAns({ ...ans, [qIdx]: idx })} className={"p-3 rounded-xl border-2 cursor-pointer flex items-center gap-3 text-xs sm:text-sm font-bold transition " + (ans[qIdx] === idx ? "border-sky-500 bg-sky-500/20" : ((examTheme === "DARK" ? true : examTheme === "LIGHT" ? false : (new Date().getHours() >= 18 ? true : new Date().getHours() < 6)) ? "border-slate-700 bg-[#22252C]" : "border-slate-200 bg-slate-50"))}>
-                      <span className={"w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 " + (ans[qIdx] === idx ? "bg-sky-500 text-white" : "bg-slate-600 text-white")}>{idx + 1}</span>
-                      <span>{examLang === "HI" ? o.split(" / ").at(0) : examLang === "EN" ? (o.split(" / ").at(1) ? o.split(" / ").at(1) : o) : o}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="pt-2.5 border-t border-slate-700/50 grid grid-cols-4 gap-1.5 text-[11px] font-bold">
-                      <button onClick={() => { if (qIdx > 0) { setQIdx(qIdx - 1); setQSec(0); } }} className="py-2 px-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl border border-slate-600">⬅ पिछला</button>
-                      <button onClick={() => { if (!markedQs.includes(qIdx)) setMarkedQs([...markedQs, qIdx]); setQIdx((qIdx + 1) % activeList.length); setQSec(0); }} className="py-2 px-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl">🔖 Review</button>
-                      <button onClick={() => { const na = { ...ans }; delete na[qIdx]; setAns(na); }} className="py-2 px-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl">✖ Clear</button>
-                      <button onClick={() => { setQIdx((qIdx + 1) % activeList.length); setQSec(0); }} className="py-2 px-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl">अगला ➔</button>
-                    </div>
-              </div>
-            )}
+              })}
+            </div>
           </div>
-          )}
         </div>
-      </div>
-    );
+      );
+    }
+
+    const optsList = Array.isArray(q.opts) ? q.opts : Array.isArray(q.options) ? q.options : [];
+    const cycleLangMode = () => {
+      if (examLang === "BI") setExamLang("HI");
+      else if (examLang === "HI") setExamLang("EN");
+      else setExamLang("BI");
+    };
+
+    const handlePauseAndSave = () => {
+      try {
+        localStorage.setItem(
+          "cb_paused_exam_v1",
+          JSON.stringify({
+            subExam: selSubExam,
+            section: selSection,
+            qIdx: safeIdx,
+            ans,
+            category: activeCategoryCode,
+            savedAt: Date.now(),
+          })
+        );
+      } catch {}
+      setIsPaused(false);
+      setInExam(false);
+    };
+
+    return (
+      <div className="min-h-screen bg-white text-slate-900 flex flex-col justify-between select-none">
+        <div>
+          <div className="bg-[#1e2530] text-white px-3.5 py-2.5 flex items-center justify-between">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setIsPaused(true)}
+                className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-lg font-bold shrink-0"
+              >
+                ←
+              </button>
+              <div className="min-w-0">
+                <div className="font-bold text-sm truncate">{selSubExam || "Practice Test"}</div>
+                <div className="text-[11px] text-slate-300 font-semibold">
+                  {attemptedCount}/{activeList.length} • Cat: {activeCategoryCode}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={cycleLangMode}
+                className="px-2.5 py-1 rounded border border-slate-500 bg-slate-800/80 text-white text-xs font-bold tracking-wide"
+                title="Switch Language (H|E / H / E)"
+              >
+                {examLang === "HI" ? "H" : examLang === "EN" ? "E" : "H|E"}
+              </button>
+              <button
+                type="button"
+                onClick={handleFinalSubmit}
+                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+              >
+                Submit
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPalette(!showPalette)}
+                className="w-8 h-8 rounded hover:bg-white/10 flex items-center justify-center text-lg"
+                aria-label="Questions List"
+              >
+                ≡
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border-b border-slate-200 px-3 py-2 flex items-center gap-2 overflow-x-auto">
+            {activeList.map((_: any, idx: number) => {
+              const isCur = idx === safeIdx;
+              const isAnswered = ans[idx] !== undefined;
+              const isBookmarked = bookmarkedQs.includes(idx);
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => { setQIdx(idx); setQSec(0); }}
+                  className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition ${
+                    isCur
+                      ? "bg-[#1e2530] text-white ring-2 ring-slate-400"
+                      : isAnswered
+                      ? "bg-emerald-500 text-white"
+                      : isBookmarked
+                      ? "bg-amber-400 text-slate-900"
+                      : "bg-slate-200/80 text-slate-700 hover:bg-slate-300"
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            onTouchStart={(e) => { (e.currentTarget as any)._tx = e.touches.item(0)?.clientX; }}
+            onTouchEnd={(e) => {
+              const endX = e.changedTouches.item(0)?.clientX;
+              const dx = (endX !== undefined ? endX : 0) - ((e.currentTarget as any)._tx ? (e.currentTarget as any)._tx : 0);
+              if (dx < -55 && safeIdx + 1 < activeList.length) { setQIdx(safeIdx + 1); setQSec(0); }
+              if (dx > 55 && safeIdx > 0) { setQIdx(safeIdx - 1); setQSec(0); }
+            }}
+            className="max-w-3xl mx-auto px-4 py-4 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">
+                  {safeIdx + 1}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
+                  {q.year ? `PYP ${q.year}` : selSection || "PYP"}
+                </span>
+                <span className="text-xs font-semibold text-slate-500">
+                  🕒 {String(Math.floor(qSec / 60)).padStart(2, "0")}:{String(qSec % 60).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {ans[safeIdx] !== undefined && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextAns = { ...ans };
+                      delete nextAns[safeIdx];
+                      setAns(nextAns);
+                    }}
+                    className="px-2 py-1 rounded border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold"
+                  >
+                    Clear
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (bookmarkedQs.includes(safeIdx)) {
+                      setBookmarkedQs(bookmarkedQs.filter((b: number) => b !== safeIdx));
+                    } else {
+                      setBookmarkedQs([...bookmarkedQs, safeIdx]);
+                    }
+                  }}
+                  className={`px-2 py-1 rounded border text-xs font-bold transition ${
+                    bookmarkedQs.includes(safeIdx)
+                      ? "bg-amber-50 border-amber-400 text-amber-600"
+                      : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
+                  }`}
+                >
+                  {bookmarkedQs.includes(safeIdx) ? "★ Saved" : "☆ Save"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="px-2 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition"
+                >
+                  ⚠ Report
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">
+                {renderBilingualQ(q)}
+              </div>
+              <div className="flex items-center justify-end gap-1.5">
+                <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
+                  {isBiharExam ? "BIHAR" : "CENTRAL"}
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
+                  {activeCategoryCode}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              {optsList.map((o: any, idx: number) => {
+                const isSelected = ans[safeIdx] === idx;
+                const isOptE = idx === 4 || /अनुत्तरित|unattempted/i.test(String(o || ""));
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setAns({ ...ans, [safeIdx]: idx })}
+                    className={`w-full text-left px-4 py-3.5 rounded-lg border text-sm transition flex items-start gap-2.5 ${
+                      isSelected
+                        ? isOptE
+                          ? "bg-amber-50 border-amber-500 text-amber-950 font-semibold"
+                          : "bg-indigo-50/80 border-indigo-600 text-slate-950 font-semibold shadow-xs"
+                        : "bg-white border-slate-200 hover:border-slate-300 text-slate-800"
+                    }`}
+                  >
+                    <span className="font-bold text-slate-500 shrink-0">
+                      {isOptE ? "E." : `${idx + 1}.`}
+                    </span>
+                    <span className="leading-snug">{renderBilingualOpt(o)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-[#1e2530] text-white px-4 py-2.5 flex items-center justify-between">
+          <button
+            type="button"
+            disabled={safeIdx === 0}
+            onClick={() => { if (safeIdx > 0) { setQIdx(safeIdx - 1); setQSec(0); } }}
+            className="px-4 py-1.5 rounded text-xs font-bold text-slate-200 hover:bg-white/10 disabled:opacity-40"
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPaused(true)}     
+
+  }
+    if (submitted) {
+      return (
+        <div className="min-h-screen bg-slate-100 text-slate-900 pb-10">
+          <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold"
+              >
+                ←
+              </button>
+              <div>
+                <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>
+                <div className="text-[11px] text-slate-300">{selSection} • Result Summary</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"
+            >
+              Done
+            </button>
+          </div>
+
+          <div className="max-w-3xl mx-auto p-4 space-y-4">
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Score</div>
+              <div className="text-3xl font-black text-indigo-600">{score}</div>
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-xs font-bold">
+                <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">Correct: {right}</div>
+                <div className="p-2.5 rounded-xl bg-rose-50 text-rose-700">Incorrect: {wrong}</div>
+                <div className="p-2.5 rounded-xl bg-slate-100 text-slate-700">Skipped: {skipped}</div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {activeList.map((item: any, idx: number) => {
+                const userPick = ans[idx];
+                const isRight = userPick === item.correct;
+                const optsArr = Array.isArray(item.opts) ? item.opts : [];
+                return (
+                  <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-slate-700">Q.{idx + 1}</span>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${userPick === undefined ? "bg-slate-100 text-slate-600" : isRight ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                        {userPick === undefined ? "Skipped" : isRight ? "Correct (+)" : "Incorrect (-)"}
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900 whitespace-pre-line">{getQText(item)}</div>
+                    <div className="space-y-1.5">
+                      {optsArr.map((op: any, oi: number) => {
+                        const isCorr = oi === item.correct;
+                        const isChosen = oi === userPick;
+                        return (
+                          <div
+                            key={oi}
+                            className={`px-3 py-2 rounded-lg border text-xs font-medium ${
+                              isCorr
+                                ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold"
+                                : isChosen
+                                ? "bg-rose-50 border-rose-400 text-rose-900"
+                                : "bg-white border-slate-200 text-slate-700"
+                            }`}
+                          >
+                            {oi + 1}. {getOptText(op)}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {(item.exp || item.explanation) && (
+                      <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-800">
+                        <span className="font-bold text-sky-800">व्याख्या: </span>
+                        {item.exp || item.explanation}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    
+                  
   }
   const activeDaysText = isUnlimited ? "Unlimited" : adDayCount + " Days";
   return (
