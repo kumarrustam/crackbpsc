@@ -349,6 +349,7 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [bottomTab, setBottomTab] = useState<string>(() =>    
   typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
   );
+  const [mistakeReviewOpen, setMistakeReviewOpen] = useState(false);
   const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
   const [activeSyllabusSubject, setActiveSyllabusSubject] = useState<string>("ALL_MOCKS");
   const [weakDrawerOpen, setWeakDrawerOpen] = useState<boolean>(false);
