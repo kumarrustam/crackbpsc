@@ -1460,11 +1460,25 @@ useEffect(() => {
               >
                 ←
               </button>
-              <div>
-                <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>
-                <div className="text-[11px] text-slate-300">Category: {myCatObj.label} • {boardSpec.board}</div>
-              </div>
+              
+            <div>
+              <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>
+              <div className="text-[11px] text-slate-300">{boardName}</div>
             </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setAns({});
+                setQIdx(0);
+                setSubmitted(false);
+                setSolMode(false);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold"
+            >
+              ↻ Re-attempt
+            </button>
             <button
               type="button"
               onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
@@ -1473,6 +1487,7 @@ useEffect(() => {
               Done
             </button>
           </div>
+        </div>
 
           <div className="max-w-3xl mx-auto p-4 space-y-4">
             <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
