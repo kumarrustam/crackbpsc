@@ -503,12 +503,11 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [passRightTag, setPassRightTag] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_right") || "👑 PREMIUM" : "👑 PREMIUM"));
   const [passLeftColor, setPassLeftColor] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_lcolor") || "bg-rose-600 text-white" : "bg-rose-600 text-white"));
   const [passRightColor, setPassRightColor] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_rcolor") || "bg-amber-400 text-slate-950" : "bg-amber-400 text-slate-950"));
-
-  const today31Index = (new Date().getDate() - 1) % 31;
-  const active31Gradient = PASS_31_THEMES[today31Index];
-
-    
-    
+  const [today31Index, setToday31Index] = useState(0);
+  useEffect(() => {
+    setToday31Index((new Date().getDate() - 1) % 31);
+  }, []);
+  const active31Gradient = PASS_31_THEMES[today31Index]; 
   const [activeSyllabusSubject, setActiveSyllabusSubject] = useState<string>("ALL_MOCKS");
   const [weakDrawerOpen, setWeakDrawerOpen] = useState<boolean>(false);
   const [caPeriod, setCaPeriod] = useState<string>("DAILY");
