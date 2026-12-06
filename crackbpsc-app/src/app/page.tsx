@@ -1769,15 +1769,15 @@ useEffect(() => {
               <div className="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">
                 {renderBilingualQ(q)}
               </div>
-              <div className="flex items-center justify-end gap-1.5">
-                <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
-                  {isBiharExam ? "BIHAR" : "CENTRAL"}
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
-                  {activeCategoryCode}
-                </span>
-              </div>
-            </div>
+              
+                <div className="flex items-center justify-end gap-1.5">
+                  <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
+                    {isBiharExam ? "BPSC" : "UPSC"}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
+                    {q.sub || "PYQ"}
+                  </span>
+                </div>
 
             <div className="space-y-2.5 pt-1">
               {optsList.map((o: any, idx: number) => {
@@ -1935,23 +1935,33 @@ useEffect(() => {
                 </button>
               </div>
               <div className="divide-y divide-slate-100 max-h-[65vh] overflow-y-auto">
-                {reportReasons.map((reason, rIdx) => (
+                                {reportReasons.map((reason, rIdx) => (
                   <button
                     key={rIdx}
                     type="button"
                     onClick={() => {
-                      setQReports([
-                        { id: Date.now(), qText: renderBilingualQ(q), reason, exam: selSubExam },
-                        ...qReports,
-                      ]);
+                      const newRep = {
+                        id: Date.now(),
+                        qText: renderBilingualQ(q),
+                        reason,
+                        exam: selSubExam || "Practice Test",
+                        time: new Date().toLocaleString("en-IN"),
+                      };
+                      try {
+                        setQReports((prev: any[]) => [newRep, ...(Array.isArray(prev) ? prev : [])]);
+                        const oldReps = JSON.parse(localStorage.getItem("cb_question_reports_v1") || "[]");
+                        localStorage.setItem("cb_question_reports_v1", JSON.stringify([newRep, ...oldReps]));
+                      } catch {}
                       setReportOpen(false);
+                      alert(`✅ रिपोर्ट दर्ज हो गई: "${reason}"\nयह प्रश्न समीक्षा के लिए एडमिन पैनल में भेज दिया गया है।`);
                     }}
-                    className="w-full px-4 py-3 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between"
+                    className="w-full px-4 py-3 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50 active:bg-indigo-100 flex items-center justify-between transition"
                   >
                     <span>{reason}</span>
-                    <span className="text-slate-400">⚠</span>
+                    <span className="text-amber-500 font-bold">⚠</span>
                   </button>
                 ))}
+
               </div>
             </div>
           </div>
