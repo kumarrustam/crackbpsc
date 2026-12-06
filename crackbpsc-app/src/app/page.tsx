@@ -2692,8 +2692,8 @@ useEffect(() => {
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>                                          
-                    <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle || bannerCfg.headline}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>                                                         
+                    <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle}</span>
                   </div>
                   <div className="text-[11px] text-white/90 truncate mt-0.5">{passBannerPrice ? `सिर्फ़ ${passBannerPrice} • ${bannerCfg.subText}` : bannerCfg.subText}</div>
                   </div>
