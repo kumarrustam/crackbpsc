@@ -2665,9 +2665,8 @@ useEffect(() => {
             const passUnlocked = isUserPassValid(studentProfile);        
             const bannerCfg = getAdminPassBannerConfig();
             const isDismissed = isBannerDismissedByUser(bannerCfg);
-            const showTopBanner = !passUnlocked && !isDismissed && (bannerCfg.position === "TOP" || bannerCfg.position === "BOTH");
-            const showBottomBanner = !passUnlocked && !isDismissed && (bannerCfg.position === "BOTTOM" || bannerCfg.position === "BOTH");
-
+          const showTopBanner = showPassBanner && !passUnlocked && !isDismissed && (bannerCfg.position === "TOP" || bannerCfg.position === "BOTH");
+          const showBottomBanner = showPassBanner && !passUnlocked && !isDismissed && (bannerCfg.position === "BOTTOM" || bannerCfg.position === "BOTH");
             const SlimPassStrip = () => {
               const [visible, setVisible] = React.useState(true);
               React.useEffect(() => {
@@ -2693,12 +2692,10 @@ useEffect(() => {
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>
-                        <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-extrabold truncate`}>{bannerCfg.text}</span>
-                      </div>
-                      {bannerCfg.size !== "SLIM" && (
-                        <div className="text-[11px] text-white/90 truncate mt-0.5">{bannerCfg.subText}</div>
-                      )}
+                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>                      
+                    <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle || bannerCfg.title}</span>
+                  </div>
+                  <div className="text-[11px] text-white/90 truncate mt-0.5">{passBannerPrice ? `सिर्फ़ ${passBannerPrice} • ${bannerCfg.subtitle}` : bannerCfg.subtitle}</div>
                     </div>
                   </button>
                   <div className="flex items-center gap-1.5 shrink-0">
