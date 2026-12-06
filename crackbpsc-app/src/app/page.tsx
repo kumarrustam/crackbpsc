@@ -5913,17 +5913,22 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
         </div>
   )}
       
-      
-      <WeakAreasPlayerModal
-        mistakes={mistakesList}
-        activeExam={selSubExam}
-        onRetryTopic={(topic: string) => {
-          setSelSection(topic);
-          setDrillStep(5);
-        }}
-      />
-
-
+      {mistakesList.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setMistakeReviewOpen(true)}
+          className="fixed bottom-20 right-4 z-40 px-4 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-xs font-extrabold shadow-xl border border-white/20 flex items-center gap-1.5 animate-bounce"
+        >
+          🎯 Weak Areas ({mistakesList.length})
+        </button>
+      )}
+      {mistakeReviewOpen && (
+        <WeakAreasPlayerModal
+          examName={selSubExam}
+          subjectName={selSection || "सभी विषय"}
+          onClose={() => setMistakeReviewOpen(false)}
+        />
+      )}
       
       {loginOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
