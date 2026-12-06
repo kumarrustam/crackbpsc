@@ -2692,11 +2692,11 @@ useEffect(() => {
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>                      
-                    <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle || bannerCfg.title}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>                                          
+                    <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle || bannerCfg.headline}</span>
                   </div>
-                  <div className="text-[11px] text-white/90 truncate mt-0.5">{passBannerPrice ? `सिर्फ़ ${passBannerPrice} • ${bannerCfg.subtitle}` : bannerCfg.subtitle}</div>
-                    </div>
+                  <div className="text-[11px] text-white/90 truncate mt-0.5">{passBannerPrice ? `सिर्फ़ ${passBannerPrice} • ${bannerCfg.subText}` : bannerCfg.subText}</div>
+                  </div>
                   </button>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button type="button" onClick={() => openPage("PASS")} className="text-[11px] font-black bg-white text-slate-900 px-2.5 py-1 rounded-lg">
@@ -2719,7 +2719,6 @@ useEffect(() => {
                 </div>
               );
             };
-
             return (
               <div className="min-h-[84vh] bg-slate-50 text-slate-900 pb-24 overscroll-contain space-y-4">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between gap-2">
