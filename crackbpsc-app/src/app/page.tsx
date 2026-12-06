@@ -450,7 +450,13 @@ const [weakView, setWeakView] = useState<string>(() =>
   }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);
 const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
   try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
-});
+});  
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("crackbpsc_hidden_catalog_exams_v1", JSON.stringify(hiddenCatalogExams));
+    } catch {}
+  }, [hiddenCatalogExams]);
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
