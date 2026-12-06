@@ -1740,18 +1740,8 @@ useEffect(() => {
                 </button>
               );
             })}
-          </div>
-
-          <div
-            onTouchStart={(e) => { (e.currentTarget as any)._tx = e.touches.item(0)?.clientX; }}
-            onTouchEnd={(e) => {
-              const endX = e.changedTouches.item(0)?.clientX;
-              const dx = (endX !== undefined ? endX : 0) - ((e.currentTarget as any)._tx ? (e.currentTarget as any)._tx : 0);
-              if (dx < -55 && safeIdx + 1 < activeList.length) { setQIdx(safeIdx + 1); setQSec(0); }
-              if (dx > 55 && safeIdx > 0) { setQIdx(safeIdx - 1); setQSec(0); }
-            }}
-            className="max-w-3xl mx-auto px-4 py-4 space-y-4"
-          >
+          </div>     
+        <div className="max-w-3xl mx-auto px-4 py-4 pb-28 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">
@@ -1974,37 +1964,74 @@ useEffect(() => {
                 >
                   ✕
                 </button>
-              </div>
-              <div className="divide-y divide-slate-100 max-h-[65vh] overflow-y-auto">
-                                {reportReasons.map((reason, rIdx) => (
-                  <button
-                    key={rIdx}
-                    type="button"
-                    onClick={() => {
-                      const newRep = {
-                        id: Date.now(),
-                        qText: renderBilingualQ(q),
-                        reason,
-                        exam: selSubExam || "Practice Test",
-                        time: new Date().toLocaleString("en-IN"),
-                      };
-                      try {
-                        setQReports((prev: any[]) => [newRep, ...(Array.isArray(prev) ? prev : [])]);
-                        const oldReps = JSON.parse(localStorage.getItem("cb_question_reports_v1") || "[]");
-                        localStorage.setItem("cb_question_reports_v1", JSON.stringify([newRep, ...oldReps]));
-                      } catch {}
-                      setReportOpen(false);
-                      alert(`✅ रिपोर्ट दर्ज हो गई: "${reason}"\nयह प्रश्न समीक्षा के लिए एडमिन पैनल में भेज दिया गया है।`);
-                    }}
-                    className="w-full px-4 py-3 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50 active:bg-indigo-100 flex items-center justify-between transition"
-                  >
-                    <span>{reason}</span>
-                    <span className="text-amber-500 font-bold">⚠</span>
-                  </button>
-                ))}
-
-              </div>
-          </div>
+              </div>              
+                <div className="p-3 space-y-2.5 max-h-[72vh] overflow-y-auto">
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 overflow-hidden">
+                    {reportReasons.map((reason, rIdx) => {
+                      const isSel = (reportOpen as any) === reason;
+                      return (
+                        <button
+                          key={rIdx}
+                          type="button"
+                          onClick={() => setReportOpen(reason as any)}
+                          className={`w-full px-3.5 py-2.5 text-left text-xs font-bold flex items-center justify-between transition ${
+                            isSel
+                              ? "bg-rose-600 text-white"
+                              : "bg-white text-slate-700 hover:bg-rose-50"
+                          }`}
+                        >
+                          <span>{reason}</span>
+                          <span>{isSel ? "✓ Selected" : "⚠"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {typeof reportOpen === "string" && (
+                    <div className="space-y-2 pt-1">
+                      <textarea
+                        id="cb_report_note_box"
+                        rows={3}
+                        placeholder="यहाँ अपनी समस्या या सुझाव विस्तार से लिखें..."
+                        onInput={(e) => {
+                          const btn = document.getElementById("cb_report_submit_btn");
+                          if (btn) {
+                            const hasTxt = (e.currentTarget as HTMLTextAreaElement).value.trim().length > 0;
+                            btn.className = hasTxt
+                              ? "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition"
+                              : "w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs transition";
+                          }
+                        }}
+                        className="w-full p-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
+                      />
+                      <button
+                        id="cb_report_submit_btn"
+                        type="button"
+                        onClick={() => {
+                          const box = document.getElementById("cb_report_note_box") as HTMLTextAreaElement | null;
+                          const noteText = box?.value.trim() || "";
+                          const fullReason = noteText ? `${reportOpen} — ${noteText}` : String(reportOpen);
+                          const newRep = {
+                            id: Date.now(),
+                            qText: renderBilingualQ(q),
+                            reason: fullReason,
+                            exam: selSubExam || "Practice Test",
+                            time: new Date().toLocaleString("en-IN"),
+                          };
+                          try {
+                            setQReports((prev: any[]) => [newRep, ...(Array.isArray(prev) ? prev : [])]);
+                            const oldReps = JSON.parse(localStorage.getItem("cb_question_reports_v1") || "[]");
+                            localStorage.setItem("cb_question_reports_v1", JSON.stringify([newRep, ...oldReps]));
+                          } catch {}
+                          setReportOpen(false);
+                          alert(`✅ रिपोर्ट दर्ज हो गई:\n"${fullReason}"\nयह प्रश्न समीक्षा के लिए एडमिन पैनल में भेज दिया गया है।`);
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs transition"
+                      >
+                        रिपोर्ट भेजें (Submit Report) →
+                      </button>
+                    </div>
+                  )}
+                </div>
           </div>
         )}
       </div>
