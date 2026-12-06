@@ -252,8 +252,13 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [activeNegLabel, setActiveNegLabel] = useState<string>("1/3 (0.33)");
   const [examTheme, setExamTheme] = useState<"AUTO" | "LIGHT" | "DARK">("AUTO");
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [qSec, setQSec] = useState<number>(0);
-  const [showPalette, setShowPalette] = useState<boolean>(false);
+  const [qSec, setQSec] = useState<number>(0);  
+  const [showPalette, setShowPalette] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try { return localStorage.getItem("cb_palette_open") === "1"; } catch {}
+    }
+    return false;
+  });
   const [markedQs, setMarkedQs] = useState<number[]>([]);
   const [bookmarkedQs, setBookmarkedQs] = useState<number[]>([]);
   const [savedBms, setSavedBms] = useState<any[]>([]);
@@ -1957,137 +1962,131 @@ useEffect(() => {
             </div>
           </div>
         )}
+             
+        {showPalette && (() => {
+          const savedTab = typeof window !== "undefined" ? localStorage.getItem("cb_palette_tab") || "GRID" : "GRID";
+          const savedSec = typeof window !== "undefined" ? localStorage.getItem("cb_palette_sec") || "ALL" : "ALL";
+          const closePal = () => { try { localStorage.setItem("cb_palette_open", "0"); } catch {} setShowPalette(false); };
 
-        
-        {showPalette && (
-          <div className="fixed inset-0 z-50 bg-black/55 flex justify-end">
-            <div className="w-full max-w-sm bg-white h-full shadow-2xl flex flex-col">
-              <div className="px-4 py-3 bg-[#1e2530] text-white flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowPalette(false)}
-                    className="w-7 h-7 rounded-full bg-white/10 text-white hover:bg-white/20 font-bold text-sm flex items-center justify-center"
-                  >
-                    ✕
-                  </button>
-                  <div>
-                    <div className="font-extrabold text-sm leading-tight">NTA / CBT Question Palette</div>
-                    <div className="text-[10px] text-slate-300">{selSubExam || "Live Mock Test"} • {activeList.length} Qs</div>
+          const getQStatus = (idx: number) => {
+            const isAns = ans[idx] !== undefined;
+            const isMarked = bookmarkedQs.includes(idx);
+            if (isAns && isMarked) return "ANS_MARKED";
+            if (isMarked) return "MARKED";
+            if (isAns) return "ATTEMPTED";
+            if (idx <= safeIdx) return "NOT_ANSWERED";
+            return "NOT_VISITED";
+          };
+
+          const secGroups: Array<{ key: string; title: string; items: Array<{ item: any; idx: number }> }> = [];
+          if (activeList.some((qItem: any) => qItem?.section || qItem?.part)) {
+            const mapSec = new Map<string, Array<{ item: any; idx: number }>>();
+            activeList.forEach((item: any, idx: number) => {
+              const sName = String(item?.section || item?.part || "सामान्य अध्ययन - भाग II");
+              if (!mapSec.has(sName)) mapSec.set(sName, []);
+              mapSec.get(sName)!.push({ item, idx });
+            });
+            mapSec.forEach((items, title) => secGroups.push({ key: title, title, items }));
+          } else {
+            secGroups.push({
+              key: "MAIN_SEC",
+              title: selSection || selSubExam || "प्रश्न सूची (All Questions)",
+              items: activeList.map((item: any, idx: number) => ({ item, idx })),
+            });
+          }
+
+          const countStats = (arr: Array<{ item: any; idx: number }>) => {
+            let marked = 0, attempted = 0, notAns = 0, notVis = 0;
+            arr.forEach(({ idx }) => {
+              const st = getQStatus(idx);
+              if (st === "MARKED" || st === "ANS_MARKED") marked++;
+              else if (st === "ATTEMPTED") attempted++;
+              else if (st === "NOT_ANSWERED") notAns++;
+              else notVis++;
+            });
+            return { marked, attempted, notAns, notVis };
+          };
+
+          const getTcsShape = (status: string) => {
+            if (status === "MARKED" || status === "ANS_MARKED") return "rounded-full bg-[#6d28d9] text-white border border-[#5b21b6]";
+            if (status === "ATTEMPTED") return "rounded-t-[14px] rounded-b-[3px] bg-[#16a34a] text-white border border-[#15803d]";
+            if (status === "NOT_ANSWERED") return "rounded-b-[14px] rounded-t-[3px] bg-[#dc2626] text-white border border-[#b91c1c]";
+            return "rounded-[4px] bg-slate-100 border border-slate-300 text-slate-800 hover:bg-slate-200";
+          };
+
+          const switchTab = (tab: "GRID" | "LIST") => {
+            try { localStorage.setItem("cb_palette_tab", tab); } catch {}
+            const g = document.getElementById("cb_pal_grid_wrap");
+            const l = document.getElementById("cb_pal_list_wrap");
+            const bg = document.getElementById("cb_pal_tab_grid");
+            const bl = document.getElementById("cb_pal_tab_list");
+            if (g && l && bg && bl) {
+              g.style.display = tab === "GRID" ? "block" : "none";
+              l.style.display = tab === "LIST" ? "block" : "none";
+              bg.className = tab === "GRID" ? "py-3 text-sm font-extrabold text-slate-900 border-b-2 border-slate-900" : "py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent";
+              bl.className = tab === "LIST" ? "py-3 text-sm font-extrabold text-slate-900 border-b-2 border-slate-900" : "py-3 text-sm font-semibold text-slate-500 border-b-2 border-transparent";
+            }
+          };
+
+          return (
+            <div onClick={closePal} className="fixed inset-0 z-50 bg-black/55 flex justify-end">
+              <div onClick={(e) => e.stopPropagation()} className="w-[82%] max-w-[340px] bg-white h-full shadow-2xl flex flex-col">
+                <div className="grid grid-cols-2 border-b border-slate-200 bg-white pt-1 shrink-0">
+                  <button type="button" id="cb_pal_tab_grid" onClick={() => switchTab("GRID")} className={`py-3 text-sm ${savedTab === "GRID" ? "font-extrabold text-slate-900 border-b-2 border-slate-900" : "font-semibold text-slate-500 border-b-2 border-transparent"}`}>Grid View</button>
+                  <button type="button" id="cb_pal_tab_list" onClick={() => switchTab("LIST")} className={`py-3 text-sm ${savedTab === "LIST" ? "font-extrabold text-slate-900 border-b-2 border-slate-900" : "font-semibold text-slate-500 border-b-2 border-transparent"}`}>List View</button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <button type="button" onClick={() => { closePal(); setInExam(false); }} className="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-indigo-600">
+                      <span className="w-5 h-5 rounded-full border border-slate-700 text-[11px] font-black flex items-center justify-center">i</span>
+                      <span>View Instructions</span>
+                    </button>
+                    <button type="button" onClick={closePal} className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-xs flex items-center justify-center">✕</button>
                   </div>
-                </div>
-                <span className="px-2 py-1 rounded bg-amber-400 text-slate-950 text-[10px] font-black">
-                  Q.{safeIdx + 1}
-                </span>
-              </div>
 
-              <div className="px-3 py-2.5 bg-slate-50 border-b border-slate-200 grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-700">
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-t-lg rounded-b-[2px] bg-emerald-600 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
-                    {attemptedCount}
-                  </span>
-                  <span>Answered</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-b-lg rounded-t-[2px] bg-rose-600 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
-                    {Math.max(0, safeIdx + 1 - attemptedCount)}
-                  </span>
-                  <span>Not Answered</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-purple-600 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
-                    {bookmarkedQs.length}
-                  </span>
-                  <span>Marked for Review</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded bg-white border border-slate-300 text-slate-700 text-[9px] font-black flex items-center justify-center">
-                    {Math.max(0, activeList.length - Math.max(safeIdx + 1, attemptedCount))}
-                  </span>
-                  <span>Not Visited</span>
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-3 space-y-4">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
-                      Choose a Question (1 – {activeList.length})
-                    </span>
-                    <span className="text-[10px] font-bold text-indigo-600">CBT Grid</span>
+                  <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-[11px] font-semibold text-slate-700 pb-2 border-b border-slate-100">
+                    <div className="flex items-center gap-1.5"><span className="w-5 h-5 rounded-t-[8px] rounded-b-[2px] bg-[#16a34a] text-white text-[9px] font-black flex items-center justify-center">✓</span><span>Answered</span></div>
+                    <div className="flex items-center gap-1.5"><span className="w-5 h-5 rounded-b-[8px] rounded-t-[2px] bg-[#dc2626] text-white text-[9px] font-black flex items-center justify-center">!</span><span>Not Answered</span></div>
+                    <div className="flex items-center gap-1.5"><span className="w-5 h-5 rounded-full bg-[#6d28d9] text-white text-[9px] font-black flex items-center justify-center">★</span><span>Marked</span></div>
+                    <div className="flex items-center gap-1.5"><span className="w-5 h-5 rounded-[4px] bg-slate-100 border border-slate-300 text-slate-700 text-[9px] font-black flex items-center justify-center">0</span><span>Not Visited</span></div>
                   </div>
-                  <div className="grid grid-cols-5 gap-2 p-2.5 bg-slate-100/80 rounded-xl border border-slate-200">
-                    {activeList.map((_: any, idx: number) => {
-                      const isAns = ans[idx] !== undefined;
-                      const isMarked = bookmarkedQs.includes(idx);
-                      const isVisitedUnans = !isAns && idx <= safeIdx;
-                      const isCur = idx === safeIdx;
 
-                      let cbtShapeCls = "rounded bg-white border border-slate-300 text-slate-700 hover:bg-slate-50";
-                      if (isAns && isMarked) {
-                        cbtShapeCls = "rounded-full bg-purple-600 text-white border border-purple-700 shadow-xs";
-                      } else if (isMarked) {
-                        cbtShapeCls = "rounded-full bg-purple-600 text-white border border-purple-700 shadow-xs";
-                      } else if (isAns) {
-                        cbtShapeCls = "rounded-t-xl rounded-b-[3px] bg-emerald-600 text-white border border-emerald-700 shadow-xs";
-                      } else if (isVisitedUnans) {
-                        cbtShapeCls = "rounded-b-xl rounded-t-[3px] bg-rose-600 text-white border border-rose-700 shadow-xs";
-                      }
-
+                  <div id="cb_pal_grid_wrap" style={{ display: savedTab === "GRID" ? "block" : "none" }} className="space-y-3.5">
+                    {secGroups.map((sec, sIdx) => {
+                      const st = countStats(sec.items);
+                      const isOpen = savedSec === "ALL" ? sIdx === secGroups.length - 1 : savedSec === sec.key;
                       return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => { setQIdx(idx); setQSec(0); setShowPalette(false); }}
-                          className={`relative h-9 text-xs font-extrabold flex items-center justify-center transition ${cbtShapeCls} ${
-                            isCur ? "ring-2 ring-amber-400 ring-offset-1 scale-105" : ""
-                          }`}
-                        >
-                          {idx + 1}
-                          {isAns && isMarked && (
-                            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-white" />
-                          )}
-                        </button>
+                        <div key={sec.key} className="space-y-2 border-b border-slate-100 pb-2.5">
+                          <button type="button" onClick={() => { const el = document.getElementById(`cb_sec_grid_${sIdx}`); if (el) { const next = el.style.display === "none"; el.style.display = next ? "grid" : "none"; try { localStorage.setItem("cb_palette_sec", next ? sec.key : "NONE"); } catch {} } }} className="w-full flex items-center justify-between text-left py-1">
+                            <span className="font-extrabold text-xs text-slate-900">{sec.title}</span>
+                            <span className="text-slate-400 text-xs font-bold">⌄</span>
+                          </button>
+                          <div className="flex items-center gap-3 text-[11px] font-extrabold text-slate-700">
+                            <span className="w-4 h-4 rounded-t-[5px] rounded-b-[1px] bg-[#16a34a] text-white text-[9px] flex items-center justify-center">{st.attempted}</span>
+                            <span className="w-4 h-4 rounded-b-[5px] rounded-t-[1px] bg-[#dc2626] text-white text-[9px] flex items-center justify-center">{st.notAns}</span>
+                            <span className="w-4 h-4 rounded-full bg-[#6d28d9] text-white text-[9px] flex items-center justify-center">{st.marked}</span>
+                            <span className="w-4 h-4 rounded-[3px] bg-slate-100 border border-slate-300 text-slate-700 text-[9px] flex items-center justify-center">{st.notVis}</span>
+                          </div>
+                          <div id={`cb_sec_grid_${sIdx}`} style={{ display: isOpen ? "grid" : "none" }} className="grid grid-cols-5 gap-2 pt-1.5">
+                            {sec.items.map(({ idx }) => {
+                              const status = getQStatus(idx);
+                              return (
+                                <button key={idx} type="button" onClick={() => { setQIdx(idx); setQSec(0); closePal(); }} className={`relative h-8 text-xs font-extrabold flex items-center justify-center transition ${getTcsShape(status)} ${idx === safeIdx ? "ring-2 ring-amber-400 ring-offset-1 scale-105" : ""}`}>
+                                  {idx + 1}
+                                  {status === "ANS_MARKED" && <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#16a34a] border border-white" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
-                </div>
 
-                <div className="border-t border-slate-200 pt-3">
-                  <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">
-                    Questions List View
-                  </div>
-                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-                    {activeList.map((item: any, idx: number) => {
-                      const isAns = ans[idx] !== undefined;
-                      const isMarked = bookmarkedQs.includes(idx);
-                      const isVisitedUnans = !isAns && idx <= safeIdx;
-                      let badgeCls = "rounded bg-slate-100 border border-slate-300 text-slate-700";
-                      if (isMarked) badgeCls = "rounded-full bg-purple-600 text-white";
-                      else if (isAns) badgeCls = "rounded-t-lg rounded-b-[2px] bg-emerald-600 text-white";
-                      else if (isVisitedUnans) badgeCls = "rounded-b-lg rounded-t-[2px] bg-rose-600 text-white";
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => { setQIdx(idx); setQSec(0); setShowPalette(false); }}
-                          className="w-full text-left px-3 py-2.5 flex items-start gap-2.5 hover:bg-slate-50 transition"
-                        >
-                          <span className={`w-6 h-6 text-[11px] font-extrabold flex items-center justify-center shrink-0 ${badgeCls}`}>
-                            {idx + 1}
-                          </span>
-                          <span className="text-xs text-slate-700 line-clamp-2 leading-relaxed">
-                            {renderBilingualQ(item)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+                  <div id="cb_pal_list_wrap" style={{ display: savedTab === "LIST" ? "block" : "none" }} className="space-y-3.5">
+                    {secGroups.map((sec, sIdx) => {
+                      const st = countStats(sec.items);
 
         {reportOpen && (
           <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
