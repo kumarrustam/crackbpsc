@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react"; 
+import confetti from "canvas-confetti";
 import WeakAreasPlayerModal from "./WeakAreasPro"; 
 import WeakAreasAdminStudio from "./WeakAreasAdminStudio";
 import FlipCurrentAffairsStudio from "./FlipCurrentAffairsStudio";
@@ -1428,57 +1429,27 @@ useEffect(() => {
       const estRank = Math.max(1, Math.round(((100 - percentile) / 100) * estAspirants));
       const myCutoffMarks = Number(((myCatObj.pct / 100) * maxTotalMarks).toFixed(2));
       const isQualified = numScore >= myCutoffMarks;
-
       return (
-        <div className="min-h-screen bg-slate-100 text-slate-900 pb-10 relative">
-          
-      {showConfetti && (
-        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
-          <style>{`
-            @keyframes cbTelegramRibbon {
-              0% {
-                transform: translate(0px, 0px) rotate(0deg) scale(0.4);
-                opacity: 1;
-              }
-              38% {
-                transform: translate(var(--tx-peak), var(--ty-peak)) rotate(260deg) scale(1.05);
-                opacity: 1;
-              }
-              100% {
-                transform: translate(var(--tx-end), var(--ty-end)) rotate(720deg) scale(0.95);
-                opacity: 0;
-              }
-            }
-          `}</style>
-          {Array.from({ length: 56 }).map((_, idx) => {
-            const colors = ["#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#007aff", "#af52de", "#ff2d55", "#00c7be"];
-            const angle = ((idx * 360) / 56) * (Math.PI / 180);
-            const spread = 85 + (idx % 6) * 28;
-            const txPeak = Math.round(Math.cos(angle) * spread);
-            const tyPeak = Math.round(Math.sin(angle) * spread - 170);
-            const txEnd = Math.round(txPeak * 1.45);
-            const tyEnd = Math.round(tyPeak + 340);
-            return (
-              <span
-                key={idx}
-                style={
-                  {
-                    left: "50%",
-                    top: "48%",
-                    backgroundColor: colors[idx % colors.length],
-                    "--tx-peak": `${txPeak}px`,
-                    "--ty-peak": `${tyPeak}px`,
-                    "--tx-end": `${txEnd}px`,
-                    "--ty-end": `${tyEnd}px`,
-                    animation: `cbTelegramRibbon 2s cubic-bezier(0.16, 1, 0.3, 1) ${(idx % 5) * 0.03}s forwards`,
-                  } as React.CSSProperties
-                }
-                className="absolute w-2.5 h-5 rounded-[2px] shadow-sm"
-              />
-            );
-          })}
-        </div>
-      )}
+        <div className="min-h-screen bg-slate-100 text-slate-900 pb-10 relative">    
+      {showConfetti && (() => {
+        if (typeof window !== "undefined" && !(window as any).__cbConfettiFired) {
+          (window as any).__cbConfettiFired = true;
+          confetti({
+            particleCount: 110,
+            spread: 85,
+            startVelocity: 50,
+            gravity: 1.05,
+            scalar: 1.15,
+            ticks: 135,
+            shapes: ["square"],
+            origin: { x: 0.5, y: 0.55 },
+          });
+          setTimeout(() => {
+            (window as any).__cbConfettiFired = false;
+          }, 2100);
+        }
+        return null;
+      })()}
 
           <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
             <div className="flex items-center gap-3">
