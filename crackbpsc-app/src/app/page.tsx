@@ -1312,10 +1312,10 @@ useEffect(() => {
                 </ul>
               </div>
             </div>
-          </div>
+          </div>         
+        <div className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-4 py-3 shadow-lg">
 
-          <div className="bg-white border-t border-slate-200 px-4 py-3 sticky bottom-0">
-            <div className="max-w-2xl mx-auto">
+           <div className="max-w-2xl mx-auto">
               <button
                 type="button"
                 onClick={() => setDrillStep(7)}
@@ -1331,8 +1331,9 @@ useEffect(() => {
 
     if (drillStep === 7) {
       return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
-          <div>
+        
+      <div className="fixed inset-0 z-20 bg-slate-50 text-slate-900 flex flex-col overflow-hidden">
+        <div className="shrink-0">
             <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
               <div className="flex items-center gap-3">
                 <button
@@ -1350,9 +1351,8 @@ useEffect(() => {
               <span className="px-2.5 py-1 rounded bg-white/10 text-[11px] font-bold">
                 {isBiharExam ? "Bihar Universal" : "Central Universal"}
               </span>
-            </div>
-
-            <div className="max-w-2xl mx-auto p-4 space-y-4">
+            </div>            
+        <div className="flex-1 overflow-y-auto w-full max-w-2xl mx-auto p-4 pb-24 flex flex-col justify-center">
               <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                 <div>
                   <div className="text-sm font-extrabold text-slate-900">
@@ -1364,7 +1364,6 @@ useEffect(() => {
                       : "केंद्रीय परीक्षाओं के यूनिवर्सल मानक (General, EWS, OBC-NCL, SC, ST, PwBD) — इसी आधार पर आपका कट-ऑफ व रैंक बनेगा।"}
                   </div>
                 </div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   {categoryOptions.map((cat) => {
                     const isAct = activeCategoryCode === cat.code;
@@ -1391,9 +1390,8 @@ useEffect(() => {
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="bg-white border-t border-slate-200 px-4 py-3 sticky bottom-0">
+          </div>          
+        <div className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-4 py-3 shadow-lg">
             <div className="max-w-2xl mx-auto flex gap-2.5">
               <button
                 type="button"
@@ -1413,9 +1411,7 @@ useEffect(() => {
           </div>
         </div>
       );
-    }
-
-  
+    }  
     if (submitted) {
       const maxTotalMarks = activeList.length * boardSpec.pos;
       const numScore = parseFloat(score) || 0;
@@ -1675,9 +1671,9 @@ useEffect(() => {
       setInExam(false);
     };
 
-    return (
-      <div className="min-h-screen bg-white text-slate-900 flex flex-col select-none">
-        <div className="sticky top-0 z-30 bg-white shadow-sm">
+    return (      
+      <div className="fixed inset-0 z-20 bg-white text-slate-900 flex flex-col select-none overflow-hidden">
+        <div className="shrink-0 z-30 bg-white shadow-sm">
           <div className="bg-[#1e2530] text-white px-3.5 py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -1745,8 +1741,8 @@ useEffect(() => {
                 </button>
               );
             })}
-          </div>     
-        <div className="max-w-3xl mx-auto px-4 py-4 pb-28 space-y-4">
+          </div>          
+        <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto px-4 py-4 pb-28 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">
@@ -2037,13 +2033,32 @@ useEffect(() => {
                 </div>
 
                 <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                    <button type="button" onClick={() => { closePal(); setInExam(false); }} className="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-indigo-600">
-                      <span className="w-5 h-5 rounded-full border border-slate-700 text-[11px] font-black flex items-center justify-center">i</span>
-                      <span>View Instructions</span>
-                    </button>
-                    <button type="button" onClick={closePal} className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-xs flex items-center justify-center">✕</button>
+                  
+                  <div className="space-y-2 pb-2 border-b border-slate-200">
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const box = document.getElementById("cb_pal_inst_box");
+                          if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+                        }}
+                        className="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-indigo-600"
+                      >
+                        <span className="w-5 h-5 rounded-full border border-slate-700 text-[11px] font-black flex items-center justify-center">i</span>
+                        <span>View Instructions</span>
+                      </button>
+                      <button type="button" onClick={closePal} className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-xs flex items-center justify-center">✕</button>
+                    </div>
+                    <div id="cb_pal_inst_box" style={{ display: "none" }} className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-[11px] text-slate-700 space-y-1 leading-relaxed">
+                      <div className="font-extrabold text-slate-900">📋 परीक्षा के नियम एवं निर्देश (Instructions):</div>
+                      <div>• कुल प्रश्न: <b>{activeList.length}</b> | सही उत्तर पर अंक: <b>+{posMark}</b></div>
+                      <div>• नेगेटिव मार्किंग: <b>{negMark > 0 ? `-${negMark}` : "कोई नहीं (No Negative)"}</b></div>
+                      <div>• प्रश्न पर उत्तर चुनते ही अगला प्रश्न खुलेगा; नीचे बार से <b>Prev / Clear / Pause</b> कर सकते हैं।</div>
+                      <div>• सभी प्रश्न हल करने के बाद नीचे <b>SUBMIT TEST</b> दबाएं।</div>
+                    </div>
                   </div>
+
+
 
                   <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-[11px] font-semibold text-slate-700 pb-2 border-b border-slate-100">
                     <div className="flex items-center gap-1.5"><span className="w-5 h-5 rounded-t-[8px] rounded-b-[2px] bg-[#16a34a] text-white text-[9px] font-black flex items-center justify-center">✓</span><span>Answered</span></div>
