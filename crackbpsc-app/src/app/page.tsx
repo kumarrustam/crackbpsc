@@ -1820,97 +1820,146 @@ useEffect(() => {
           </button>
           <button
             type="button"
-            onClick={() => setIsPaused(true)}     
-
-  }
-    if (submitted) {
-      return (
-        <div className="min-h-screen bg-slate-100 text-slate-900 pb-10">
-          <div className="bg-[#1e2530] text-white px-4 py-3 flex items-center justify-between shadow">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold"
-              >
-                ←
-              </button>
-              <div>
-                <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>
-                <div className="text-[11px] text-slate-300">{selSection} • Result Summary</div>
-              </div>
-            </div>
+          
+   
+            onClick={() => setIsPaused(true)}
+            className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-300"
+          >
+            ⏸ Pause / Resume Later
+          </button>
+          {safeIdx + 1 < activeList.length ? (
             <button
               type="button"
-              onClick={() => { setSubmitted(false); setSolMode(false); setInExam(false); }}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"
+              onClick={() => { setQIdx(safeIdx + 1); setQSec(0); }}
+              className="px-4 py-1.5 rounded text-xs font-bold text-white hover:bg-white/10"
             >
-              Done
+              Next →
             </button>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFinalSubmit}
+              className="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"
+            >
+              Submit Test ✓
+            </button>
+          )}
+        </div>
 
-          <div className="max-w-3xl mx-auto p-4 space-y-4">
-            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Score</div>
-              <div className="text-3xl font-black text-indigo-600">{score}</div>
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-xs font-bold">
-                <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">Correct: {right}</div>
-                <div className="p-2.5 rounded-xl bg-rose-50 text-rose-700">Incorrect: {wrong}</div>
-                <div className="p-2.5 rounded-xl bg-slate-100 text-slate-700">Skipped: {skipped}</div>
+        {isPaused && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-4">
+              <div className="space-y-1">
+                <div className="text-base font-extrabold text-slate-900">परीक्षा रोकें (Pause Exam)?</div>
+                <div className="text-xs text-slate-600">
+                  आपने अब तक <b>{attemptedCount}/{activeList.length}</b> प्रश्न हल किए हैं। आप इसे सुरक्षित रखकर बाद में यहीं से जारी (Resume) रख सकते हैं।
+                </div>
+              </div>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={handlePauseAndSave}
+                  className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm"
+                >
+                  ⏸ Pause & Save for Resume (बाहर निकलें)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPaused(false)}
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+                >
+                  ▶ Continue Exam (परीक्षा जारी रखें)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setIsPaused(false); setInExam(false); }}
+                  className="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50"
+                >
+                  ✕ Exit Without Saving
+                </button>
               </div>
             </div>
+          </div>
+        )}
 
-            <div className="space-y-3">
-              {activeList.map((item: any, idx: number) => {
-                const userPick = ans[idx];
-                const isRight = userPick === item.correct;
-                const optsArr = Array.isArray(item.opts) ? item.opts : [];
-                return (
-                  <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-slate-700">Q.{idx + 1}</span>
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${userPick === undefined ? "bg-slate-100 text-slate-600" : isRight ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
-                        {userPick === undefined ? "Skipped" : isRight ? "Correct (+)" : "Incorrect (-)"}
+        {showPalette && (
+          <div className="fixed inset-0 z-50 bg-black/45 flex justify-end">
+            <div className="w-80 sm:w-96 bg-white h-full shadow-2xl flex flex-col">
+              <div className="px-4 py-3 border-b border-slate-200 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowPalette(false)}
+                  className="text-slate-600 hover:text-slate-900 font-bold text-base"
+                >
+                  ✕
+                </button>
+                <span className="font-bold text-sm text-slate-900">Questions List</span>
+              </div>
+              <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-600">
+                <span>Correct <strong className="text-emerald-600">{right}</strong></span>
+                <span>Incorrect <strong className="text-rose-600">{wrong}</strong></span>
+                <span>Skipped <strong className="text-slate-800">{skipped}</strong></span>
+              </div>
+              <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+                {activeList.map((item: any, idx: number) => {
+                  const isAns = ans[idx] !== undefined;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => { setQIdx(idx); setQSec(0); setShowPalette(false); }}
+                      className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-slate-50 transition ${idx === safeIdx ? "bg-indigo-50/60" : ""}`}
+                    >
+                      <span className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                        isAns ? "bg-emerald-500 text-white" : "bg-slate-100 border border-slate-300 text-slate-700"
+                      }`}>
+                        {idx + 1}
                       </span>
-                    </div>
-                    <div className="text-sm font-semibold text-slate-900 whitespace-pre-line">{getQText(item)}</div>
-                    <div className="space-y-1.5">
-                      {optsArr.map((op: any, oi: number) => {
-                        const isCorr = oi === item.correct;
-                        const isChosen = oi === userPick;
-                        return (
-                          <div
-                            key={oi}
-                            className={`px-3 py-2 rounded-lg border text-xs font-medium ${
-                              isCorr
-                                ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold"
-                                : isChosen
-                                ? "bg-rose-50 border-rose-400 text-rose-900"
-                                : "bg-white border-slate-200 text-slate-700"
-                            }`}
-                          >
-                            {oi + 1}. {getOptText(op)}
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {(item.exp || item.explanation) && (
-                      <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-800">
-                        <span className="font-bold text-sky-800">व्याख्या: </span>
-                        {item.exp || item.explanation}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      <span className="text-xs text-slate-700 line-clamp-2 leading-relaxed">{renderBilingualQ(item)}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
-      );
-    }
-
-    
-                  
+        )}
+        {reportOpen && (
+          <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+            <div className="w-full max-w-sm bg-white rounded-xl shadow-2xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <span className="font-bold text-sm text-slate-900">Report Question!</span>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(false)}
+                  className="text-slate-500 hover:text-slate-800 font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="divide-y divide-slate-100 max-h-[65vh] overflow-y-auto">
+                {reportReasons.map((reason, rIdx) => (
+                  <button
+                    key={rIdx}
+                    type="button"
+                    onClick={() => {
+                      setQReports([
+                        { id: Date.now(), qText: renderBilingualQ(q), reason, exam: selSubExam },
+                        ...qReports,
+                      ]);
+                      setReportOpen(false);
+                    }}
+                    className="w-full px-4 py-3 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between"
+                  >
+                    <span>{reason}</span>
+                    <span className="text-slate-400">⚠</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );                  
   }
   const activeDaysText = isUnlimited ? "Unlimited" : adDayCount + " Days";
   return (
