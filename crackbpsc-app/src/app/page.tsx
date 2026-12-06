@@ -350,7 +350,16 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   typeof window !== "undefined" ? (sessionStorage.getItem("cb_bottomTab") || "HOME") : "HOME"
   );
   const [mistakeReviewOpen, setMistakeReviewOpen] = useState(false);
-  const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");
+  const [testSeriesFilter, setTestSeriesFilter] = useState<"ALL" | "FREE" | "PRO">("ALL");  
+  const [passBannerTitle, setPassBannerTitle] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_title") || "CrackBPSC Pro Pass — सभी टेस्ट व नोट्स अनलॉक करें" : "CrackBPSC Pro Pass — सभी टेस्ट व नोट्स अनलॉक करें"));
+  const [passBannerPrice, setPassBannerPrice] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_price") || "₹199 / 1 वर्ष" : "₹199 / 1 वर्ष"));
+  const [showPassBanner, setShowPassBanner] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_show") !== "false" : true));
+  const [proSectionsMap, setProSectionsMap] = useState<Record<string, boolean>>(() => {
+    if (typeof window !== "undefined") {
+      try { const s = localStorage.getItem("cb_pro_sections_v1"); if (s) return JSON.parse(s); } catch {}
+    }
+    return {};
+  });
   const [activeSyllabusSubject, setActiveSyllabusSubject] = useState<string>("ALL_MOCKS");
   const [weakDrawerOpen, setWeakDrawerOpen] = useState<boolean>(false);
   const [caPeriod, setCaPeriod] = useState<string>("DAILY");
@@ -4640,10 +4649,78 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               <button type="button" onClick={() => setAdminStudioTab("LIVE")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "LIVE" ? "bg-rose-600 text-white" : "text-slate-400 hover:text-white")}>🔴 Live Test</button>
               <button type="button" onClick={() => setAdminStudioTab("ALERTS")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "ALERTS" ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>📢 Job Alerts ({jobAlerts.length})</button>
               <button type="button" onClick={() => setAdminStudioTab("FLASH")} className={"px-3 py-1.5 rounded-lg transition " + (adminStudioTab === "FLASH" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white")}>🧠 Flashcards ({flashcardsList.length})</button>
-            
 <button type="button" onClick={() => setAdminStudioTab("EXAMS")} className={`px-3 py-1 rounded-lg font-bold text-xs ${adminStudioTab === "EXAMS" ? "bg-emerald-500 text-slate-950" : "text-slate-300"}`}>🎯 Exams Show/Hide</button>              
+              <button type="button" onClick={() => setAdminStudioTab("PASS")} className={`px-3 py-1 rounded-lg font-bold ${adminStudioTab === "PASS" ? "bg-amber-400 text-slate-950" : "text-slate-300"}`}>👑 PASS & PRO</button>
             </div>
-          </div>          
+          </div>            
+          {adminStudioTab === "PASS" && (
+            <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-amber-400/40">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-amber-300">👑 Pass पट्टी और Free / Pro एक्सेस कंट्रोल</span>
+                <span className="text-[10px] text-emerald-400">Auto-Saved</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  value={passBannerTitle}
+                  onChange={(e) => {
+                    setPassBannerTitle(e.target.value);
+                    localStorage.setItem("cb_pass_title", e.target.value);
+                  }}
+                  placeholder="Pass पट्टी शीर्षक (जैसे: CrackBPSC Pro Pass)"
+                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+                <input
+                  value={passBannerPrice}
+                  onChange={(e) => {
+                    setPassBannerPrice(e.target.value);
+                    localStorage.setItem("cb_pass_price", e.target.value);
+                  }}
+                  placeholder="कीमत (जैसे: ₹199 / वर्ष)"
+                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !showPassBanner;
+                    setShowPassBanner(next);
+                    localStorage.setItem("cb_pass_show", String(next));
+                  }}
+                  className={`px-3 py-1.5 rounded-lg font-extrabold ${showPassBanner ? "bg-emerald-500 text-slate-950" : "bg-rose-600 text-white"}`}
+                >
+                  {showPassBanner ? "✅ Pass पट्टी: चालू (ON)" : "🚫 Pass पट्टी: बंद (OFF)"}
+                </button>
+              </div>
+              <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                <div className="font-bold text-slate-300">परीक्षाओं को Free या Pro (लॉक) सेट करें ({selSubExam}):</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {examSections.map((sec) => {
+                    const key = `${selSubExam}__${sec}`;
+                    const isPro = proSectionsMap[key] === true;
+                    return (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => {
+                          const updated = { ...proSectionsMap, [key]: !isPro };
+                          setProSectionsMap(updated);
+                          localStorage.setItem("cb_pro_sections_v1", JSON.stringify(updated));
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-bold border ${
+                          isPro
+                            ? "bg-amber-500/20 border-amber-400 text-amber-300"
+                            : "bg-emerald-500/20 border-emerald-500 text-emerald-300"
+                        }`}
+                      >
+                        {isPro ? `👑 PRO: ${sec}` : `🆓 FREE: ${sec}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          
 {adminStudioTab === "EXAMS" && (
   <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-slate-800">
     <div className="font-bold text-emerald-300">🎯 सभी बोर्ड्स व परीक्षाओं को Show / Hide करें:</div>
