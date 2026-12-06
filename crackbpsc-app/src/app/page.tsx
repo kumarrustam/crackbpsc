@@ -1775,10 +1775,10 @@ useEffect(() => {
                     {isBiharExam ? "BPSC" : "UPSC"}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
-                    {q.sub || "PYQ"}
+                    {q.sub || "PYPs"}
                   </span>
                 </div>
-
+</div>
             <div className="space-y-2.5 pt-1">
               {optsList.map((o: any, idx: number) => {
                 const isSelected = ans[safeIdx] === idx;
