@@ -1461,8 +1461,8 @@ useEffect(() => {
                 ←
               </button>             
             <div>
-              <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>             
-              <div className="text-[11px] text-slate-300">{selCat || "BPSC"} • Scorecard</div>
+              <div className="font-bold text-sm">{selSubExam || "Test Scorecard"}</div>                         
+              <div className="text-[11px] text-slate-300">Category: {myCatObj.label}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -1518,14 +1518,39 @@ useEffect(() => {
                   <div className="text-[10px] font-bold text-emerald-600 uppercase">पर्सेंटाइल</div>
                   <div className="text-sm font-black text-emerald-700">{percentile}%</div>
                 </div>
-              </div>
+              </div>            
+            <div className="grid grid-cols-4 gap-1.5 text-xs font-bold text-center">
+              <button
+                type="button"
+                onClick={() => setSolMode(false)}
+                className={`p-2 rounded-lg transition ${!solMode ? "bg-indigo-600 text-white shadow-sm" : "bg-indigo-50 text-indigo-700"}`}
+              >
+                All: {activeList.length}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSolMode("CORRECT" as any)}
+                className={`p-2 rounded-lg transition ${(solMode as any) === "CORRECT" ? "bg-emerald-600 text-white shadow-sm" : "bg-emerald-50 text-emerald-700"}`}
+              >
+                Correct: {right}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSolMode("INCORRECT" as any)}
+                className={`p-2 rounded-lg transition ${(solMode as any) === "INCORRECT" ? "bg-rose-600 text-white shadow-sm" : "bg-rose-50 text-rose-700"}`}
+              >
+                Incorrect: {wrong}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSolMode("SKIPPED" as any)}
+                className={`p-2 rounded-lg transition ${(solMode as any) === "SKIPPED" ? "bg-slate-800 text-white shadow-sm" : "bg-slate-100 text-slate-700"}`}
+              >
+                Skipped: {skipped}
+              </button>
+            </div>
 
-              <div className="grid grid-cols-3 gap-2 text-xs font-bold text-center">
-                <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">Correct: {right} (+{posTotal})</div>
-                <div className="p-2 rounded-lg bg-rose-50 text-rose-700">Incorrect: {wrong} (-{negTotal.toFixed(2)})</div>
-                <div className="p-2 rounded-lg bg-slate-100 text-slate-700">
-                  Skipped: {skipped}{unattemptedPenaltyCount > 0 ? ` (${unattemptedPenaltyCount} Blank Pen.)` : ""}
-                </div>
+
               </div>
             </div>
 
@@ -1565,13 +1590,16 @@ useEffect(() => {
                 })}
               </div>
             </div>
-
-            <div className="space-y-3">
-              {activeList.map((item: any, idx: number) => {
-                const userPick = ans[idx];
-                const isRight = userPick === item.correct;
-                const optsArr = Array.isArray(item.opts) ? item.opts : [];
-                return (
+            <div className="space-y-3">           
+          {activeList.map((item: any, idx: number) => {
+            const userPick = ans[idx];
+            const isRight = userPick === item.correct;
+            const filterTab = solMode as any;
+            if (filterTab === "CORRECT" && (userPick === undefined || !isRight)) return null;
+            if (filterTab === "INCORRECT" && (userPick === undefined || isRight)) return null;
+            if (filterTab === "SKIPPED" && userPick !== undefined) return null;
+            const optsArr = Array.isArray(item.opts) ? item.opts : [];
+            return (              
                   <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-slate-700">Q.{idx + 1}</span>
@@ -1656,12 +1684,11 @@ useEffect(() => {
               </button>
               <div className="min-w-0">
                 <div className="font-bold text-sm truncate">{selSubExam || "Practice Test"}</div>
-                <div className="text-[11px] text-slate-300 font-semibold">
-                  {attemptedCount}/{activeList.length} • Cat: {activeCategoryCode}
+                <div className="text-[11px] text-slate-300 font-semibold">               
+                {attemptedCount}/{activeList.length} Attempted
                 </div>
               </div>
             </div>
-
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
