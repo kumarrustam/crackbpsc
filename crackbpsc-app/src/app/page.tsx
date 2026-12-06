@@ -355,6 +355,155 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [passBannerPrice, setPassBannerPrice] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_price") || "₹199 / 1 वर्ष" : "₹199 / 1 वर्ष"));
   const [showPassBanner, setShowPassBanner] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_pass_show") !== "false" : true));
   const [proSectionsMap, setProSectionsMap] = useState<Record<string, boolean>>(() => {
+    
+  const PASS_31_THEMES = [
+    "from-amber-500 via-orange-600 to-rose-600",
+    "from-indigo-600 via-blue-700 to-cyan-600",
+    "from-emerald-600 via-teal-600 to-cyan-700",
+    "from-rose-600 via-pink-600 to-purple-700",
+    "from-purple-700 via-violet-600 to-indigo-700",
+    "from-cyan-600 via-sky-600 to-blue-700",
+    "from-orange-500 via-red-600 to-rose-700",
+    "from-fuchsia-600 via-purple-600 to-indigo-700",
+    "from-teal-600 via-emerald-600 to-green-700",
+    "from-slate-800 via-indigo-900 to-purple-900",
+    "from-pink-600 via-rose-600 to-amber-600",
+    "from-blue-700 via-indigo-600 to-violet-700",
+    "from-amber-600 via-yellow-600 to-orange-700",
+    "from-emerald-700 via-green-600 to-teal-600",
+    "from-red-600 via-rose-600 to-pink-700",
+    "from-violet-700 via-purple-700 to-fuchsia-700",
+    "from-sky-600 via-cyan-600 to-teal-700",
+    "from-orange-600 via-amber-600 to-yellow-600",
+    "from-indigo-700 via-purple-600 to-pink-600",
+    "from-teal-700 via-cyan-700 to-sky-700",
+    "from-rose-700 via-red-600 to-orange-600",
+    "from-blue-600 via-sky-600 to-indigo-700",
+    "from-green-600 via-emerald-600 to-teal-700",
+    "from-purple-600 via-fuchsia-600 to-rose-600",
+    "from-amber-700 via-orange-600 to-red-600",
+    "from-cyan-700 via-blue-700 to-indigo-800",
+    "from-pink-700 via-purple-700 to-indigo-800",
+    "from-emerald-600 via-lime-600 to-green-700",
+    "from-rose-600 via-orange-500 to-amber-600",
+    "from-indigo-800 via-blue-800 to-cyan-700",
+    "from-slate-900 via-amber-700 to-orange-600",
+  ];
+
+  const PASS_100_TAGS = [
+    { text: "🔥 HOT", color: "bg-rose-600 text-white" },
+    { text: "⭐ RECOMMENDED", color: "bg-emerald-600 text-white" },
+    { text: "👑 PREMIUM", color: "bg-amber-400 text-slate-950" },
+    { text: "💎 VIP", color: "bg-indigo-600 text-white" },
+    { text: "🎯 TOP CHOICE", color: "bg-orange-600 text-white" },
+    { text: "🚀 BEST VALUE", color: "bg-teal-600 text-white" },
+    { text: "✨ EXCLUSIVE", color: "bg-fuchsia-600 text-white" },
+    { text: "🏆 #1 RATED", color: "bg-yellow-400 text-slate-950" },
+    { text: "🌟 POPULAR", color: "bg-sky-600 text-white" },
+    { text: "💫 TRENDING", color: "bg-pink-600 text-white" },
+    { text: "🥇 TOPPER PICK", color: "bg-amber-500 text-slate-950" },
+    { text: "🎖️ ELITE", color: "bg-purple-700 text-white" },
+    { text: "🏅 VERIFIED", color: "bg-green-600 text-white" },
+    { text: "💡 SMART PICK", color: "bg-cyan-600 text-white" },
+    { text: "⚡ SUPER HIT", color: "bg-red-600 text-white" },
+    { text: "💥 MEGA HIT", color: "bg-rose-700 text-white" },
+    { text: "🌈 FEATURED", color: "bg-violet-600 text-white" },
+    { text: "🔮 SPECIAL", color: "bg-indigo-700 text-white" },
+    { text: "🎀 CURATED", color: "bg-pink-700 text-white" },
+    { text: "🏵️ GOLD PASS", color: "bg-yellow-500 text-slate-950" },
+    { text: "⚡ FLASH DEAL", color: "bg-amber-400 text-slate-950" },
+    { text: "⏳ LIMITED", color: "bg-orange-700 text-white" },
+    { text: "🚨 LAST CHANCE", color: "bg-red-700 text-white" },
+    { text: "🎁 BONUS", color: "bg-emerald-700 text-white" },
+    { text: "🎉 OFFER", color: "bg-fuchsia-700 text-white" },
+    { text: "💸 SAVER", color: "bg-teal-700 text-white" },
+    { text: "🏷️ DEAL", color: "bg-blue-600 text-white" },
+    { text: "🔥 HOT DEAL", color: "bg-rose-600 text-white" },
+    { text: "🎊 FESTIVE", color: "bg-orange-500 text-white" },
+    { text: "⏰ ENDING SOON", color: "bg-red-600 text-white" },
+    { text: "💥 MEGA DEAL", color: "bg-purple-600 text-white" },
+    { text: "🎈 SURPRISE", color: "bg-pink-500 text-white" },
+    { text: "💎 STEAL DEAL", color: "bg-cyan-700 text-white" },
+    { text: "⚡ INSTANT", color: "bg-sky-700 text-white" },
+    { text: "🌟 EARLY BIRD", color: "bg-amber-500 text-slate-950" },
+    { text: "🎯 BEST DEAL", color: "bg-emerald-600 text-white" },
+    { text: "🛍️ VALUE PACK", color: "bg-indigo-600 text-white" },
+    { text: "💰 MAX SAVE", color: "bg-green-700 text-white" },
+    { text: "🔥 TODAY ONLY", color: "bg-rose-700 text-white" },
+    { text: "✨ NEW OFFER", color: "bg-violet-700 text-white" },
+    { text: "🎓 EXAM READY", color: "bg-blue-700 text-white" },
+    { text: "📚 ALL TESTS", color: "bg-indigo-700 text-white" },
+    { text: "📝 FULL MOCK", color: "bg-teal-700 text-white" },
+    { text: "🧠 AI POWERED", color: "bg-purple-700 text-white" },
+    { text: "📈 RANK BOOST", color: "bg-emerald-600 text-white" },
+    { text: "🎯 TARGET 100%", color: "bg-rose-600 text-white" },
+    { text: "🛡️ EXAM SHIELD", color: "bg-slate-800 text-amber-300" },
+    { text: "🔑 FULL UNLOCK", color: "bg-amber-400 text-slate-950" },
+    { text: "🔓 PRO ACCESS", color: "bg-cyan-600 text-white" },
+    { text: "📖 PYQ MASTER", color: "bg-orange-600 text-white" },
+    { text: "⚡ QUICK PREP", color: "bg-sky-600 text-white" },
+    { text: "🏆 SELECTION", color: "bg-yellow-400 text-slate-950" },
+    { text: "🧭 EXAM GUIDE", color: "bg-teal-600 text-white" },
+    { text: "📊 LIVE RANK", color: "bg-indigo-600 text-white" },
+    { text: "🎓 TOPPERS", color: "bg-fuchsia-600 text-white" },
+    { text: "💪 BOOSTER", color: "bg-red-600 text-white" },
+    { text: "🔬 DEEP STUDY", color: "bg-blue-800 text-white" },
+    { text: "🏅 MERIT", color: "bg-amber-500 text-slate-950" },
+    { text: "🚀 FAST TRACK", color: "bg-violet-600 text-white" },
+    { text: "📘 COMPLETE", color: "bg-sky-700 text-white" },
+    { text: "✅ TRUSTED", color: "bg-emerald-600 text-white" },
+    { text: "🛡️ 100% SAFE", color: "bg-green-700 text-white" },
+    { text: "⭐ 5-STAR", color: "bg-yellow-400 text-slate-950" },
+    { text: "💎 DIAMOND", color: "bg-cyan-500 text-slate-950" },
+    { text: "👑 ROYAL", color: "bg-purple-800 text-amber-300" },
+    { text: "🌟 SUPREME", color: "bg-rose-600 text-white" },
+    { text: "⚡ ULTRA", color: "bg-indigo-600 text-white" },
+    { text: "🔥 PRO MAX", color: "bg-orange-600 text-white" },
+    { text: "🎖️ CHAMPION", color: "bg-amber-400 text-slate-950" },
+    { text: "🏆 WINNER", color: "bg-teal-600 text-white" },
+    { text: "✨ PURE PRO", color: "bg-fuchsia-600 text-white" },
+    { text: "🔮 MAGIC PASS", color: "bg-violet-700 text-white" },
+    { text: "💡 GENIUS", color: "bg-sky-600 text-white" },
+    { text: "🚀 TURBO", color: "bg-red-600 text-white" },
+    { text: "💎 PLATINUM", color: "bg-slate-700 text-white" },
+    { text: "🌟 PRIME", color: "bg-blue-600 text-white" },
+    { text: "🛡️ OFFICIAL", color: "bg-slate-900 text-white" },
+    { text: "⚡ ACTIVE", color: "bg-emerald-500 text-slate-950" },
+    { text: "🎯 ACCURATE", color: "bg-rose-600 text-white" },
+    { text: "🏅 MASTER", color: "bg-amber-500 text-slate-950" },
+    { text: "NEW", color: "bg-rose-600 text-white" },
+    { text: "PRO", color: "bg-amber-400 text-slate-950" },
+    { text: "PLUS", color: "bg-indigo-600 text-white" },
+    { text: "MAX", color: "bg-purple-700 text-white" },
+    { text: "VIP", color: "bg-slate-900 text-amber-300" },
+    { text: "TOP", color: "bg-emerald-600 text-white" },
+    { text: "BEST", color: "bg-orange-600 text-white" },
+    { text: "LIVE", color: "bg-red-600 text-white" },
+    { text: "FREE+", color: "bg-teal-600 text-white" },
+    { text: "HOT!", color: "bg-pink-600 text-white" },
+    { text: "SAVE", color: "bg-green-600 text-white" },
+    { text: "MEGA", color: "bg-fuchsia-600 text-white" },
+    { text: "SUPER", color: "bg-sky-600 text-white" },
+    { text: "ULTRA", color: "bg-violet-600 text-white" },
+    { text: "PRIME", color: "bg-blue-700 text-white" },
+    { text: "ELITE", color: "bg-amber-500 text-slate-950" },
+    { text: "GOLD", color: "bg-yellow-400 text-slate-950" },
+    { text: "ROYAL", color: "bg-purple-800 text-white" },
+    { text: "WIN", color: "bg-emerald-700 text-white" },
+    { text: "GO!", color: "bg-rose-500 text-white" },
+  ];
+
+  const [auto31DayTheme, setAuto31DayTheme] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_auto31_theme") !== "false" : true));
+  const [passRibbonSide, setPassRibbonSide] = useState<"NONE" | "LEFT" | "RIGHT" | "BOTH">(() => (typeof window !== "undefined" ? (localStorage.getItem("cb_ribbon_side") as any) || "LEFT" : "LEFT"));
+  const [passLeftTag, setPassLeftTag] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_left") || "🔥 HOT" : "🔥 HOT"));
+  const [passRightTag, setPassRightTag] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_right") || "👑 PREMIUM" : "👑 PREMIUM"));
+  const [passLeftColor, setPassLeftColor] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_lcolor") || "bg-rose-600 text-white" : "bg-rose-600 text-white"));
+  const [passRightColor, setPassRightColor] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("cb_ribbon_rcolor") || "bg-amber-400 text-slate-950" : "bg-amber-400 text-slate-950"));
+
+  const today31Index = (new Date().getDate() - 1) % 31;
+  const active31Gradient = PASS_31_THEMES[today31Index];
+
+    
     if (typeof window !== "undefined") {
       try { const s = localStorage.getItem("cb_pro_sections_v1"); if (s) return JSON.parse(s); } catch {}
     }
@@ -2681,49 +2830,67 @@ useEffect(() => {
                   return () => clearTimeout(t);
                 }
               }, []);
-              if (!visible) return null;
-              const th =
-                bannerCfg.theme === "INDIGO"
-                  ? "from-indigo-600 via-purple-600 to-indigo-700"
-                  : bannerCfg.theme === "EMERALD"
-                  ? "from-emerald-600 via-teal-600 to-emerald-700"
-                  : bannerCfg.theme === "CRIMSON"
-                  ? "from-rose-600 via-red-600 to-rose-700"
-                  : "from-amber-500 via-orange-500 to-amber-600";
-              return (
-                <div className={`w-full ${bannerCfg.size === "LARGE" ? "p-3.5" : bannerCfg.size === "MODERATE" ? "p-2.5" : "py-2 px-3"} rounded-xl bg-gradient-to-r ${th} text-white shadow-sm flex items-center justify-between gap-2`}>
-                  <button type="button" onClick={() => openPage("PASS")} className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-                    {bannerCfg.imageUrl && (
-                      <img src={bannerCfg.imageUrl} alt="Offer" className={`${bannerCfg.size === "LARGE" ? "w-12 h-12" : "w-8 h-8"} rounded-lg object-cover shrink-0 border border-white/30`} />
-                    )}
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black tracking-wider shrink-0">{bannerCfg.badgeText}</span>                                                         
-                    <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle}</span>
+              if (!visible) return null;             
+          const th = auto31DayTheme
+            ? active31Gradient
+            : bannerCfg.theme === "INDIGO"
+            ? "from-indigo-600 via-purple-600 to-indigo-700"
+            : bannerCfg.theme === "EMERALD"
+            ? "from-emerald-600 via-teal-600 to-emerald-700"
+            : bannerCfg.theme === "CRIMSON"
+            ? "from-rose-600 via-red-600 to-rose-700"
+            : "from-amber-500 via-orange-500 to-amber-600";
+          return (
+            <div className="relative w-full pt-2">
+              {(passRibbonSide === "LEFT" || passRibbonSide === "BOTH") && passLeftTag && (
+                <span className={`absolute -top-0.5 left-3 z-20 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider shadow-md border border-white/40 ${passLeftColor}`}>
+                  {passLeftTag}
+                </span>
+              )}
+              {(passRibbonSide === "RIGHT" || passRibbonSide === "BOTH") && passRightTag && (
+                <span className={`absolute -top-0.5 right-3 z-20 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider shadow-md border border-white/40 ${passRightColor}`}>
+                  {passRightTag}
+                </span>
+              )}
+              <div className={`relative overflow-hidden w-full ${bannerCfg.size === "LARGE" ? "p-3.5" : bannerCfg.size === "MEDIUM" ? "p-3" : "px-3 py-2"} rounded-2xl bg-gradient-to-r ${th} text-white shadow-lg flex items-center justify-between gap-2`}>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full animate-[shimmer_7s_ease-in-out_infinite]"
+                />
+                <button type="button" onClick={() => openPage("PASS")} className="relative z-10 flex items-center gap-2.5 min-w-0 text-left flex-1">
+                  {bannerCfg.imageUrl && (
+                    <img src={bannerCfg.imageUrl} alt="Offer" className={`${bannerCfg.size === "LARGE" ? "w-11 h-11" : "w-8 h-8"} rounded-xl object-cover border border-white/30 shrink-0`} />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-950/30 text-[10px] font-black uppercase tracking-wider shrink-0">{bannerCfg.badgeText}</span>
+                      <span className={`${bannerCfg.size === "LARGE" ? "text-sm" : "text-xs"} font-black truncate`}>{passBannerTitle}</span>
+                    </div>
+                    <div className="text-[11px] text-white/90 truncate mt-0.5">{passBannerPrice ? `सिर्फ़ ${passBannerPrice} • ${bannerCfg.subText}` : bannerCfg.subText}</div>
                   </div>
-                  <div className="text-[11px] text-white/90 truncate mt-0.5">{passBannerPrice ? `सिर्फ़ ${passBannerPrice} • ${bannerCfg.subText}` : bannerCfg.subText}</div>
-                  </div>
+                </button>
+                <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                  <button type="button" onClick={() => openPage("PASS")} className="text-[11px] font-extrabold bg-white text-slate-900 px-2.5 py-1 rounded-xl shadow hover:bg-slate-100">
+                    {bannerCfg.buttonText}
                   </button>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onClick={() => openPage("PASS")} className="text-[11px] font-black bg-white text-slate-900 px-2.5 py-1 rounded-lg">
-                      {bannerCfg.buttonText}
+                  {bannerCfg.showCloseButton && (
+                    <button
+                      type="button"
+                      aria-label="Close"
+                      onClick={() => {
+                        setVisible(false);
+                        dismissBannerForUser(bannerCfg);
+                      }}
+                      className="w-6 h-6 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center text-white text-xs font-bold"
+                    >
+                      ✕
                     </button>
-                    {bannerCfg.showCloseButton && (
-                      <button
-                        type="button"
-                        aria-label="Close"
-                        onClick={() => {
-                          setVisible(false);
-                          dismissBannerForUser(bannerCfg);
-                        }}
-                        className="w-6 h-6 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center text-xs font-black"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
-              );
+              </div>
+            </div>
+          );
+
             };
             return (
               <div className="min-h-[84vh] bg-slate-50 text-slate-900 pb-24 overscroll-contain space-y-4">
@@ -4719,9 +4886,79 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   })}
                 </div>
               </div>
+              
+              <div className="pt-2 border-t border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-cyan-300">🎨 31-दिन ऑटो कलर + स्लो-मोशन चमक (आज: Day {today31Index + 1})</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !auto31DayTheme;
+                      setAuto31DayTheme(next);
+                      localStorage.setItem("cb_auto31_theme", String(next));
+                    }}
+                    className={`px-2.5 py-1 rounded-lg font-extrabold ${auto31DayTheme ? "bg-cyan-400 text-slate-950" : "bg-slate-800 text-slate-300"}`}
+                  >
+                    {auto31DayTheme ? "✅ 31-Day Auto: ON" : "⏸️ 31-Day Auto: OFF"}
+                  </button>
+                </div>
+
+                <div className="font-bold text-amber-300 pt-1">🏷️ पट्टी के ऊपर दाएँ-बाएँ रिबन टैग (100 रेडीमेड टैग्स + कस्टम):</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(["NONE", "LEFT", "RIGHT", "BOTH"] as const).map((side) => (
+                    <button
+                      key={side}
+                      type="button"
+                      onClick={() => {
+                        setPassRibbonSide(side);
+                        localStorage.setItem("cb_ribbon_side", side);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg font-bold ${passRibbonSide === side ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"}`}
+                    >
+                      {side === "NONE" ? "🚫 बंद" : side === "LEFT" ? "⬅️ सिर्फ़ बाएँ (Left)" : side === "RIGHT" ? "➡️ सिर्फ़ दाएँ (Right)" : "↔️ दोनों तरफ़ (Both)"}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    value={passLeftTag}
+                    onChange={(e) => { setPassLeftTag(e.target.value); localStorage.setItem("cb_ribbon_left", e.target.value); }}
+                    placeholder="बायाँ टैग लिखें (Left Tag)"
+                    className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-white"
+                  />
+                  <input
+                    value={passRightTag}
+                    onChange={(e) => { setPassRightTag(e.target.value); localStorage.setItem("cb_ribbon_right", e.target.value); }}
+                    placeholder="दायाँ टैग लिखें (Right Tag)"
+                    className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-white"
+                  />
+                </div>
+
+                <div className="max-h-28 overflow-y-auto flex flex-wrap gap-1 p-1.5 bg-slate-900 rounded-lg border border-slate-800">
+                  {PASS_100_TAGS.map((tg, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        if (passRibbonSide === "RIGHT") {
+                          setPassRightTag(tg.text); setPassRightColor(tg.color);
+                          localStorage.setItem("cb_ribbon_right", tg.text); localStorage.setItem("cb_ribbon_rcolor", tg.color);
+                        } else {
+                          setPassLeftTag(tg.text); setPassLeftColor(tg.color);
+                          localStorage.setItem("cb_ribbon_left", tg.text); localStorage.setItem("cb_ribbon_lcolor", tg.color);
+                        }
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${tg.color} hover:opacity-90`}
+                    >
+                      {tg.text}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              
             </div>
           )}
-
           
 {adminStudioTab === "EXAMS" && (
   <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-slate-800">
