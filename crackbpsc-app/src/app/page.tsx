@@ -1555,42 +1555,118 @@ useEffect(() => {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-              <div className="flex items-center justify-between flex-wrap gap-1">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                  📊 Category-Wise Cut-Off ({estSeats.toLocaleString()} Seats)
-                </span>
-                <span className="text-[11px] font-semibold text-slate-500">Total Aspirants: {estAspirants.toLocaleString()}</span>
+            
+          {(() => {
+            type CatEntry = { name: string; score: number; cat: string; exam: string; at: number };
+            let permMap: Record<string, CatEntry[]> = {};
+            const isCatEnabled =
+              typeof window !== "undefined" ? localStorage.getItem("cb_admin_cat_merit_enabled") !== "0" : true;
+            const studentName =
+              (typeof window !== "undefined" &&
+                (localStorage.getItem("cb_user_name") ||
+                  localStorage.getItem("userName") ||
+                  localStorage.getItem("cb_student_name"))) ||
+              "अभ्यर्थी (Candidate)";
+
+            try {
+              permMap = JSON.parse(localStorage.getItem("cb_permanent_cat_stats_v2") || "{}");
+              const mKey = `cb_logged_v2_${selSubExam}_${score}_${attemptedCount}_${activeCategoryCode}`;
+              if (!sessionStorage.getItem(mKey)) {
+                sessionStorage.setItem(mKey, "1");
+                const list = Array.isArray(permMap[activeCategoryCode]) ? permMap[activeCategoryCode] : [];
+                list.push({ name: studentName, score: Number(numScore.toFixed(2)), cat: activeCategoryCode, exam: selSubExam || "Mock Test", at: Date.now() });
+                permMap[activeCategoryCode] = list;
+                localStorage.setItem("cb_permanent_cat_stats_v2", JSON.stringify(permMap));
+              }
+            } catch {}
+
+            const urOpt = categoryOptions.find((x) => x.code === "UR" || x.code === "GEN") || categoryOptions[0];
+            const urCutoffMarks = urOpt ? Number(((urOpt.pct / 100) * maxTotalMarks).toFixed(1)) : 0;
+
+            const allEntries: CatEntry[] = [];
+            Object.entries(permMap).forEach(([cCode, arr]) => {
+              if (Array.isArray(arr)) arr.forEach((item) => allEntries.push({ ...item, cat: item.cat || cCode }));
+            });
+            allEntries.sort((a, b) => b.score - a.score);
+
+            const renderRows = (list: CatEntry[], showCatBadge: boolean) =>
+              list
+                .map((st, idx) => {
+                  const badge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+                  const isUrFight = st.cat !== "UR" && st.cat !== "GEN" && st.score >= urCutoffMarks;
+                  return `<div class="flex items-center justify-between py-1.5 px-2 rounded-lg ${idx === 0 ? "bg-emerald-50 font-bold text-emerald-950" : "bg-white text-slate-700"} border border-slate-200 text-[11px]"><div class="truncate pr-2"><span class="font-black mr-1">${badge}</span>${st.name} ${showCatBadge ? `<span class="px-1 rounded bg-slate-100 text-[9px] font-bold">${st.cat}</span>` : ""} ${isUrFight ? `<span class="px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">🔥 UR Fight</span>` : ""} <span class="text-[10px] text-slate-400">(${st.exam})</span></div><div class="font-black shrink-0">${st.score} अंक</div></div>`;
+                })
+                .join("");
+
+            return (
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                <div className="flex items-center justify-between flex-wrap gap-1">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                    📊 Category-Wise Cut-Off ({estSeats.toLocaleString()} Seats)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById("cb_cat_inspect_box");
+                      if (el) {
+                        el.style.display = "block";
+                        el.innerHTML = `<div class="font-extrabold text-slate-900 border-b border-indigo-200 pb-1 mb-1.5">🏆 Overall Rank List (सभी श्रेणियाँ • 1 से ${allEntries.length})</div><div class="space-y-1 max-h-56 overflow-y-auto">${renderRows(allEntries, true) || "कोई रिकॉर्ड नहीं"}</div>`;
+                      }
+                    }}
+                    className="text-[11px] font-extrabold text-indigo-600 hover:underline"
+                  >
+                    🏆 Overall Rank (1–{allEntries.length}) देखें →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {categoryOptions.map((c) => {
+                    const cMarks = Number(((c.pct / 100) * maxTotalMarks).toFixed(1));
+                    const isMine = c.code === activeCategoryCode;
+                    const passed = numScore >= cMarks;
+                    const entries = Array.isArray(permMap[c.code]) ? [...permMap[c.code]] : [];
+                    entries.sort((a, b) => b.score - a.score);
+                    const avgVal = entries.length > 0 ? Number((entries.reduce((a, b) => a + b.score, 0) / entries.length).toFixed(2)) : 0;
+                    const avgCnt = entries.filter((e) => Math.abs(e.score - avgVal) <= Math.max(2, maxTotalMarks * 0.1)).length;
+                    const urFightCnt = c.code !== "UR" && c.code !== "GEN" ? entries.filter((e) => e.score >= urCutoffMarks).length : 0;
+
+                    return (
+                      <button
+                        type="button"
+                        key={c.code}
+                        onClick={() => {
+                          if (!isCatEnabled) return;
+                          const el = document.getElementById("cb_cat_inspect_box");
+                          if (el) {
+                            el.style.display = "block";
+                            const fightLine = c.code !== "UR" && c.code !== "GEN"
+                              ? `<div class="text-amber-800">🔥 <b>UR को फाइट देने वाले (≥ ${urCutoffMarks}):</b> <b>${urFightCnt}</b> विद्यार्थी</div>`
+                              : "";
+                            el.innerHTML = entries.length === 0
+                              ? `<div class="font-extrabold text-slate-900">📌 ${c.label} (${c.code})</div><div>अभी इस श्रेणी में कोई रिकॉर्ड नहीं है। कट-ऑफ़: <b>${cMarks}</b></div>`
+                              : `<div class="font-extrabold text-slate-900 border-b border-indigo-200 pb-1 mb-1.5">📌 ${c.label} (${c.code}) • कुल: <b>${entries.length}</b> | कट-ऑफ़: <b>${cMarks}</b></div><div class="space-y-0.5 text-[11px] pb-1.5 mb-1.5 border-b border-indigo-200"><div class="text-emerald-800">🏆 <b>Topper:</b> ${entries[0].name} (<b>${entries[0].score}</b>)</div>${fightLine}<div class="text-indigo-800">📊 <b>Average:</b> <b>${avgVal}</b> (${avgCnt} विद्यार्थी औसत स्तर में)</div><div class="text-rose-700">📉 <b>Lowest:</b> ${entries[entries.length - 1].name} (<b>${entries[entries.length - 1].score}</b>)</div></div><div class="space-y-1 max-h-52 overflow-y-auto">${renderRows(entries, false)}</div>`;
+                          }
+                        }}
+                        className={`p-2.5 rounded-xl border text-xs text-left transition ${isMine ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-300" : "bg-slate-50/70 border-slate-200"} ${isCatEnabled ? "cursor-pointer hover:border-indigo-300" : "cursor-default"}`}
+                      >
+                        <div className="flex items-center justify-between font-extrabold text-slate-800">
+                          <span>{c.code}</span>
+                          {isCatEnabled ? <span className="text-[10px] font-bold text-slate-500">👥 {entries.length}{urFightCnt > 0 ? ` • 🔥${urFightCnt}` : ""}</span> : isMine && <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">YOU</span>}
+                        </div>
+                        <div className="mt-1 flex items-baseline justify-between">
+                          <span className="text-sm font-black text-slate-900">{cMarks}</span>
+                          <span className={`text-[10px] font-bold ${passed ? "text-emerald-600" : "text-rose-500"}`}>{passed ? "Pass ✓" : `${c.pct}%`}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div id="cb_cat_inspect_box" style={{ display: "none" }} className="p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-700" />
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {categoryOptions.map((c) => {
-                  const cMarks = Number(((c.pct / 100) * maxTotalMarks).toFixed(1));
-                  const isMine = c.code === activeCategoryCode;
-                  const passed = numScore >= cMarks;
-                  return (
-                    <div
-                      key={c.code}
-                      className={`p-2.5 rounded-xl border text-xs ${
-                        isMine
-                          ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-300"
-                          : "bg-slate-50/70 border-slate-200"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between font-extrabold text-slate-800">
-                        <span>{c.code}</span>
-                        {isMine && <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">YOU</span>}
-                      </div>
-                      <div className="mt-1 flex items-baseline justify-between">
-                        <span className="text-sm font-black text-slate-900">{cMarks}</span>
-                        <span className={`text-[10px] font-bold ${passed ? "text-emerald-600" : "text-rose-500"}`}>
-                          {passed ? "Pass ✓" : `${c.pct}%`}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            );
+          })()}
+
+
             <div className="space-y-3">           
           {activeList.map((item: any, idx: number) => {
             const userPick = ans[idx];
