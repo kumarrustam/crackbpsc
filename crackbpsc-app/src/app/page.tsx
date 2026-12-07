@@ -2472,8 +2472,8 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menu" className="p-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 rounded-lg text-white flex items-center justify-center"><svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg></button>                  
             <button type="button" onClick={() => { setMyExamsOpen(!myExamsOpen); setAddMoreExamsMode(false); }} className="px-2.5 py-1 hover:bg-slate-800 rounded-lg text-white flex items-center gap-1.5 text-sm font-bold">
-              <span>My Exams</span>
-              <span className="px-1.5 py-0.5 bg-slate-700 text-slate-200 rounded-full text-xs font-black">{checkedExams.length}</span>
+              <span>My Exams</span>             
+<span className="px-1.5 py-0.5 bg-slate-700 text-slate-200 rounded-full text-xs font-black">{checkedExams.filter((x) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === x.trim().toLowerCase())).length}</span>
               <span className="text-xs text-slate-300">{myExamsOpen ? "▲" : "∨"}</span>
             </button>
           </div>
@@ -2487,8 +2487,8 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                       <span className="font-black text-sm text-slate-900">आपकी नामांकित परीक्षाएं</span>
                       <button type="button" onClick={() => { setAddMoreExamsMode(true); setGoalRegion(""); setSelectedState(""); }} className="text-xs font-black text-blue-600 hover:underline">+ अधिक परीक्षा का चयन करें</button>
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                      {enrolledExams.map((item, idx) => {
+                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">                 
+{enrolledExams.filter((item) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item, idx) => {
                         const isChecked = checkedExams.includes(item.ex);
                         return (
                           <div key={idx} className="py-2.5 flex items-center justify-between gap-2">
@@ -2523,27 +2523,33 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                       <span className="font-black text-sm text-slate-900">🎯 परीक्षा जोड़ें (Select Exam)</span>
                       <button type="button" onClick={() => { if (selectedState) { setSelectedState(""); } else if (goalRegion) { setGoalRegion(""); } else { setAddMoreExamsMode(false); } }} className="px-2 py-0.5 bg-slate-100 rounded text-xs font-black text-slate-700">← वापस</button>
                     </div>
+                    
                     {goalRegion === "" && (
                       <div className="space-y-2">
-                        <button type="button" onClick={() => { setGoalRegion("CENTRAL"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>1. 🇮🇳 Central / India Exams</span><span>➔</span></button>
-                        <button type="button" onClick={() => { setGoalRegion("STATE"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>2. 📍 State-Wise Exams</span><span>➔</span></button>
+                        {!["UPSC CSE (IAS/IPS)", "CTET (Paper 1 & 2)", "UGC NET / JRF", "EMRS PGT / TGT", "DSSSB PGT / TGT", "SSC CGL", "SSC CHSL", "RRB NTPC"].every((ce) => hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ce.trim().toLowerCase())) && (
+                          <button type="button" onClick={() => { setGoalRegion("CENTRAL"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>1. 🇮🇳 Central / India Exams</span><span>→</span></button>
+                        )}
+                        <button type="button" onClick={() => { setGoalRegion("STATE"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>2. 🏛️ State-Wise Exams</span><span>→</span></button>
                       </div>
                     )}
                     {goalRegion === "STATE" && selectedState === "" && (
                       <div className="max-h-64 overflow-y-auto space-y-1">
-                        {["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"].map((st) => (
-                          <button key={st} type="button" onClick={() => setSelectedState(st)} className="w-full p-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>📍 {st}</span><span>➔</span></button>
-                        ))}
+                        {["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"]
+                          .filter((st) => st === "Bihar" || !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase().includes(st.toLowerCase())))
+                          .map((st) => (
+                            <button key={st} type="button" onClick={() => setSelectedState(st)} className="w-full p-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>📍 {st}</span><span>→</span></button>
+                          ))}
                       </div>
                     )}
-                    {(goalRegion === "CENTRAL" || (goalRegion === "STATE" && selectedState !== "")) && (
+                    {((goalRegion === "CENTRAL") || (goalRegion === "STATE" && selectedState !== "")) && (
                       <div className="max-h-64 overflow-y-auto space-y-1">
                         {(goalRegion === "CENTRAL"
-                          ? [...Object.entries(examTree).filter(([c]) => !/bpsc|tre|bihar|bssc/i.test(c)).flatMap(([c, list]: any) => list.map((ex: string) => ({ cat: c, ex }))), { cat: "UPSC", ex: "UPSC CSE (IAS/IPS)" }, { cat: "Central Teaching", ex: "CTET (Paper 1 & 2)" }, { cat: "Central Teaching", ex: "UGC NET / JRF" }, { cat: "Central Teaching", ex: "EMRS PGT / TGT" }, { cat: "Central Teaching", ex: "DSSSB PGT / TGT" }]
+                          ? [...Object.entries(examTree).filter(([c]) => !/bpsc|tre|bihar|bssc|police|daroga|stet/i.test(c)).flatMap(([c, list]: any) => list.map((ex: string) => ({ cat: c, ex }))), { cat: "UPSC", ex: "UPSC CSE (IAS/IPS)" }, { cat: "Central Teaching", ex: "CTET (Paper 1 & 2)" }, { cat: "Central Teaching", ex: "UGC NET / JRF" }, { cat: "Central Teaching", ex: "EMRS PGT / TGT" }, { cat: "Central Teaching", ex: "DSSSB PGT / TGT" }]
                           : selectedState === "Bihar"
-                          ? [{ cat: "BPSC", ex: "72वीं BPSC CCE" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 1–5 PRT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 6–8)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 9–10 TGT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 11–12 PGT)" }, { cat: "BPSC", ex: "BPSC Head Teacher (प्रधान शिक्षक)" }, { cat: "BPSC", ex: "BPSC AEDO" }, { cat: "BSSC", ex: "BSSC CGL-4" }, { cat: "BSSC", ex: "BSSC Inter Level" }, { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" }, { cat: "Bihar Police", ex: "Bihar Police Prohibition Sub Inspector" }, { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" }]
+                          ? [{ cat: "BPSC", ex: "72वीं BPSC CCE" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 1-5 PRT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 6-8)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 9-10 TGT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 11-12 PGT)" }, { cat: "BPSC", ex: "BPSC Head Teacher (प्रधान शिक्षक)" }, { cat: "BPSC", ex: "BPSC AEDO" }, { cat: "BSSC", ex: "BSSC CGL-4" }, { cat: "BSSC", ex: "BSSC Inter Level" }, { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" }, { cat: "Bihar Police", ex: "Bihar Police Prohibition Sub Inspector" }, { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" }]
                           : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Police", ex: selectedState + " Police & SI" }, { cat: selectedState + " TET", ex: selectedState + " TET / Teacher" }]
-                        ).map((item: any, idx: number) => {
+                        ).filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => (
+
                           const alreadyAdded = enrolledExams.some((x) => x.ex === item.ex);
                           return (                         
                     <button key={idx} type="button" onClick={() => {
@@ -2602,12 +2608,17 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                         <div className="p-2 space-y-2 bg-white">
                           <div className="grid grid-cols-2 gap-1">
                             <button type="button" onClick={() => setGoalRegion("STATE")} className={"py-1.5 px-2 rounded-lg font-black text-[10px] border " + (goalRegion === "STATE" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700")}>📍 State-Wise</button>
-                            <button type="button" onClick={() => setGoalRegion("CENTRAL")} className={"py-1.5 px-2 rounded-lg font-black text-[10px] border " + (goalRegion === "CENTRAL" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700")}>🇮🇳 Central / India</button>
+                            
+{!["UPSC CSE (IAS/IPS)", "CDS / NDA / CAPF", "CTET (Paper 1 & 2)", "UGC NET / JRF", "KVS / NVS / DSSSB"].every((ce) => hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ce.trim().toLowerCase())) && (
+  <button type="button" onClick={() => setGoalRegion("CENTRAL")} className={"py-1.5 px-2 rounded-lg font-black text-[10px] border " + (goalRegion === "CENTRAL" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700")}>🇮🇳 Central / India</button>
+)}
+
                           </div>
                           {goalRegion === "STATE" ? (
                             <div className="space-y-1.5">
                               <div className="flex flex-wrap gap-1">
-                                {["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"].map((st) => (
+                                
+{["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"].filter((st) => st === "Bihar" || !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase().includes(st.toLowerCase()))).map((st) => (
                                   <button key={st} type="button" onClick={() => setSelectedState(st)} className={"px-2 py-0.5 rounded-full text-[10px] font-black border " + (selectedState === st ? "bg-amber-400 text-slate-950 border-amber-500" : "bg-slate-100 text-slate-700")}>{st}</button>
                                 ))}
                               </div>
@@ -2646,8 +2657,8 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                                     ? [{ cat: "UPPSC & UP Exams", ex: "UPPSC PCS" }, { cat: "UPPSC & UP Exams", ex: "UP RO/ARO" }, { cat: "UPPSC & UP Exams", ex: "UP Police Constable & SI" }, { cat: "UPPSC & UP Exams", ex: "UPSSSC PET" }, { cat: "UPPSC & UP Exams", ex: "UPTET / Super TET" }]
                                     : selectedState === "Jharkhand"
                                     ? [{ cat: "JPSC & JSSC", ex: "JPSC Civil Services" }, { cat: "JPSC & JSSC", ex: "JSSC CGL" }, { cat: "JPSC & JSSC", ex: "Jharkhand Police & TET" }]
-                                    : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Exams", ex: selectedState + " Police & SI" }, { cat: selectedState + " Exams", ex: selectedState + " TET / Teacher" }];
-                                  return listToShow.map((item: any, idx: number) => (
+                                    : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Exams", ex: selectedState + " Police & SI" }, { cat: selectedState + " Exams", ex: selectedState + " TET / Teacher" }];                                  
+return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => (
                                     <button key={idx} type="button" onClick={() => {
                                       if (examTree[item.cat]) { setSelCat(item.cat); }
                                       setSelSubExam(item.ex);
@@ -2672,9 +2683,9 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                                 { cat: "UPSC & Civil Services", ex: "CDS / NDA / CAPF" },
                                 { cat: "Central Teaching", ex: "CTET (Paper 1 & 2)" },
                                 { cat: "Central Teaching", ex: "UGC NET / JRF" },  
-              
                                 { cat: "Central Teaching", ex: "KVS / NVS / DSSSB" }
-                              ].map((item: any, idx: number) => (
+                      
+].filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => (
                                 <button key={idx} type="button" onClick={() => {
                                   if (examTree[item.cat]) { setSelCat(item.cat); }
                                   setSelSubExam(item.ex);
@@ -4335,7 +4346,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; instant Weak-Area Hub</p>
           </div>
           <div className="flex flex-wrap gap-2">            
-{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.includes(actEx)).map((actEx) => (
+{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === actEx.trim().toLowerCase())).map((actEx) => (
+
+
               <button
                 key={actEx}
                 type="button"
@@ -4357,7 +4370,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; Weak-Area analysis for active exams</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">            
-{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.includes(actEx)).map((actEx) => {
+{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === actEx.trim().toLowerCase())).map((actEx) => {
               const sets = getExamTestSets(actEx, Array.isArray(questions) ? questions : []);
               const hasLiveQs = sets[0]?.subtitle.includes("Live Admin");
               return (
