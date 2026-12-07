@@ -2086,24 +2086,7 @@ useEffect(() => {
             </div>
           </div>
         </div>
-        
-        {safeIdx + 1 === activeList.length && (
-          <div className="max-w-3xl mx-auto px-4 pb-24">
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 shadow-md text-center space-y-2.5">
-              <div className="text-xs font-extrabold text-emerald-800">
-                🎯 आप अंतिम प्रश्न ({activeList.length}/{activeList.length}) पर पहुँच चुके हैं • कुल हल: {attemptedCount}/{activeList.length}
-              </div>
-              <button
-                type="button"
-                onClick={handleFinalSubmit}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-sm shadow-lg shadow-emerald-600/30 transition"
-              >
-                🚀 परीक्षा सबमिट करें (Submit Test) ✓
-              </button>
-            </div>
-          </div>
-        )}
-
+              
         <div className="fixed bottom-0 inset-x-0 z-40 bg-[#1e2530] text-white px-3 py-2.5 border-t border-slate-700/80 shadow-2xl flex items-center justify-between gap-1.5">
           <button
             type="button"
