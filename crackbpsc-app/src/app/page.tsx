@@ -1203,9 +1203,21 @@ useEffect(() => {
       }
       return { ...item, opts: baseOpts };
     });
+    
+const isCustomMini = selSubExam === "Custom Mini Test";
+const customFilteredPool = isCustomMini
+  ? (Array.isArray(questions) ? questions : []).filter((qItem: any) =>
+      String(qItem.sub || qItem.subject || qItem.category || "")
+        .toLowerCase()
+        .includes(customSub.toLowerCase())
+    )
+  : [];
+const finalPool = isCustomMini
+  ? (customFilteredPool.length > 0 ? customFilteredPool : enhancedPool).slice(0, customCount)
+  : enhancedPool;
+const qlim = examQlimits[selSubExam + "_" + selSection];
+const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) : finalPool);
 
-    const qlim = examQLimits[selSubExam + "_" + selSection];
-    const activeList = qlim ? enhancedPool.slice(0, qlim) : enhancedPool;
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
     const q: any = activeList[safeIdx] || enhancedPool[0];
 
@@ -4171,21 +4183,20 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
     <button
       type="button"
       onClick={() => {
-        setSelSection("Practice Test");
-        setQIdx(0);
-        setQSec(0);
-        setSubmitted(false);
-        setDrillStep(6);
-        setInExam(true);
-      }}
+                setSelSubExam("Custom Mini Test");
+                setSelSection("Practice Test");
+                setQIdx(0);
+                setQSec(0);
+                setSubmitted(false);
+                setDrillStep(6);
+                setInExam(true);
+              }}       
       className="px-4 py-2 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white font-extrabold text-xs shadow-xs transition active:scale-95"
     >
       Start Quiz →
     </button>
   </div>
 </div>
-
-
  
                 <div className="p-3.5 bg-white text-[#111827] rounded-2xl border border-slate-200 shadow-xs space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
