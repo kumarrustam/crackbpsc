@@ -4334,8 +4334,8 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
             <p className="text-[11px] font-semibold text-slate-500">Your filtered exams &amp; instant Weak-Area Hub</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => (
+          <div className="flex flex-wrap gap-2">            
+{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.includes(actEx)).map((actEx) => (
               <button
                 key={actEx}
                 type="button"
@@ -4351,14 +4351,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             ))}
           </div>
         </div>
-
         <div className="space-y-2.5">
           <div>
             <h2 className="font-black text-base text-slate-900">Ready to Attempt</h2>
             <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; Weak-Area analysis for active exams</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).map((actEx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">            
+{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.includes(actEx)).map((actEx) => (
               const sets = getExamTestSets(actEx, Array.isArray(questions) ? questions : []);
               const hasLiveQs = sets[0]?.subtitle.includes("Live Admin");
               return (
@@ -4407,11 +4406,12 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
     <span className="text-[11px] font-semibold text-slate-400">चुनने के लिए टैप करें</span>
   </div>
 
-  {Object.entries(CENTRAL_EXAM_CATALOG).map(([boardName, examsList]) => (
+  
+{Object.entries(CENTRAL_EXAM_CATALOG).filter(([, examsList]) => examsList.some((ex) => !hiddenCatalogExams.includes(ex))).map(([boardName, examsList]) => (
     <div key={boardName} className="space-y-2">
       <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">{boardName}</div>
-      <div className="flex flex-wrap gap-2">
-        {examsList.map((exItem) => {
+      <div className="flex flex-wrap gap-2">        
+{examsList.filter((exItem) => !hiddenCatalogExams.includes(exItem)).map((exItem) => {
           const isSelected = checkedExams.includes(exItem);
           return (
             <button
