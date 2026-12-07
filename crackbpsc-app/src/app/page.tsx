@@ -1215,7 +1215,7 @@ const customFilteredPool = isCustomMini
 const finalPool = isCustomMini
   ? (customFilteredPool.length > 0 ? customFilteredPool : enhancedPool).slice(0, customCount)
   : enhancedPool;
-const qlim = examQlimits[selSubExam + "_" + selSection];
+const qlim = examQLimits[selSubExam + "_" + selSection];
 const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) : finalPool);
 
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
