@@ -4357,7 +4357,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             <p className="text-[11px] font-semibold text-slate-500">Mock tests, PYQs &amp; Weak-Area analysis for active exams</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">            
-{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.includes(actEx)).map((actEx) => (
+{(checkedExams.length > 0 ? checkedExams : [selSubExam || "72वीं BPSC CCE"]).filter((actEx) => !hiddenCatalogExams.includes(actEx)).map((actEx) => {
               const sets = getExamTestSets(actEx, Array.isArray(questions) ? questions : []);
               const hasLiveQs = sets[0]?.subtitle.includes("Live Admin");
               return (
