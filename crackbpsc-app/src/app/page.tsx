@@ -2548,7 +2548,7 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                           : selectedState === "Bihar"
                           ? [{ cat: "BPSC", ex: "72वीं BPSC CCE" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 1-5 PRT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 6-8)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 9-10 TGT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 11-12 PGT)" }, { cat: "BPSC", ex: "BPSC Head Teacher (प्रधान शिक्षक)" }, { cat: "BPSC", ex: "BPSC AEDO" }, { cat: "BSSC", ex: "BSSC CGL-4" }, { cat: "BSSC", ex: "BSSC Inter Level" }, { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" }, { cat: "Bihar Police", ex: "Bihar Police Prohibition Sub Inspector" }, { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" }]
                           : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Police", ex: selectedState + " Police & SI" }, { cat: selectedState + " TET", ex: selectedState + " TET / Teacher" }]
-                        ).filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => (
+                        ).filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => {
                           const alreadyAdded = enrolledExams.some((x) => x.ex === item.ex);
                           return (                         
                     <button key={idx} type="button" onClick={() => {
