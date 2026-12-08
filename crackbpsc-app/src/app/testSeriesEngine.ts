@@ -181,10 +181,10 @@ export function getExamPatternSpec(examName: string, lang: string = "HI"): ExamP
     return {
       questionCount: 150,
       durationMins: 120,
-      negativeLabel: hi ? "-1/3 नेगेटिव" : "-1/3 Negative",
+      negativeLabel: hi ? "-1/3 नेगेटिव (विकल्प E अनिवार्य)" : "-1/3 Negative (Option E Mandatory)",
       positiveMark: 1,
       negativeMark: 1 / 3,
-      optionPattern: hi ? "4 विकल्प (A/B/C/D)" : "4 Options (A/B/C/D)",
+      optionPattern: hi ? "5 विकल्प (A/B/C/D+ E अनुत्तरित)" : "5 Options (A/B/C/D+ E Unattempted)",
     };
   }
 
