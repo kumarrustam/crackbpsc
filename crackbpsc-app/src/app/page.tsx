@@ -1304,8 +1304,10 @@ useEffect(() => {
       }
     ];
 
-    const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : (isBiharExam ? biharDemo10 : centralDemo10));
-    const isTre4Rule = /tre|4\.0|teacher|शिक्षक/i.test(examTitleStr);
+    
+const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? [] : (isBiharExam ? biharDemo10 : centralDemo10));
+
+   const isTre4Rule = /tre|4\.0|teacher|शिक्षक/i.test(examTitleStr);
     const enhancedPool = rawPool.map((item: any) => {
       const baseOpts = Array.isArray(item.opts) ? [...item.opts] : Array.isArray(item.options) ? [...item.options] : [];
       if (isTre4Rule && baseOpts.length === 4) {
