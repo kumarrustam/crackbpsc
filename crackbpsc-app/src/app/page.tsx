@@ -5123,7 +5123,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   type="button"
                   onClick={() => {
                     const upd = isHid ? hiddenCatalogExams.filter((x) => x !== exN) : [...hiddenCatalogExams, exN];
-                    setHiddenCatalogExams(upd);
+                    updateHiddenCatalogExams(upd);
                     try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(upd)); } catch {}
                   }}
                   className={`px-2.5 py-1 rounded-lg font-bold border ${isHid ? "bg-rose-950/60 text-rose-300 border-rose-700 line-through" : "bg-emerald-950/60 text-emerald-200 border-emerald-700"}`}
