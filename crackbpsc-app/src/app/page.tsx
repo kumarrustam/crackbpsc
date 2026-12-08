@@ -5325,26 +5325,104 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             </div>
           )}      
           </div>
-              <div className="p-2.5 bg-indigo-50 border border-indigo-300 rounded-xl space-y-2">
-                <div className="text-[11px] font-extrabold text-indigo-950">🏛️ 1. आपकी अनुमत परीक्षा बोर्ड / Category ({activeStaff.cats.length}):</div>
-                <div className="flex flex-wrap gap-1 items-center">
-                  {Object.keys(examTree).filter((c) => activeStaff.cats.includes(c)).map((cat) => (
-                    <button key={cat} onClick={() => { setSelCat(cat); setSelSubExam((examTree[cat] || [""])); }} className={"px-2.5 py-1 rounded font-extrabold text-xs border " + (selCat === cat ? "bg-indigo-700 text-white" : "bg-white text-slate-900")}>{cat}</button>
-                  ))}
-                  {(activeStaff.canCat ?? activeStaff.canCreate) && (
-                    <button onClick={() => { const c = prompt("नई मुख्य Category लिखें:"); if (c && c.trim()) { setExamTree({ ...examTree, [c.trim()]: ["General Exam"] }); setStaffList(staffList.map((st) => st.id === activeStaff.id ? { ...st, cats: [...st.cats, c.trim()] } : st)); setActiveStaff({ ...activeStaff, cats: [...activeStaff.cats, c.trim()] }); setSelCat(c.trim()); setSelSubExam("General Exam"); } }} className="px-2 py-1 rounded font-black text-xs bg-emerald-600 text-white">➕ नई Category</button>
-                  )}
-                </div>
+              
+                  <div className="p-2.5 bg-indigo-50 border border-indigo-300 rounded-xl space-y-2">
+                    <div className="text-[11px] font-extrabold text-indigo-950">🏛️ 1. परीक्षा क्षेत्र चुनें (Central / State-Wise):</div>
+                    <div className="flex flex-wrap gap-1.5 items-center">
+                      <button type="button" onClick={() => { setGoalRegion("CENTRAL"); setSelectedState(""); setSelCat("UPSC"); setSelSubExam("UPSC CSE (IAS/IPS)"); }} className={"px-2.5 py-1 rounded-lg text-[11px] font-black border " + (goalRegion === "CENTRAL" ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-indigo-900 border-indigo-200")}>🇮🇳 Central / India Exams</button>
+                      <button type="button" onClick={() => { setGoalRegion("STATE"); if (!selectedState) setSelectedState("Bihar"); setSelCat("BPSC"); setSelSubExam("72वीं BPSC CCE"); }} className={"px-2.5 py-1 rounded-lg text-[11px] font-black border " + (goalRegion === "STATE" ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-indigo-900 border-indigo-200")}>🏛️ State-Wise Exams</button>
+                    </div>
 
-                <div className="text-[11px] font-extrabold text-purple-950">🎯 2. उप-परीक्षा / Sub-Category चुनें ({selCat}):</div>
-                <div className="flex flex-wrap gap-1 items-center">
-                  {(examTree[selCat] || []).map((subEx: string) => (
-                    <button key={subEx} onClick={() => setSelSubExam(subEx)} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (selSubExam === subEx ? "bg-purple-700 text-white" : "bg-white text-slate-900")}>{subEx}</button>
-                  ))}
-                  {(activeStaff.canSubCat ?? activeStaff.canCreate) && (
-                    <button onClick={() => { const s = prompt(selCat + " के अंदर नई Sub-Category लिखें:"); if (s && s.trim()) { setExamTree({ ...examTree, [selCat]: [...(examTree[selCat] || []), s.trim()] }); setSelSubExam(s.trim()); } }} className="px-2 py-0.5 rounded font-black text-[11px] bg-emerald-600 text-white">➕ नई Sub-Category</button>
-                  )}
-                </div>
+                    {goalRegion === "STATE" && (
+                      <div className="space-y-1 pt-1 border-t border-indigo-200">
+                        <div className="text-[11px] font-extrabold text-amber-900">📍 राज्य (State) चुनें:</div>
+                        <div className="flex flex-wrap gap-1 items-center">
+                          {["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"].map((st) => (
+                            <button key={st} type="button" onClick={() => { setSelectedState(st); const firstEx = st === "Bihar" ? "72वीं BPSC CCE" : st + " State PSC"; setSelCat(st === "Bihar" ? "BPSC" : st + " PSC"); setSelSubExam(firstEx); }} className={"px-2 py-1 rounded text-[11px] font-bold border " + (selectedState === st ? "bg-amber-600 text-white border-amber-600" : "bg-white text-amber-900 border-amber-200")}>
+                              📍 {st}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="text-[11px] font-extrabold text-purple-950 pt-1 border-t border-indigo-200">
+                      🎯 2. उप-परीक्षा / Sub-Category चुनें ({goalRegion === "CENTRAL" ? "Central" : (selectedState || "Bihar")}):
+                    </div>
+                    <div className="flex flex-wrap gap-1 items-center">
+                      {(goalRegion === "CENTRAL"
+                        ? [
+                            { cat: "UPSC", ex: "UPSC CSE (IAS/IPS)" },
+                            { cat: "UPSC", ex: "UPSC EPFO" },
+                            { cat: "UPSC", ex: "UPSC CAPF AC" },
+                            { cat: "SSC", ex: "SSC CGL" },
+                            { cat: "SSC", ex: "SSC CHSL" },
+                            { cat: "SSC", ex: "SSC MTS" },
+                            { cat: "SSC", ex: "SSC GD Constable" },
+                            { cat: "SSC", ex: "SSC CPO" },
+                            { cat: "SSC", ex: "SSC JE" },
+                            { cat: "Railway", ex: "RRB NTPC" },
+                            { cat: "Railway", ex: "RRB ALP" },
+                            { cat: "Railway", ex: "RRB Technician" },
+                            { cat: "Railway", ex: "RRC Group D" },
+                            { cat: "Railway", ex: "RRB JE" },
+                            { cat: "Railway", ex: "RPF SI & Constable" },
+                            { cat: "Banking", ex: "IBPS PO" },
+                            { cat: "Banking", ex: "IBPS Clerk" },
+                            { cat: "Banking", ex: "SBI PO" },
+                            { cat: "Banking", ex: "SBI Clerk" },
+                            { cat: "Banking", ex: "RBI Assistant" },
+                            { cat: "Defence", ex: "NDA" },
+                            { cat: "Defence", ex: "CDS" },
+                            { cat: "Defence", ex: "AFCAT" },
+                            { cat: "Defence", ex: "Airforce Group X & Y" },
+                            { cat: "Defence", ex: "Agniveer Army" },
+                            { cat: "Central Teaching", ex: "CTET (Paper 1 & 2)" },
+                            { cat: "Central Teaching", ex: "UGC NET / JRF" },
+                            { cat: "Central Teaching", ex: "EMRS PGT / TGT" },
+                            { cat: "Central Teaching", ex: "DSSSB PGT / TGT" },
+                            ...(examTree["Custom Central"] || []).map((ex: string) => ({ cat: "Custom Central", ex })),
+                          ]
+                        : (selectedState || "Bihar") === "Bihar"
+                        ? [
+                            { cat: "BPSC", ex: "72वीं BPSC CCE" },
+                            { cat: "BPSC", ex: "BPSC Assistant" },
+                            { cat: "BPSC", ex: "BPSC CDPO" },
+                            { cat: "BPSC", ex: "BPSC Auditor" },
+                            { cat: "BPSC", ex: "BPSC Judicial" },
+                            { cat: "Bihar Teacher", ex: "BPSC TRE 4.0 (PRT 1-5)" },
+                            { cat: "Bihar Teacher", ex: "BPSC TRE 4.0 (Middle 6-8)" },
+                            { cat: "Bihar Teacher", ex: "BPSC TRE 4.0 (TGT 9-10)" },
+                            { cat: "Bihar Teacher", ex: "BPSC TRE 4.0 (PGT 11-12)" },
+                            { cat: "Bihar Teacher", ex: "BPSC Head Teacher (प्रधान शिक्षक)" },
+                            { cat: "Bihar Teacher", ex: "BPSC AEDO" },
+                            { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" },
+                            { cat: "Bihar Police", ex: "Bihar Police Constable" },
+                            { cat: "Bihar Police", ex: "Bihar Police Prohibition SI" },
+                            { cat: "BSSC & State", ex: "BSSC CGL-4" },
+                            { cat: "BSSC & State", ex: "BSSC Inter Level" },
+                            { cat: "BSSC & State", ex: "Bihar Civil Court Clerk/Peon" },
+                            { cat: "BSSC & State", ex: "Bihar Vidhan Sabha" },
+                            { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" },
+                            ...(examTree["Bihar Custom"] || []).map((ex: string) => ({ cat: "Bihar Custom", ex })),
+                          ]
+                        : [
+                            { cat: (selectedState || "State") + " PSC", ex: (selectedState || "State") + " State PSC" },
+                            { cat: (selectedState || "State") + " Police", ex: (selectedState || "State") + " Police & SI" },
+                            { cat: (selectedState || "State") + " TET", ex: (selectedState || "State") + " TET / Teacher" },
+                            ...(examTree[(selectedState || "State") + " Custom"] || []).map((ex: string) => ({ cat: (selectedState || "State") + " Custom", ex })),
+                          ]
+                      ).map((item) => (
+                        <button key={item.ex} type="button" onClick={() => { setSelCat(item.cat); setSelSubExam(item.ex); }} className={"px-2 py-1 rounded text-[11px] font-bold border " + (selSubExam === item.ex ? "bg-purple-700 text-white border-purple-700" : "bg-white text-purple-900 border-purple-200")}>
+                          {item.ex}
+                        </button>
+                      ))}
+                      {(activeStaff.canSubCat ?? activeStaff.canCreate) && (
+                        <button type="button" onClick={() => { const s = prompt("नई Sub-Category लिखें:"); if (s && s.trim()) { const key = goalRegion === "CENTRAL" ? "Custom Central" : ((selectedState || "Bihar") + " Custom"); setExamTree({ ...examTree, [key]: [...(examTree[key] || []), s.trim()] }); setSelCat(key); setSelSubExam(s.trim()); } }} className="px-2 py-1 rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">+ नई Sub-Category</button>
+                      )}
+                    </div>
+
+
                 <div className="text-[11px] font-extrabold text-amber-950">📂 3. टेस्ट सेक्शन चुनें ({examSections.length} Sections):</div>
                 <div className="flex flex-wrap gap-1 items-center">
                   {examSections.map((sec) => (
