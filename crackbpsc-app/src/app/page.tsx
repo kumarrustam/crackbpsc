@@ -597,32 +597,66 @@ const [weakView, setWeakView] = useState<string>(() =>
     sessionStorage.setItem("cb_weakSubject", weakSubject);
   }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);
 
+  
   const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
     try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
   });
-
   useEffect(() => {
     let active = true;
+    const applyRemote = (remoteList: string[]) => {
+      if (!active) return;
+      setHiddenCatalogExams((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(remoteList)) return prev;
+        try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(remoteList)); } catch {}
+        return remoteList;
+      });
+    };
     const pullGlobalHidden = async () => {
       try {
-        const res = await fetch(`${SB_URL}/rest/v1/app_global_config?key=eq.hidden_catalog_exams&select=value`, {
+        const res = await fetch(`${SB_URL}/rest/v1/app_global_config?key=eq.hidden_catalog_exams&select=value&t=${Date.now()}`, {
           headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
           cache: "no-store",
         });
         const rows = await res.json();
-        if (active && Array.isArray(rows) && rows[0]?.value) {
-          const remoteList = Array.isArray(rows[0].value) ? rows[0].value : [];
-          setHiddenCatalogExams((prev) => {
-            if (JSON.stringify(prev) === JSON.stringify(remoteList)) return prev;
-            try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(remoteList)); } catch {}
-            return remoteList;
-          });
+        if (Array.isArray(rows) && rows[0]?.value) {
+          applyRemote(Array.isArray(rows[0].value) ? rows[0].value : []);
         }
       } catch {}
     };
     pullGlobalHidden();
-    const timer = setInterval(pullGlobalHidden, 1500);
-    return () => { active = false; clearInterval(timer); };
+
+    let ws: WebSocket | null = null;
+    try {
+      const wsUrl = SB_URL.replace("https://", "wss://") + `/realtime/v1/websocket?apikey=${SB_KEY}&vsn=1.0.0`;
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => {
+        ws?.send(JSON.stringify({
+          topic: "realtime:public:app_global_config",
+          event: "phx_join",
+          payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [{ event: "*", schema: "public", table: "app_global_config" }] } },
+          ref: "1",
+        }));
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          const rec = msg?.payload?.data?.record || msg?.payload?.record;
+          if (rec?.key === "hidden_catalog_exams" && Array.isArray(rec.value)) {
+            applyRemote(rec.value);
+          }
+        } catch {}
+      };
+    } catch {}
+
+    const hb = setInterval(() => {
+      if (ws?.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
+      } else {
+        pullGlobalHidden();
+      }
+    }, 1000);
+
+    return () => { active = false; clearInterval(hb); try { ws?.close(); } catch {} };
   }, []);
 
   const updateHiddenCatalogExams = (updater: string[] | ((prev: string[]) => string[])) => {
@@ -642,8 +676,6 @@ const [weakView, setWeakView] = useState<string>(() =>
       return next;
     });
   };
-
-
 
 const isExamHidden = (name: string) => {
   if (!name) return false;
