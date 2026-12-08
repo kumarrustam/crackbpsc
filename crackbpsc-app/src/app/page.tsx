@@ -629,6 +629,8 @@ useEffect(() => {
     setSelSubExam(firstAllowed);
   }
 }, [hiddenCatalogExams]);
+  
+const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
