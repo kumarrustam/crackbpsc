@@ -41,6 +41,10 @@ const INDIA_STATES_DISTRICTS: Record<string, string[]> = {
   "Puducherry": ["Puducherry","Karaikal","Mahe","Yanam"]
 };
 
+
+const SB_AUTH_URL = "https://supabase.co";
+const SB_AUTH_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go";
+
 export interface StudentProfile {
   name: string;
   email: string;
@@ -48,6 +52,7 @@ export interface StudentProfile {
   state: string;
   district: string;
   loggedIn: boolean;
+  verified?: boolean;
 }
 
 export default function StudentAuthGate({
@@ -59,10 +64,12 @@ export default function StudentAuthGate({
   onCloseExternal: () => void;
   onProfileChange: (p: StudentProfile | null) => void;
 }) {
-  const [step, setStep] = useState<"CLOSED" | "REGISTER" | "LOGIN" | "FORGOT" | "STATE" | "DISTRICT">("CLOSED");
+  const [step, setStep] = useState<"CLOSED" | "REGISTER" | "VERIFY_OTP" | "LOGIN" | "FORGOT" | "STATE" | "DISTRICT">("CLOSED");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [sendingOtp, setSendingOtp] = useState(false);
   const [newPass, setNewPass] = useState("");
   const [selectedState, setSelectedState] = useState("");
   const [selectedDistrict, setSelectedDistrict] = useState("");
@@ -116,74 +123,122 @@ export default function StudentAuthGate({
     setStep("CLOSED");
     setErr("");
     setMsg("");
+    setOtpCode("");
     onCloseExternal();
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleSendRegisterOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || password.length < 4) {
-      setErr("कृपया पूरा नाम, ईमेल और कम से कम 4 अक्षरों का पासवर्ड भरें।");
+    const cleanEmail = email.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+
+    if (!name.trim() || !emailRegex.test(cleanEmail) || password.length < 4) {
+      setErr("कृपया पूरा नाम, सही ईमेल ID (जैसे name@gmail.com) और कम से कम 4 अक्षरों का पासवर्ड भरें!");
       return;
     }
-    const prof: StudentProfile = {
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      password: password.trim(),
-      state: "",
-      district: "",
-      loggedIn: true,
-    };
-    try {
-      localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(prof));
-      localStorage.setItem("crackbpsc_student_registered_flag", "1");
-    } catch {}
-    onProfileChange(prof);
-    setSearchTerm("");
+
+    setSendingOtp(true);
     setErr("");
-    setStep("STATE");
+    setMsg("");
+    try {
+      const res = await fetch(`${SB_AUTH_URL}/auth/v1/otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SB_AUTH_KEY,
+        },
+        body: JSON.stringify({
+          email: cleanEmail,
+          create_user: true,
+          data: { full_name: name.trim() },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErr(data?.msg || data?.error_description || "OTP भेजने में समस्या आई। कृपया सही ईमेल जाँचें।");
+      } else {
+        setOtpCode("");
+        setMsg(`📩 ${cleanEmail} पर 6 अंकों का OTP भेज दिया गया है! (Spam फोल्डर भी देखें)`);
+        setStep("VERIFY_OTP");
+      }
+    } catch {
+      setErr("नेटवर्क त्रुटि! कृपया इंटरनेट कनेक्शन जाँचकर पुनः प्रयास करें।");
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtpAndComplete = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanToken = otpCode.trim();
+    if (cleanToken.length < 6) {
+      setErr("कृपया ईमेल पर प्राप्त 6 अंकों का पूरा OTP दर्ज करें!");
+      return;
+    }
+
+    setSendingOtp(true);
+    setErr("");
+    try {
+      const res = await fetch(`${SB_AUTH_URL}/auth/v1/verify`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SB_AUTH_KEY,
+        },
+        body: JSON.stringify({
+          email: cleanEmail,
+          token: cleanToken,
+          type: "email",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErr("❌ गलत या एक्सपायर OTP! कृपया ईमेल से सही 6-अंकों का कोड डालें।");
+        return;
+      }
+
+      const prof: StudentProfile = {
+        name: name.trim(),
+        email: cleanEmail,
+        password: password.trim(),
+        state: "",
+        district: "",
+        loggedIn: true,
+        verified: true,
+      };
+      try {
+        localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(prof));
+        localStorage.setItem("crackbpsc_student_registered_flag", "1");
+      } catch {}
+      onProfileChange(prof);
+      setSearchTerm("");
+      setErr("");
+      setMsg("");
+      setStep("STATE");
+    } catch {
+      setErr("OTP सत्यापन में त्रुटि हुई। कृपया पुनः प्रयास करें।");
+    } finally {
+      setSendingOtp(false);
+    }
   };
 
   const handleGoogleQuick = () => {
-    const gEmail = email.trim().toLowerCase() || `student${Math.floor(100 + Math.random() * 900)}@gmail.com`;
-    const gName = name.trim() || gEmail.split("@")[0];
-    let existingState = "";
-    let existingDist = "";
-    try {
-      const prev = localStorage.getItem("crackbpsc_student_profile_v1");
-      if (prev) {
-        const parsed = JSON.parse(prev);
-        existingState = parsed.state || "";
-        existingDist = parsed.district || "";
-      }
-    } catch {}
-    const prof: StudentProfile = {
-      name: gName,
-      email: gEmail,
-      state: existingState,
-      district: existingDist,
-      loggedIn: true,
-    };
-    try {
-      localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(prof));
-      localStorage.setItem("crackbpsc_student_registered_flag", "1");
-    } catch {}
-    onProfileChange(prof);
-    setSearchTerm("");
-    if (!existingState) setStep("STATE");
-    else if (!existingDist) { setSelectedState(existingState); setStep("DISTRICT"); }
-    else closeAll();
+    const redirectTo = typeof window !== "undefined" ? window.location.origin : "";
+    window.location.href = `${SB_AUTH_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
   };
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const saved = localStorage.getItem("crackbpsc_student_profile_v1");
       if (!saved) {
-        setErr("इस ईमेल से कोई अकाउंट नहीं मिला। कृपया पहले Register करें।");
+        setErr("इस ईमेल से कोई वेरिफ़ाइड अकाउंट नहीं मिला! कृपया पहले OTP से Register करें।");
         return;
       }
       const parsed: StudentProfile = JSON.parse(saved);
       if (parsed.email !== email.trim().toLowerCase()) {
-        setErr("ईमेल ID मेल नहीं खा रही है।");
+        setErr("ईमेल ID मेल नहीं खा रही है!");
         return;
       }
       if (parsed.password && parsed.password !== password.trim()) {
@@ -293,52 +348,95 @@ export default function StudentAuthGate({
                 ✕
               </button>
             </div>
-
-            {step === "REGISTER" && (
-              <form onSubmit={handleRegister} className="space-y-3">
-                <button
-                  type="button"
-                  onClick={handleGoogleQuick}
-                  className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <span className="font-black text-indigo-600">G</span> Continue with Google
-                </button>
-                <div className="text-center text-[10px] text-slate-400 font-semibold">— या ईमेल से रजिस्टर करें —</div>
-                <input
-                  type="text"
-                  required
-                  placeholder="आपका पूरा नाम (Full Name)"
-                  value={name}
-                  onChange={(e) => { setName(e.target.value); setErr(""); }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 outline-none focus:border-slate-900"
-                />
-                <input
-                  type="email"
-                  required
-                  placeholder="ईमेल ID (Email Address)"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setErr(""); }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 outline-none focus:border-slate-900"
-                />
-                <input
-                  type="password"
-                  required
-                  placeholder="नया पासवर्ड बनाएं (Create Password)"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setErr(""); }}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 outline-none focus:border-slate-900"
-                />
-                {err && <div className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg">{err}</div>}
-                <button type="submit" className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">
-                  Register &amp; Select State →
-                </button>
-                <div className="text-center pt-1">
-                  <button type="button" onClick={() => { setErr(""); setStep("LOGIN"); }} className="text-[11px] font-semibold text-slate-500 underline">
-                    पहले से अकाउंट है? Login करें
-                  </button>
+            
+        {(step === "REGISTER" || step === "VERIFY_OTP" || step === "LOGIN" || step === "FORGOT") && (
+          <div className="min-h-screen bg-white flex items-center justify-center p-4">
+            <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">CRACK BPSC STUDENT PORTAL</div>
+                  <h2 className="text-base font-black text-slate-900">
+                    {step === "REGISTER" ? "नया अकाउंट बनाएं (Register)" : step === "VERIFY_OTP" ? "🔐 ईमेल OTP सत्यापन" : step === "LOGIN" ? "छात्र लॉगिन (Login)" : "पासवर्ड रीसेट करें"}
+                  </h2>
                 </div>
-              </form>
-            )}
+                <button type="button" onClick={closeAll} className="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">
+                  ✕
+                </button>
+              </div>
+
+              {step === "REGISTER" && (
+                <form onSubmit={handleSendRegisterOtp} className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={handleGoogleQuick}
+                    className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition"
+                  >
+                    <span className="font-black text-indigo-600">G</span> Continue with Google
+                  </button>
+                  <div className="text-center text-[10px] text-slate-400 font-semibold">— या ईमेल OTP से रजिस्टर करें —</div>
+                  <input
+                    type="text"
+                    required
+                    placeholder="आपका पूरा नाम (Full Name)"
+                    value={name}
+                    onChange={(e) => { setName(e.target.value); setErr(""); }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs outline-none focus:border-slate-900"
+                  />
+                  <input
+                    type="email"
+                    required
+                    placeholder="असली ईमेल ID (Email Address)"
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setErr(""); }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs outline-none focus:border-slate-900"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder="नया पासवर्ड बनाएं (Create Password)"
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); setErr(""); }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs outline-none focus:border-slate-900"
+                  />
+                  {err && <div className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{err}</div>}
+                  <button type="submit" disabled={sendingOtp} className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-black text-xs hover:bg-slate-800 transition disabled:opacity-50">
+                    {sendingOtp ? "⏳ OTP भेजा जा रहा है..." : "📩 ईमेल पर OTP भेजें (Verify Email) →"}
+                  </button>
+                  <div className="text-center pt-1">
+                    <button type="button" onClick={() => { setErr(""); setStep("LOGIN"); }} className="text-[11px] font-bold text-slate-500 hover:text-slate-900">
+                      पहले से अकाउंट है? Login करें
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {step === "VERIFY_OTP" && (
+                <form onSubmit={handleVerifyOtpAndComplete} className="space-y-3">
+                  {msg && <div className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{msg}</div>}
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={8}
+                    required
+                    placeholder="6 अंकों का OTP कोड दर्ज करें"
+                    value={otpCode}
+                    onChange={(e) => { setOtpCode(e.target.value.replace(/\D/g, "")); setErr(""); }}
+                    className="w-full px-3 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-center tracking-[0.35em] font-black text-sm outline-none focus:border-slate-900"
+                  />
+                  {err && <div className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{err}</div>}
+                  <button type="submit" disabled={sendingOtp} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs hover:bg-emerald-700 transition disabled:opacity-50">
+                    {sendingOtp ? "⏳ सत्यापित हो रहा है..." : "✅ OTP सत्यापित करें और आगे बढ़ें →"}
+                  </button>
+                  <div className="flex items-center justify-between pt-1">
+                    <button type="button" onClick={() => { setErr(""); setStep("REGISTER"); }} className="text-[11px] font-bold text-slate-500 hover:text-slate-900">
+                      ← ईमेल बदलें
+                    </button>
+                    <button type="button" onClick={handleSendRegisterOtp} disabled={sendingOtp} className="text-[11px] font-bold text-indigo-600 hover:underline">
+                      🔄 दोबारा OTP भेजें
+                    </button>
+                  </div>
+                </form>
+              )}
 
             {step === "LOGIN" && (
               <form onSubmit={handleLogin} className="space-y-3">
