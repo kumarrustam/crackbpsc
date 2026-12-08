@@ -5979,19 +5979,59 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               )}
 
               <div className="pt-3 border-t space-y-2">
-                <div className="font-bold text-slate-800">📚 कुल सेव किए गए प्रश्न ({questions.length}):</div>
-                {questions.map((q, idx) => (
-                  <div key={q.id} className="p-2.5 bg-slate-50 border rounded-lg space-y-1">
-                    <div className="flex justify-between items-start gap-2">
-                      <span className="font-bold text-slate-900 whitespace-pre-line">प्र.{idx + 1}: {q.text}</span>
-                      <div className="flex gap-1.5 shrink-0">
-                        <button onClick={() => { const p = String(q.text).split(" / "); setEditQId(q.id); setNewQ(String(p.at(0) ? p.at(0) : "")); setNewQEn(String(p.at(1) ? p.at(1) : "")); const arr = q.opts ? q.opts : []; const hO = arr.map((o: string) => String(o.split(" / ").at(0) ? o.split(" / ").at(0) : "")); const eO = arr.map((o: string) => String(o.split(" / ").at(1) ? o.split(" / ").at(1) : "")); setNewOpts([String(hO.at(0) ? hO.at(0) : ""), String(hO.at(1) ? hO.at(1) : ""), String(hO.at(2) ? hO.at(2) : ""), String(hO.at(3) ? hO.at(3) : "")]); setNewOptsEn([String(eO.at(0) ? eO.at(0) : ""), String(eO.at(1) ? eO.at(1) : ""), String(eO.at(2) ? eO.at(2) : ""), String(eO.at(3) ? eO.at(3) : "")]); setCorrectIdx(q.correct); const ex = String(q.exp ? q.exp : "").split(" | English: "); setNewExp(String(ex.at(0) ? ex.at(0) : "")); setNewExpEn(String(ex.at(1) ? ex.at(1) : "")); alert("✏️ ऊपर के बॉक्स में पूरा प्रश्न, चारों विकल्प, सही उत्तर और व्याख्या लोड हो गए हैं—सुधार करके Update दबाएं!"); }} className="px-2 py-0.5 bg-amber-500 text-white rounded font-bold text-[10px]">✏️ Edit</button>
-                        {activeStaff.canDelete && <button onClick={() => { setDeletedQs([q, ...deletedQs]); setQuestions(questions.filter((item) => item.id !== q.id)); }} className="text-rose-600 font-bold">🗑️ डिलीट</button>}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                
+  <div className="flex items-center justify-between gap-2">
+    <div className="font-bold text-slate-800">कुल सेव किए गए प्रश्न ({questions.length})</div>
+    {questions.length > 0 && (
+      <button
+        type="button"
+        onClick={() => {
+          const pin = prompt("🔐 प्रश्न डिलीट करने के लिए स्पेशल पासवर्ड दर्ज करें:");
+          if (pin !== "1996") {
+            if (pin !== null) alert("❌ गलत पासवर्ड! डिलीट करने की अनुमति नहीं है।");
+            return;
+          }
+          if (confirm(`✅ पासवर्ड सही है! क्या आप वाकई सभी ${questions.length} प्रश्नों को एक साथ हमेशा के लिए डिलीट करना चाहते हैं?`)) {
+            setQuestions([]);
+            localStorage.removeItem("cb_q");
+            alert("🗑️ सभी प्रश्न साफ़ कर दिए गए हैं!");
+          }
+        }}
+        className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[10px] shadow-xs transition active:scale-95"
+      >
+        🔐 सभी प्रश्न साफ़ करें (Clear All)
+      </button>
+    )}
+  </div>
+  <div className="max-h-60 overflow-y-auto space-y-1.5">
+    {questions.map((q, idx) => (
+      <div key={q.id} className="p-2 bg-slate-50 border rounded-lg space-y-1">
+        <div className="flex justify-between items-start gap-2">
+          <span className="font-bold text-slate-900 whitespace-pre-line">प्र.{idx + 1}: {q.text}</span>
+          <div className="flex gap-1 shrink-0">
+            <button onClick={() => { const p = String(q.text).split(" / "); setEditQId(q.id); setNewQ(p[0] || ""); setNewQEn(p[1] || ""); }} className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px]">Edit</button>
+            {activeStaff.canDelete && (
+              <button
+                onClick={() => {
+                  const pin = prompt("🔐 इस प्रश्न को डिलीट करने के लिए स्पेशल पासवर्ड दर्ज करें:");
+                  if (pin !== "1996") {
+                    if (pin !== null) alert("❌ गलत पासवर्ड!");
+                    return;
+                  }
+                  setDeletedQs([q, ...deletedQs]);
+                  setQuestions(questions.filter((x) => x.id !== q.id));
+                }}
+                className="px-2 py-0.5 bg-rose-100 text-rose-700 rounded font-bold text-[10px]"
+              >
+                Del
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+                
             </div>
           )}
           {writerPass && (
