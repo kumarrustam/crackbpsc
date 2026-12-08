@@ -2562,33 +2562,47 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                       <span className="font-black text-sm text-slate-900">🎯 परीक्षा जोड़ें (Select Exam)</span>
                       <button type="button" onClick={() => { if (selectedState) { setSelectedState(""); } else if (goalRegion) { setGoalRegion(""); } else { setAddMoreExamsMode(false); } }} className="px-2 py-0.5 bg-slate-100 rounded text-xs font-black text-slate-700">← वापस</button>
                     </div>
-                    
+                                      
                     {goalRegion === "" && (
                       <div className="space-y-2">
-                        {!["UPSC CSE (IAS/IPS)", "CTET (Paper 1 & 2)", "UGC NET / JRF", "EMRS PGT / TGT", "DSSSB PGT / TGT", "SSC CGL", "SSC CHSL", "RRB NTPC"].every((ce) => hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ce.trim().toLowerCase())) && (
+                        {Object.entries(CENTRAL_EXAM_CATALOG)
+                          .filter(([cat]) => !/bpsc|bihar/i.test(cat))
+                          .flatMap(([, list]) => list)
+                          .some((ex) => !isExamHidden(ex)) && (
                           <button type="button" onClick={() => { setGoalRegion("CENTRAL"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>1. 🇮🇳 Central / India Exams</span><span>→</span></button>
                         )}
-                        <button type="button" onClick={() => { setGoalRegion("STATE"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>2. 🏛️ State-Wise Exams</span><span>→</span></button>
+                        {Object.entries(CENTRAL_EXAM_CATALOG)
+                          .filter(([cat]) => /bpsc|bihar/i.test(cat))
+                          .flatMap(([, list]) => list)
+                          .some((ex) => !isExamHidden(ex)) && (
+                          <button type="button" onClick={() => { setGoalRegion("STATE"); setSelectedState(""); }} className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>2. 🏛️ State-Wise Exams</span><span>→</span></button>
+                        )}
                       </div>
                     )}
                     {goalRegion === "STATE" && selectedState === "" && (
                       <div className="max-h-64 overflow-y-auto space-y-1">
-                        {["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"]
-                          .filter((st) => st === "Bihar" || !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase().includes(st.toLowerCase())))
-                          .map((st) => (
-                            <button key={st} type="button" onClick={() => setSelectedState(st)} className="w-full p-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>📍 {st}</span><span>→</span></button>
-                          ))}
+                        {Object.entries(CENTRAL_EXAM_CATALOG)
+                          .filter(([cat]) => /bpsc|bihar/i.test(cat))
+                          .flatMap(([, list]) => list)
+                          .some((ex) => !isExamHidden(ex)) && (
+                          <button type="button" onClick={() => setSelectedState("Bihar")} className="w-full p-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 flex items-center justify-between font-black text-xs"><span>📍 Bihar</span><span>→</span></button>
+                        )}
                       </div>
                     )}
                     {((goalRegion === "CENTRAL") || (goalRegion === "STATE" && selectedState !== "")) && (
                       <div className="max-h-64 overflow-y-auto space-y-1">
                         {(goalRegion === "CENTRAL"
-                          ? [...Object.entries(examTree).filter(([c]) => !/bpsc|tre|bihar|bssc|police|daroga|stet/i.test(c)).flatMap(([c, list]: any) => list.map((ex: string) => ({ cat: c, ex }))), { cat: "UPSC", ex: "UPSC CSE (IAS/IPS)" }, { cat: "Central Teaching", ex: "CTET (Paper 1 & 2)" }, { cat: "Central Teaching", ex: "UGC NET / JRF" }, { cat: "Central Teaching", ex: "EMRS PGT / TGT" }, { cat: "Central Teaching", ex: "DSSSB PGT / TGT" }]
+                          ? Object.entries(CENTRAL_EXAM_CATALOG)
+                              .filter(([cat]) => !/bpsc|bihar/i.test(cat))
+                              .flatMap(([cat, list]) => list.map((ex) => ({ cat, ex })))
                           : selectedState === "Bihar"
-                          ? [{ cat: "BPSC", ex: "72वीं BPSC CCE" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 1-5 PRT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 6-8)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 9-10 TGT)" }, { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 11-12 PGT)" }, { cat: "BPSC", ex: "BPSC Head Teacher (प्रधान शिक्षक)" }, { cat: "BPSC", ex: "BPSC AEDO" }, { cat: "BSSC", ex: "BSSC CGL-4" }, { cat: "BSSC", ex: "BSSC Inter Level" }, { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" }, { cat: "Bihar Police", ex: "Bihar Police Prohibition Sub Inspector" }, { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" }]
-                          : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Police", ex: selectedState + " Police & SI" }, { cat: selectedState + " TET", ex: selectedState + " TET / Teacher" }]
-                        ).filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => {
-                          const alreadyAdded = enrolledExams.some((x) => x.ex === item.ex);
+                          ? Object.entries(CENTRAL_EXAM_CATALOG)
+                              .filter(([cat]) => /bpsc|bihar/i.test(cat))
+                              .flatMap(([cat, list]) => list.map((ex) => ({ cat, ex })))
+                          : []
+                        ).filter((item: any) => !isExamHidden(item.ex)).map((item: any, idx: number) => (
+
+      const alreadyAdded = enrolledExams.some((x) => x.ex === item.ex);
                           return (                         
                     <button key={idx} type="button" onClick={() => {
                       if (!alreadyAdded) {
