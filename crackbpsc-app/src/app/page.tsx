@@ -5738,59 +5738,110 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                         blocks.forEach((b, i) => {
                           const lines = b.split("\n").map((l) => l.replace(/^[#*\u2022]+\s*/, "").replace(/^\*+|\*+$/g, "").trim()).filter((x) => x.length > 0 && !/^[-=_]{3,}$/.test(x));
                           if (lines.length < 3) return;
-                          const optRe = /^[(\[]?([A-Ha-h]|[1-8]|[क-ङ]|0)[)\].:\-]\s*(.+)$/;
-                          const ansRe = /^(?:\*+)?(?:Ans|Answer|Correct|Correct Answer|उत्तर|सही उत्तर)\s*[*:\-–=.]+\s*[(\[]?([A-Ha-h1-8क-ङ])[)\].]?\s*(.*)$/i;
-                          const expRe = /^(?:\*+)?(?:Exp|Explanation|Solution|व्याख्या|हल|विवरण|विस्तृत व्याख्या)\s*[*:\-–=.]+\s*(.*)$/i;
-                          const qLines: string[] = [];
-                          const opts: string[] = [];
-                          let rawAns = "";
-                          let expText = "";
-                          let inExp = false;
-                          lines.forEach((ln, idx) => {
-                            const am = ln.match(ansRe);
-                            const em = ln.match(expRe);
-                            const om = ln.match(optRe);
-                            if (am && am.at(1)) {
-                              rawAns = (am.at(1) as string).toUpperCase();
-                              inExp = false;
-                            } else if (em) {
-                              expText = em.at(1) ? (em.at(1) as string) : "";
-                              inExp = true;
-                            } else if (inExp) {
-                              expText = expText + "\n" + ln;
-                            } else if (om && om.at(2) && idx > 0 && !ln.includes("|")) {
-                              opts.push((om.at(2) as string).trim());
-                            } else if (opts.length === 0) {
-                              const cleanedQ = idx === 0 ? ln.replace(/^(?:Q|Que|Question|प्रश्न|प्र\.|प्र)\s*\.?\s*\d+\s*[:.)\-/]*\s*/i, "") : ln;
-                              if (cleanedQ) qLines.push(cleanedQ);
-                            }
-                          });
-                          if (qLines.length > 0 && opts.length >= 2) {
-                            const mapAns: any = { A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "क": 0, "ख": 1, "ग": 2, "घ": 3, "ङ": 4 };
-                            const cIdx = mapAns[rawAns] !== undefined ? mapAns[rawAns] : 0;
-                            const fullQ = qLines.join("\n");
-                            const low = fullQ.toLowerCase();
-                            const qType = low.includes("कथन") ? "AR" : low.includes("assertion") ? "AR" : fullQ.includes("|") ? "MATCH" : "STD";
-                            added.push({
-                              id: Date.now() + i,
-                              cat: selCat,
-                              subEx: selSubExam,
-                              sec: selSection,
-                              sub: getAutoSub(fullQ),
-                              type: qType,
-                              q: fullQ,
-                              opts: opts,
-                              correct: cIdx,
-                              exp: expText.replace(/^\[(?:हिन्दी|हिंदी|English)\]\s*/gi, "").trim(),
-                              seriesNum: targetSeriesNum,
-                              tier: selTier,
-                              tierSub: selTierSub,
-                              caMode: selCaMode,
-                              shareScope: shareScope,
-                              targetExams: multiExamTargets
-                            });
-                          }
-                        });
+                          
+              const splitBi = (txt: string): [string, string] => {
+                const clean = (txt || "").trim();
+                if (!clean) return ["", ""];
+                if (clean.includes(" / ")) {
+                  const idx = clean.indexOf(" / ");
+                  const left = clean.slice(0, idx).trim();
+                  const right = clean.slice(idx + 3).trim();
+                  if (/[\u0900-\u097F]/.test(left) && /[A-Za-z]{3,}/.test(right)) return [left, right];
+                }
+                const lns = clean.split("\n").map((s) => s.trim()).filter(Boolean);
+                const hiArr: string[] = [];
+                const enArr: string[] = [];
+                lns.forEach((l) => {
+                  const hasHi = /[\u0900-\u097F]/.test(l);
+                  const hasEn = /[A-Za-z]{3,}/.test(l);
+                  if (hasHi && !hasEn) hiArr.push(l);
+                  else if (!hasHi && hasEn) enArr.push(l);
+                  else if (hasHi && hasEn && l.includes("/")) {
+                    const p = l.split("/");
+                    hiArr.push(p[0].trim());
+                    enArr.push(p.slice(1).join("/").trim());
+                  } else {
+                    hiArr.push(l);
+                  }
+                });
+                return [hiArr.join("\n").trim() || clean, enArr.join("\n").trim()];
+              };
+
+              const optRe = /^(?:[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.:-])\s*(.+)$/;
+              const ansRe = /^(?:[*#\s]*)(?:Ans(?:wer)?|Correct(?:\s*Answer)?|Right\s*Answer|Key|उत्तर|सही\s*उत्तर|सही\s*विकल्प|जवाब)\s*[:\-–=.)\]]*\s*[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.]?(?:\s|$|[:\-–])/i;
+              const expRe = /^(?:[*#\s]*)(?:Exp(?:lanation|lain)?|Sol(?:ution)?|Details?|Note|Reason|Desc(?:ription)?|व्याख्या|हल|विवरण|स्पष्टीकरण|विश्लेषण|उत्तर\s*व्याख्या|सही\s*उत्तर\s*की\s*व्याख्या)\s*[:\-–=.)\]]*\s*(.*)$/i;
+              const qLines: string[] = [];
+              const optsRaw: string[] = [];
+              let rawAns = "";
+              let expText = "";
+              let inExp = false;
+
+              lines.forEach((ln, idx) => {
+                const am = ln.match(ansRe);
+                const em = ln.match(expRe);
+                const om = ln.match(optRe);
+
+                if (am && am[1]) {
+                  rawAns = (am[1] as string).toUpperCase();
+                  inExp = true;
+                } else if (em) {
+                  expText = em[1] ? (em[1] as string).trim() : "";
+                  inExp = true;
+                } else if (inExp) {
+                  expText = expText ? (expText + "\n" + ln) : ln;
+                } else if (om && om[2] && idx > 0 && !ln.includes("|") && optsRaw.length < 5 && !rawAns) {
+                  const marker = (om[1] as string).toUpperCase();
+                  const isAlpha = ["A", "B", "C", "D", "E", "क", "ख", "ग", "घ", "ङ"].includes(marker);
+                  if (isAlpha || optsRaw.length > 0 || marker === "1") {
+                    optsRaw.push((om[2] as string).trim());
+                  } else {
+                    qLines.push(ln);
+                  }
+                } else if (optsRaw.length === 0) {
+                  const cleanedQ = idx === 0 ? ln.replace(/^(?:Q|Que|Question|प्रश्न)[\s.\d:)\]-]+/i, "").trim() : ln;
+                  if (cleanedQ) qLines.push(cleanedQ);
+                }
+              });
+
+              if (qLines.length > 0 && optsRaw.length >= 2) {
+                const mapAns: any = { A: 0, B: 1, C: 2, D: 3, E: 4, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "क": 0, "ख": 1, "ग": 2, "घ": 3, "ङ": 4 };
+                const cIdx = mapAns[rawAns] !== undefined ? mapAns[rawAns] : 0;
+                const [qHi, qEn] = splitBi(qLines.join("\n"));
+                const [expHi, expEn] = splitBi(expText);
+                const optsHi: string[] = [];
+                const optsEn: string[] = [];
+                optsRaw.forEach((o) => {
+                  const [oh, oe] = splitBi(o);
+                  optsHi.push(oh);
+                  optsEn.push(oe || oh);
+                });
+                const low = (qHi + " " + qEn).toLowerCase();
+                const qType = low.includes("कथन") || low.includes("assertion") ? "AR" : (low.includes("सूची") || low.includes("match") ? "MATCH" : "STD");
+                added.push({
+                  id: Date.now() + i,
+                  cat: selCat,
+                  subEx: selSubExam,
+                  sec: selSection,
+                  sub: getAutoSub(qHi + " " + qEn),
+                  type: qType,
+                  q: qHi,
+                  q_en: qEn,
+                  opts: optsHi,
+                  opts_en: optsEn,
+                  correct: cIdx,
+                  exp: expHi,
+                  exp_en: expEn,
+                  seriesNum: targetSeriesNum,
+                  tier: selTier,
+                  tierSub: selTierSub,
+                  caMode: selCaMode,
+                  shareScope: shareScope,
+                  targetExams: multiExamTargets
+                });
+              }
+            });
+
+
                       }
             if (added.length === 0) { alert("⚠️ कोई मान्य प्रश्न नहीं मिला। ऊपर से कोई भी 1-Click Prompt कॉपी करके Gemini से प्रश्न बनवाएं!"); return; }
             setQuestions([...added, ...questions]);
