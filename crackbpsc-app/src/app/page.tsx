@@ -5493,9 +5493,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-black text-indigo-950">🎯 टारगेट सीरीज़:</span>
                         <select value={targetSeriesNum} onChange={(e) => setTargetSeriesNum(Number(e.target.value))} className="px-2 py-0.5 border border-indigo-300 rounded bg-white font-black text-indigo-800">
-                          {Array.from({ length: Math.min(200, seriesCounts[selSubExam + "_" + selSection] ? seriesCounts[selSubExam + "_" + selSection] : 10) }, (_, i) => i + 1).map((n) => (
-                            <option key={n} value={n}>Test #{n}</option>
-                          ))}
+                          
+{(newSub === "Full Length Mocks"
+  ? getExamTestSets(selSubExam, questions, "EN")
+  : (getExamSyllabusSubjects(selSubExam, "EN").find((g) => g.name === newSub)?.tests || [])
+).map((tItem, idx) => (
+  <option key={tItem.id} value={idx + 1}>{tItem.title}</option>
+))}
                         </select>
                         {selSection === "Current Affairs" && (
                           <select value={selCaMode} onChange={(e) => setSelCaMode(e.target.value)} className="px-2 py-0.5 border border-amber-400 rounded bg-amber-100 font-black text-amber-950">
