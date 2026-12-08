@@ -333,21 +333,6 @@ export default function StudentAuthGate({
           animation: gentleSway 2.4s ease-in-out infinite;
         }
       `}</style>
-
-      {(step === "REGISTER" || step === "LOGIN" || step === "FORGOT") && (
-        <div className="min-h-screen bg-white flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Crack BPSC Student Portal</div>
-                <h2 className="text-base font-black text-slate-900">
-                  {step === "REGISTER" ? "नया अकाउंट बनाएं (Register)" : step === "LOGIN" ? "छात्र लॉगिन (Login)" : "पासवर्ड रीसेट (Forgot Password)"}
-                </h2>
-              </div>
-              <button type="button" onClick={closeAll} className="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg border border-slate-200">
-                ✕
-              </button>
-            </div>
             
         {(step === "REGISTER" || step === "VERIFY_OTP" || step === "LOGIN" || step === "FORGOT") && (
           <div className="min-h-screen bg-white flex items-center justify-center p-4">
@@ -597,6 +582,6 @@ export default function StudentAuthGate({
       )}
     </div>
   );
-  
+          } 
    
 
