@@ -2933,7 +2933,10 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                 <div className="px-3 space-y-4">
                   <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                     
+
 {(checkedExams.length > 0 ? checkedExams : ["72वीं BPSC CCE", "BPSC TRE 4.0", "Bihar Police SI (दरोगा)"]).filter((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase())).map((ex) => (
+
+
                       <button
                         key={ex}
                         type="button"
