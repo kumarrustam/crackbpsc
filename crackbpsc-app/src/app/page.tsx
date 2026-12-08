@@ -5421,47 +5421,63 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                         <button type="button" onClick={() => { const s = prompt("नई Sub-Category लिखें:"); if (s && s.trim()) { const key = goalRegion === "CENTRAL" ? "Custom Central" : ((selectedState || "Bihar") + " Custom"); setExamTree({ ...examTree, [key]: [...(examTree[key] || []), s.trim()] }); setSelCat(key); setSelSubExam(s.trim()); } }} className="px-2 py-1 rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">+ नई Sub-Category</button>
                       )}
                     </div>
-
-
-                <div className="text-[11px] font-extrabold text-amber-950">📂 3. टेस्ट सेक्शन चुनें ({examSections.length} Sections):</div>
-                <div className="flex flex-wrap gap-1 items-center">
-                  {examSections.map((sec) => (
-                    <button key={sec} onClick={() => setSelSection(sec)} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (selSection === sec ? "bg-amber-600 text-white" : "bg-white text-slate-900")}>{sec}</button>
-                  ))}
-                  {(activeStaff.canSec ?? activeStaff.canCreate) && (
-                    <button onClick={() => { const ns = prompt("नया टेस्ट सेक्शन का नाम लिखें:"); if (ns && ns.trim()) { setExamSections([...examSections, ns.trim()]); setSelSection(ns.trim()); } }} className="px-2 py-0.5 rounded font-black text-[11px] bg-emerald-600 text-white">➕ नया Section</button>
-                  )}
-                </div>
-              </div>
-<div className="p-2 bg-amber-50 border border-amber-300 rounded-lg space-y-1.5 text-[11px]">
-                      <div className="flex flex-wrap items-center justify-between gap-1 font-extrabold text-amber-950">
-                        <span>📚 कुल टेस्ट सीरीज़ ({selSubExam} • {selSection}): <span className="text-indigo-700">{seriesCounts[selSubExam + "_" + selSection] ? seriesCounts[selSubExam + "_" + selSection] : 5} Sets</span></span>
-                        <div className="flex flex-wrap gap-1">
-                          {Array.of(5, 10, 50, 100, 500, 1000).map((cnt) => (
-                            <button key={cnt} onClick={() => setSeriesCounts({ ...seriesCounts, [selSubExam + "_" + selSection]: cnt })} className="px-2 py-0.5 bg-indigo-600 text-white rounded font-bold">{cnt}</button>
-                          ))}
-                          <button onClick={() => { const cv = Number(prompt("कितनी टेस्ट सीरीज़ (1 से 2000+) सेट करनी है?", "100")); if (!Number.isNaN(cv) && cv >= 1) setSeriesCounts({ ...seriesCounts, [selSubExam + "_" + selSection]: cv }); }} className="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-bold">Custom</button>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-amber-200">
-                        <span className="font-bold text-slate-700">🎓 TRE वर्ग/विषय जोड़ें:</span>
-                        <select value={selTier} onChange={(e) => setSelTier(e.target.value)} className="px-1.5 py-0.5 border rounded bg-white font-bold">
-                          <option>Class 1 to 5 (PRT)</option>
-                          <option>Class 6 to 8 (Middle)</option>
-                          <option>Class 9th &amp; 10th (TGT)</option>
-                          <option>Class 11th &amp; 12th (PGT)</option>
-                        </select>
-                        <button onClick={() => { const ns = prompt(selTier + " में नया विषय लिखें (जैसे History, Polity, SST):"); if (ns && ns.trim()) { const k = selSubExam + "_" + selTier; const prevList = customTierSubs[k] ? customTierSubs[k] : []; setCustomTierSubs({ ...customTierSubs, [k]: [...prevList, ns.trim()] }); } }} className="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold">+ नया विषय जोड़ें</button>
-                      </div>
+                
+                  <div className="p-2.5 bg-amber-50 border border-amber-300 rounded-xl space-y-2">
+                    <div className="text-[11px] font-extrabold text-amber-950">🎯 3. सिलेबस टैब / विषय चुनें (testSeriesEngine — {selSubExam}):</div>
+                    <div className="flex flex-wrap gap-1 items-center">
+                      <button
+                        type="button"
+                        onClick={() => { setSelSection("Practice Test"); setNewSub("Full Length Mocks"); }}
+                        className={"px-2 py-1 rounded text-[11px] font-bold border " + (newSub === "Full Length Mocks" && selSection === "Practice Test" ? "bg-amber-700 text-white border-amber-700" : "bg-white text-amber-900 border-amber-200")}
+                      >
+                        Full Length Mocks ({getExamTestSets(selSubExam, questions, "EN").length})
+                      </button>
+                      {getExamSyllabusSubjects(selSubExam, "EN").map((grp) => (
+                        <button
+                          key={grp.id}
+                          type="button"
+                          onClick={() => {
+                            if (grp.id === "pyqs") {
+                              setSelSection("PYQs");
+                              setNewSub("Previous Year Papers");
+                            } else if (grp.id === "ca") {
+                              setSelSection("Current Affairs");
+                              setNewSub(grp.name);
+                            } else {
+                              setSelSection("Practice Test");
+                              setNewSub(grp.name);
+                            }
+                          }}
+                          className={"px-2 py-1 rounded text-[11px] font-bold border " + (newSub === grp.name ? "bg-amber-700 text-white border-amber-700" : "bg-white text-amber-900 border-amber-200")}
+                        >
+                          {grp.name} ({grp.tests.length})
+                        </button>
+                      ))}
                     </div>
-              <div className="flex flex-wrap gap-1 items-center">
-                {subjects.filter((s) => activeStaff.subs.includes(s)).map((s) => (
-                  <button key={s} onClick={() => setNewSub(s)} className={"px-2 py-1 rounded font-bold border " + (newSub === s ? "bg-blue-600 text-white" : "bg-slate-50")}>{s}</button>
-                ))}
-                {(activeStaff.canSub ?? activeStaff.canCreate) && (
-                  <button onClick={() => { const s = prompt("नया विषय लिखें:"); if (s && s.trim()) { setSubjects([...subjects, s.trim()]); setStaffList(staffList.map((st) => st.id === activeStaff.id ? { ...st, subs: [...st.subs, s.trim()] } : st)); setActiveStaff({ ...activeStaff, subs: [...activeStaff.subs, s.trim()] }); setNewSub(s.trim()); } }} className="px-2 py-1 rounded font-black bg-emerald-600 text-white">➕ विषय</button>
-                )}
-              </div>
+
+                    <div className="text-[11px] font-extrabold text-emerald-950 pt-1 border-t border-amber-200">
+                      📋 4. टेस्ट सीरीज़ / पेपर चुनें ({newSub || "Full Length Mocks"}):
+                    </div>
+                    <div className="flex flex-wrap gap-1 max-h-28 overflow-y-auto items-center">
+                      {(newSub === "Full Length Mocks"
+                        ? getExamTestSets(selSubExam, questions, "EN")
+                        : (getExamSyllabusSubjects(selSubExam, "EN").find((g) => g.name === newSub)?.tests || [])
+                      ).map((tItem, tIdx) => (
+                        <button
+                          key={tItem.id}
+                          type="button"
+                          onClick={() => {
+                            setTargetSeriesNum(tIdx + 1);
+                            setSelSection(tItem.sectionTag);
+                          }}
+                          className={"px-2 py-1 rounded text-[10px] font-bold border " + (targetSeriesNum === tIdx + 1 ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-emerald-900 border-emerald-200")}
+                        >
+                          {tItem.title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+              
               {(activeStaff.canLiveTest ?? false) && (
                 <div className="p-2.5 bg-rose-50 border border-rose-300 rounded-lg space-y-2">
                   <div className="flex flex-wrap justify-between items-center gap-1.5">
