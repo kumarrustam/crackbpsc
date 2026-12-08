@@ -671,4 +671,166 @@ export default function StudentAuthGate({
                 >
                   {districtsForState.map((dist) => (
 
-                                         
+   
+                    <option key={dist} value={dist}>
+                      {dist}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-slate-300 font-bold mb-1">नया पासवर्ड बनाएं</label>
+              <div className="relative">
+                <input
+                  type={showPass ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="कम से कम 4 अक्षर"
+                  className="w-full px-3.5 py-2 pr-10 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 font-semibold outline-none focus:border-sky-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(!showPass)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 text-sm"
+                >
+                  {showPass ? "🙈" : "👁️"}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 hover:brightness-110 text-white font-black text-sm shadow-lg transition active:scale-95 disabled:opacity-60"
+            >
+              {loading ? "OTP भेजा जा रहा है..." : "ईमेल OTP भेजें (अधिकतम 3/दिन) →"}
+            </button>
+          </form>
+        )}
+
+        {/* 3. OTP VERIFICATION STEP (REGISTER) */}
+        {mode === "REGISTER" && step === "OTP" && (
+          <form onSubmit={handleVerifyOtpAndComplete} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block text-slate-300 font-bold mb-1">
+                6-अंकों का ईमेल OTP दर्ज करें
+              </label>
+              <input
+                type="text"
+                maxLength={6}
+                required
+                value={otpInput}
+                onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
+                placeholder="● ● ● ● ● ●"
+                className="w-full px-4 py-3 rounded-xl bg-white/10 border border-sky-400/50 text-center text-lg tracking-[0.4em] text-amber-300 font-black outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-lg transition active:scale-95"
+            >
+              {loading ? "सत्यापित हो रहा है..." : "✓ OTP सत्यापित करें और अकाउंट बनाएं"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStep("FORM");
+                setOtpInput("");
+              }}
+              className="w-full py-2 text-slate-300 hover:text-white font-bold"
+            >
+              ← ईमेल या विवरण बदलें
+            </button>
+          </form>
+        )}
+
+        {/* 4. FORGOT PASSWORD STEP 1: SEND OTP */}
+        {mode === "FORGOT" && step === "FORM" && (
+          <form onSubmit={handleSendForgotOtp} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block text-slate-300 font-bold mb-1">अपना पंजीकृत ईमेल दर्ज करें</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="yourname@gmail.com"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-semibold outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg"
+            >
+              रीसेट OTP भेजें →
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode("LOGIN");
+                setErrorMsg("");
+              }}
+              className="w-full py-1.5 text-slate-300 hover:text-white font-bold"
+            >
+              ← वापस Login पर जाएं
+            </button>
+          </form>
+        )}
+
+        {/* 5. FORGOT PASSWORD STEP 2: VERIFY OTP & NEW PASSWORD */}
+        {mode === "FORGOT" && step === "RESET_PASS" && (
+          <form onSubmit={handleResetPasswordSubmit} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block text-slate-300 font-bold mb-1">ईमेल पर आया 6-अंकों का OTP</label>
+              <input
+                type="text"
+                maxLength={6}
+                required
+                value={otpInput}
+                onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
+                placeholder="● ● ● ● ● ●"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-amber-400/50 text-center text-base tracking-[0.35em] text-amber-300 font-black outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-300 font-bold mb-1">नया पासवर्ड दर्ज करें</label>
+              <input
+                type="password"
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="नया पासवर्ड"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-semibold outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm shadow-lg"
+            >
+              {loading ? "अपडेट हो रहा है..." : "✓ नया पासवर्ड सेव करें"}
+            </button>
+          </form>
+        )}
+
+        {/* नीचे सुरक्षा बैज */}
+        <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-semibold">
+          <span>🔒 Single-Device Protected</span>
+          <span>🛡️ Daily 3 OTP Limit Active</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
