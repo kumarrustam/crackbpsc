@@ -608,6 +608,7 @@ const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
 
 const isExamHidden = (name: string) => {
   if (!name) return false;
+  if (name === "Custom Mini Test") return true;
   const clean = (s: string) => s.replace(/\(.*?\)/g, "").trim().toLowerCase();
   const target = clean(name);
   const allCatalog = Object.values(CENTRAL_EXAM_CATALOG).flat();
