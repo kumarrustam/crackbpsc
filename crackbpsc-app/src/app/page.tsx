@@ -605,17 +605,29 @@ const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
       localStorage.setItem("crackbpsc_hidden_catalog_exams_v1", JSON.stringify(hiddenCatalogExams));
     } catch {}
   }, [hiddenCatalogExams]);
+
 const isExamHidden = (name: string) => {
   if (!name) return false;
   const clean = (s: string) => s.replace(/\(.*?\)/g, "").trim().toLowerCase();
   const target = clean(name);
-  return hiddenCatalogExams.some((h: string) => {
+  const allCatalog = Object.values(CENTRAL_EXAM_CATALOG).flat();
+  const visibleCatalog = allCatalog.filter((ex) => !hiddenCatalogExams.includes(ex));
+  if (hiddenCatalogExams.length > 0 && visibleCatalog.length === 0) return true;
+  if (hiddenCatalogExams.some((h: string) => {
     const hc = clean(h);
-    return hc === target || (target.length > 4 && hc.includes(target)) || (hc.length > 4 && target.includes(hc));
-  });
-}; 
+    return hc === target || (target.length > 3 && hc.includes(target)) || (hc.length > 3 && target.includes(hc));
+  })) return true;
+  if (hiddenCatalogExams.length > 0) {
+    const isAllowed = visibleCatalog.some((v: string) => {
+      const vc = clean(v);
+      return vc === target || (target.length > 3 && vc.includes(target)) || (vc.length > 3 && target.includes(vc));
+    });
+    if (!isAllowed) return true;
+  }
+  return false;
+};
+
 useEffect(() => {
-  if (hiddenCatalogExams.length === 0) return;
   setCheckedExams((prev) => {
     const filtered = prev.filter((x) => !isExamHidden(x));
     return filtered.length !== prev.length ? filtered : prev;
@@ -629,7 +641,8 @@ useEffect(() => {
     setSelSubExam(firstAllowed);
   }
 }, [hiddenCatalogExams]);
-  
+
+
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
