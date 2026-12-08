@@ -9,7 +9,7 @@ import { PassCheckoutModal } from "./PassCheckoutModal";
 import { PassStoreView } from "./PassStoreView";
 import { getExamTestSets, getExamSyllabusSubjects, getWeakGrowthRecords, recordTestWeaknessAndGrowth, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
-const SB_URL = "https://supabase.co";
+const SB_URL = "https://ffarodxdqwxtjfvuylsj.supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
   "BPSC": ["72वीं BPSC CCE", "BPSC Assistant", "BPSC CDPO", "BPSC Auditor", "BPSC Judicial"],
