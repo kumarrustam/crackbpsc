@@ -597,6 +597,6 @@ export default function StudentAuthGate({
       )}
     </div>
   );
-  }
-   }
+  
+   
 
