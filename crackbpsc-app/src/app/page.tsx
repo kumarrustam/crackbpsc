@@ -5591,7 +5591,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           cat: selCat,
                           subEx: selSubExam,
                           sec: selSection,
-                          sub: "सामान्य अध्ययन",
+                          sub: newSub || "सामान्य अध्ययन",
                           type: qType,
                           q: qPair.hi,
                           q_en: qPair.en,
@@ -5938,7 +5938,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                 ))}
               </div>
-            </div>
+            
           )}
           {writerPass && (
             <div className="p-3 bg-cyan-950 text-white border-2 border-cyan-400 rounded-xl space-y-2">
