@@ -5541,7 +5541,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           })}
                         </div>
                       )}
-                    </div>          
+                             
                       <div className="p-3 bg-emerald-950 text-white border-2 border-emerald-400 rounded-xl space-y-2 text-xs">
             <div className="font-black text-amber-300">🤖 AI Question Generator & 📋 Gemini Bulk Importer (Bilingual + Explanation)</div>
             <div className="flex flex-wrap gap-1.5">
@@ -5938,7 +5938,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                 ))}
               </div>
-            
+            </div>
           )}
           {writerPass && (
             <div className="p-3 bg-cyan-950 text-white border-2 border-cyan-400 rounded-xl space-y-2">
