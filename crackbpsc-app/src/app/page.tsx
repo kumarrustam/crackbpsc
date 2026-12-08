@@ -5767,9 +5767,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 return [hiArr.join("\n").trim() || clean, enArr.join("\n").trim()];
               };
               const optRe = /^(?:[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.:-])\s*(.+)$/;              
-const ansRe = /^(?:[*#\s]*)(?:(?:Ans(?:wer)?|Correct(?:\s*Answer)?|Right\s*Answer|Key|उत्तर|सही\s*उत्तर|सही\s*विकल्प|जवाब)[\s/|-]*)+[:\-–=.)\]]*\s*[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.]?(?:\s|$|[:\-–])/i;
-   const expRe = /^(?:[*#\s]*)(?:Exp(?:lanation|lain)?|Sol(?:ution)?|Details?|Note|Reason|Desc(?:ription)?|व्याख्या|हल|विवरण|स्पष्टीकरण|विश्लेषण|उत्तर\s*व्याख्या|सही\s*उत्तर\s*की\s*व्याख्या)\s*[:\-–=.)\]]*\s*(.*)$/i;
-              const qLines: string[] = [];
+              const ansRe = /^(?:[*#\s]*)(?:(?:Ans(?:wer)?|Correct(?:\s*Answer)?|Right\s*Answer|Key|उत्तर|सही\s*उत्तर|सही\s*विकल्प|जवाब)[\s/|-]*)+[:\-–=.)\]]*\s*[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.]?(?:\s|$|[:\-–])/i;
+              const expRe = /^(?:[*#\s]*)(?:(?:Exp(?:lanation|lain)?|Sol(?:ution)?|Details?|Note|Reason|Desc(?:ription)?|व्याख्या|हल|विवरण|स्पष्टीकरण|विश्लेषण|उत्तर\s*व्याख्या|सही\s*उत्तर\s*की\s*व्याख्या)[\s/|-]*)+[:\-–=.)\]]*\s*(.*)$/i;
+       const qLines: string[] = [];
               const optsRaw: string[] = [];
               let rawAns = "";
               let expText = "";
