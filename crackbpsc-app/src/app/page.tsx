@@ -9,6 +9,7 @@ import { PassCheckoutModal } from "./PassCheckoutModal";
 import { PassStoreView } from "./PassStoreView";
 import { getExamTestSets, getExamSyllabusSubjects, getWeakGrowthRecords, recordTestWeaknessAndGrowth, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
+import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj.supabase.co";
 const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -5647,12 +5648,21 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             navigator.clipboard.writeText(p);
             alert("🌟 ऑल-इन-वन मिक्स (Bilingual) Prompt कॉपी हो गया!");
           }} className="px-2.5 py-1 bg-rose-600 text-white rounded-lg font-black text-[11px]">🌟 All-in-One Combo</button>
-           <button onClick={() => {
-            const p = "Generate 50 High-Level Bilingual (Hindi + English) MCQs for " + selSubExam + " covering ALL 16+ subjects: History (इतिहास), Geography (भूगोल), Polity (राजव्यवस्था), Economics (इकोनॉमी), General Science (सामान्य विज्ञान), Environment (पर्यावरण), Bihar & State GK/Current Affairs (बिहार विशेष व राज्य करंट अफेयर्स), Maths (गणित), Reasoning (रीज़निंग), Pedagogy (शिक्षण शास्त्र), Hindi (हिंदी), English, Sanskrit (संस्कृत), Maithili (मैथिली), Urdu (उर्दू). Include Normal, Assertion-Reason (कथन-कारण), and Parallel Table Match with topic-specific headers (e.g., वंश / Dynasty | संस्थापक / Founder, शासक / Ruler | राजधानी / Capital, राज्य / State | उद्यान / Park) with 4 or 5 options, Ans: and Exp: in Hindi & English.";
-            navigator.clipboard.writeText(p);
-            alert("📚 All-Subjects Master Bilingual Prompt (16+ विषय) कॉपी हो गया! अब Gemini में पेस्ट करें।");
-          }} className="px-2.5 py-1 bg-emerald-500 text-slate-950 rounded-lg font-black text-[11px]">📚 All-Subjects Master Prompt</button>    
-        </div>
+           
+<button
+  type="button"
+  onClick={() => {
+    const rule = getExamPatternRule(selSubExam);
+    const p = buildExamGeminiPrompt(selSubExam);
+    navigator.clipboard.writeText(p);
+    alert("📋 " + rule.label + " का Master Pattern Prompt कॉपी हो गया! (" + rule.optionCount + " विकल्प + वर्टिकल कूट + 360° व्याख्या सहित)\n\nअब Gemini में पेस्ट करके प्रश्न बनाएं।");
+  }}
+  className="px-2.5 py-1 bg-emerald-500 text-slate-950 rounded-lg font-black text-[11px]"
+>
+  📋 इस परीक्षा का Pattern Prompt कॉपी करें ({getExamPatternRule(selSubExam).optionCount} Opts)
+</button>
+
+     </div>
         <textarea
           rows={4}
           value={bulkText}
@@ -5660,197 +5670,75 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           placeholder="📋 Gemini या कहीं से भी कॉपी किए गए 100-150+ प्रश्न यहाँ पेस्ट करें (साधारण, कथन-कारण, पैरेलल सूची-I vs सूची-II, और 4, 5, 6+ विकल्प सब ऑटो-पहचान होंगे)..."
           className="w-full p-2 rounded bg-slate-900 border border-slate-600 text-white font-mono text-xs"
         /> 
-        <button
-          onClick={() => {
-            const cleanRaw = bulkText.replace(/\r/g, "").trim();
-            if (!cleanRaw) { alert("⚠️ पहले बॉक्स में प्रश्न पेस्ट करें!"); return; }
-            const blocks = cleanRaw.split(/\n(?=(?:Q|Que|Question|प्रश्न|प्र\.|प्र)\s*\d*[\.\:\)\-]|\d+[\.\)]\s+)/i);
-            const getAutoSub = (txt: string) => {
-              const s = txt.toLowerCase();
-              if (/बिहार|bihar|पटना|मगध|मिथिला|चंपारण|नालंदा|वैशाली/.test(s)) return "बिहार विशेष";
-              if (/उत्तर प्रदेश|uttar pradesh|झारखंड|jharkhand|मध्य प्रदेश|राजस्थान|महाराष्ट्र|बंगाल/.test(s)) return "राज्य GK / CA";
-              if (/करंट अफेयर्स|current affairs|2025|2026|सूचकांक|पुरस्कार|नियुक्ति|सम्मेलन/.test(s)) return "करंट अफेयर्स";
-              if (/पियाजे|वाइगोत्स्की|कोहलबर्ग|pedagogy|शिक्षण|बाल विकास|nep 2020|ncf|समावेशी/.test(s)) return "शिक्षण शास्त्र (Pedagogy)";
-              if (/संविधान|अनुच्छेद|संसद|राष्ट्रपति|polity|constitution|पंचायती|मौलिक अधिकार/.test(s)) return "राजव्यवस्था";
-              if (/इतिहास|history|मुगल|मौर्य|गांधी|1857|हड़प्पा|गुप्त|अशोक/.test(s)) return "इतिहास";
-              if (/भूगोल|geography|नदी|पर्वत|जलवायु|मिट्टी|अक्षांश|देशांतर|खनिज/.test(s)) return "भूगोल";
-              if (/अर्थव्यवस्था|economy|बजट|gdp|rbi|मुद्रास्फीति|नीति आयोग|बैंकिंग/.test(s)) return "इकोनॉमी";
-              if (/पर्यावरण|environment|पारिस्थितिकी|ओज़ोन|प्रदूषण|उद्यान|जैव विविधता/.test(s)) return "पर्यावरण";
-              if (/भौतिकी|रसायन|जीवविज्ञान|विटामिन|कोशिका|physics|biology|chemistry/.test(s)) return "विज्ञान";
-              if (/प्रतिशत|औसत|अनुपात|त्रिकोणमिति|गणित|profit|ratio|क्षेत्रमिति/.test(s)) return "गणित";
-              if (/कोडिंग|रक्त संबंध|श्रृंखला|reasoning|syllogism|दिशा/.test(s)) return "रीज़निंग";
-              if (/संधि|समास|अलंकार|पर्यायवाची|विलोम|मुहावरा|तत्सम/.test(s)) return "हिंदी";
-              if (/synonym|antonym|preposition|idiom|tense|narration|voice/.test(s)) return "English";
-              if (/लकार|प्रत्याहार|संस्कृत|विसर्ग|धातु रूप|माहेश्वर/.test(s)) return "संस्कृत";
-              if (/विद्यापति|मैथिली|तिरहुत|मिथिलाक्षर/.test(s)) return "मैथिली";
-              if (/उर्दू|ग़ज़ल|नज़्म|क़सीदा/.test(s) || /[\u0600-\u06FF]/.test(txt)) return "उर्दू";
-              return newSub;
-            };
-            
-                      const added: any[] = [];
-                      const isMasterFmt = /---START OF QUESTION---|QUESTION_HI\s*:/i.test(cleanRaw);
-                      if (isMasterFmt) {
-                        const mBlocks = cleanRaw.split(/---START OF QUESTION---|(?=Q_NO\s*:)/i).filter((x: string) => /QUESTION_HI\s*:/i.test(x));
-                        mBlocks.forEach((mb: string, bIdx: number) => {
-                          const body = mb.split(/---END OF QUESTION---/i).at(0) || mb;
-                          const getSec = (tag: string, nextTags: string) => {
-                            const rx = new RegExp(tag + "\\s*:([\\s\\S]*?)(?=" + nextTags + "|$)", "i");
-                            const m = body.match(rx);
-                            return m && m.at(1) ? (m.at(1) as string).trim() : "";
-                          };
-                          const qHi = getSec("QUESTION_HI", "QUESTION_EN\\s*:|OPTIONS_HI\\s*:");
-                          const qEn = getSec("QUESTION_EN", "OPTIONS_HI\\s*:|OPTIONS_EN\\s*:");
-                          const oHiRaw = getSec("OPTIONS_HI", "OPTIONS_EN\\s*:|CORRECT_ANSWER\\s*:");
-                          const oEnRaw = getSec("OPTIONS_EN", "CORRECT_ANSWER\\s*:|EXPLANATION_HI\\s*:");
-                          const ansStr = getSec("CORRECT_ANSWER", "EXPLANATION_HI\\s*:|EXPLANATION_EN\\s*:");
-                          const eHi = getSec("EXPLANATION_HI", "EXPLANATION_EN\\s*:|---END");
-                          const eEn = getSec("EXPLANATION_EN", "---END|$");
-                          const parseOptList = (rawO: string) => rawO.split("\n").map((l: string) => l.replace(/^[#*\u2022]+\s*/, "").replace(/^[(\[]?(?:[A-Ea-e1-5क-ङ0])[)\].:\-]\s*/, "").trim()).filter((x: string) => x.length > 0).slice(0, 5);
-                          const hiOpts = parseOptList(oHiRaw);
-                          const enOpts = parseOptList(oEnRaw);
-                          const finalOpts = hiOpts.map((h: string, i: number) => enOpts[i] && enOpts[i] !== h ? (h + " / " + enOpts[i]) : h);
-                          const aM = ansStr.match(/([1-5A-Ea-eक-ङ])/);
-                          const aMap: any = { "1": 0, A: 0, "क": 0, "2": 1, B: 1, "ख": 1, "3": 2, C: 2, "ग": 2, "4": 3, D: 3, "घ": 3, "5": 4, E: 4, "ङ": 4 };
-                          const ansKey = aM && aM.at(1) ? (aM.at(1) as string).toUpperCase() : "";
-                          const cIdx = aMap[ansKey] !== undefined ? aMap[ansKey] : 0;
-                          if (qHi && finalOpts.length >= 2) {
-                            added.push({
-                              id: Date.now() + bIdx,
-                              cat: selCat,
-                              subEx: selSubExam,
-                              sec: selSection,
-                              sub: getAutoSub(qHi + " " + qEn),
-                              type: qHi.includes("|") ? "MATCH" : (qHi.includes("कथन") ? "AR" : "STD"),
-                              q: qHi,
-                              q_en: qEn,
-                              opts: finalOpts,
-                              correct: cIdx,
-                              exp: eHi,
-                              exp_en: eEn,
-                              seriesNum: targetSeriesNum,
-                              tier: selTier,
-                              tierSub: selTierSub,
-                              caMode: selCaMode,
-                              shareScope: shareScope,
-                              targetExams: multiExamTargets
-                            });
-                          }
-                        });
-                      } else {
-                        blocks.forEach((b, i) => {
-                          const lines = b.split("\n").map((l) => l.replace(/^[#*\u2022]+\s*/, "").replace(/^\*+|\*+$/g, "").trim()).filter((x) => x.length > 0 && !/^[-=_]{3,}$/.test(x));
-                          if (lines.length < 3) return;
-                          
-              const splitBi = (txt: string): [string, string] => {
-                const clean = (txt || "").trim();
-                if (!clean) return ["", ""];
-                if (clean.includes(" / ")) {
-                  const idx = clean.indexOf(" / ");
-                  const left = clean.slice(0, idx).trim();
-                  const right = clean.slice(idx + 3).trim();
-                  if (/[\u0900-\u097F]/.test(left) && /[A-Za-z]{3,}/.test(right)) return [left, right];
-                }
-                const lns = clean.split("\n").map((s) => s.trim()).filter(Boolean);
-                const hiArr: string[] = [];
-                const enArr: string[] = [];
-                lns.forEach((l) => {
-                  const hasHi = /[\u0900-\u097F]/.test(l);
-                  const hasEn = /[A-Za-z]{3,}/.test(l);
-                  if (hasHi && !hasEn) hiArr.push(l);
-                  else if (!hasHi && hasEn) enArr.push(l);
-                  else if (hasHi && hasEn && l.includes("/")) {
-                    const p = l.split("/");
-                    hiArr.push(p[0].trim());
-                    enArr.push(p.slice(1).join("/").trim());
-                  } else {
-                    hiArr.push(l);
-                  }
-                });
-                return [hiArr.join("\n").trim() || clean, enArr.join("\n").trim()];
-              };
-              const optRe = /^(?:[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.:-])\s*(.+)$/;              
-              const ansRe = /^(?:[*#\s]*)(?:(?:Ans(?:wer)?|Correct(?:\s*Answer)?|Right\s*Answer|Key|उत्तर|सही\s*उत्तर|सही\s*विकल्प|जवाब)[\s/|-]*)+[:\-–=.)\]]*\s*[\(\[（]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]）.]?(?:\s|$|[:\-–])/i;
-              const expRe = /^(?:[*#\s]*)(?:(?:Exp(?:lanation|lain)?|Sol(?:ution)?|Details?|Note|Reason|Desc(?:ription)?|व्याख्या|हल|विवरण|स्पष्टीकरण|विश्लेषण|उत्तर\s*व्याख्या|सही\s*उत्तर\s*की\s*व्याख्या)[\s/|-]*)+[:\-–=.)\]]*\s*(.*)$/i;
-       const qLines: string[] = [];
-              const optsRaw: string[] = [];
-              let rawAns = "";
-              let expText = "";
-              let inExp = false;
-              lines.forEach((ln, idx) => {
-                const am = ln.match(ansRe);
-                const em = ln.match(expRe);
-                const om = ln.match(optRe);
-                if (am && am[1]) {
-                  rawAns = (am[1] as string).toUpperCase();
-                  inExp = true;
-                } else if (em) {
-                  expText = em[1] ? (em[1] as string).trim() : "";
-                  inExp = true;
-                } else if (inExp) {
-                  expText = expText ? (expText + "\n" + ln) : ln;
-                } else if (om && om[2] && idx > 0 && !ln.includes("|") && optsRaw.length < 5 && !rawAns) {
-                  const marker = (om[1] as string).toUpperCase();
-                  const isAlpha = ["A", "B", "C", "D", "E", "क", "ख", "ग", "घ", "ङ"].includes(marker);
-                  if (isAlpha || optsRaw.length > 0 || marker === "1") {
-                    optsRaw.push((om[2] as string).trim());
-                  } else {
-                    qLines.push(ln);
-                  }
-                } else if (optsRaw.length === 0) {
-                  const cleanedQ = idx === 0 ? ln.replace(/^(?:Q|Que|Question|प्रश्न)[\s.\d:)\]-]+/i, "").trim() : ln;
-                  if (cleanedQ) qLines.push(cleanedQ);
-                }
-              });
 
-              if (qLines.length > 0 && optsRaw.length >= 2) {
-                const mapAns: any = { A: 0, B: 1, C: 2, D: 3, E: 4, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "क": 0, "ख": 1, "ग": 2, "घ": 3, "ङ": 4 };
-                const cIdx = mapAns[rawAns] !== undefined ? mapAns[rawAns] : 0;
-                const [qHi, qEn] = splitBi(qLines.join("\n"));
-                const [expHi, expEn] = splitBi(expText);
-                const optsHi: string[] = [];
-                const optsEn: string[] = [];
-                optsRaw.forEach((o) => {
-                  const [oh, oe] = splitBi(o);
-                  optsHi.push(oh);
-                  optsEn.push(oe || oh);
-                });
-                const low = (qHi + " " + qEn).toLowerCase();
-                const qType = low.includes("कथन") || low.includes("assertion") ? "AR" : (low.includes("सूची") || low.includes("match") ? "MATCH" : "STD");
-                added.push({
-                  id: Date.now() + i,
-                  cat: selCat,
-                  subEx: selSubExam,
-                  sec: selSection,
-                  sub: getAutoSub(qHi + " " + qEn),
-                  type: qType,
-                  q: qHi,
-                  q_en: qEn,
-                  opts: optsHi,
-                  opts_en: optsEn,
-                  correct: cIdx,
-                  exp: expHi,
-                  exp_en: expEn,
-                  seriesNum: targetSeriesNum,
-                  tier: selTier,
-                  tierSub: selTierSub,
-                  caMode: selCaMode,
-                  shareScope: shareScope,
-                  targetExams: multiExamTargets
-                });
-              }
-            });
+      
+<button
+  type="button"
+  onClick={() => {
+    const cleanRaw = bulkText.replace(/\r/g, "").trim();
+    if (!cleanRaw) { alert("⚠️ पहले बॉक्स में प्रश्न पेस्ट करें!"); return; }
 
+    const getAutoSub = (txt: string) => {
+      const s = txt.toLowerCase();
+      if (/bihar|बिहार|पटना|मगध|मिथिला|चंपारण|नालंदा|वैशाली/.test(s)) return "बिहार विशेष";
+      if (/उत्तर प्रदेश|uttar pradesh|झारखंड|jharkhand|मध्य प्रदेश|राजस्थान|महाराष्ट्र|बंगाल/.test(s)) return "राज्य विशेष";
+      if (/करेंट अफेयर्स|current affairs|2025|2026|सूचकांक|पुरस्कार|नियुक्ति|सम्मेलन/.test(s)) return "करेंट अफेयर्स";
+      if (/पियाजे|वाइगोत्सकी|कोहलबर्ग|pedagogy|शिक्षण|बाल विकास|nep 2020|ncf|समावेशी/.test(s)) return "शिक्षण शास्त्र";
+      if (/संविधान|अनुच्छेद|संसद|राष्ट्रपति|polity|constitution|पंचायती|मौलिक अधिकार/.test(s)) return "राजव्यवस्था";
+      if (/इतिहास|history|मुगल|मौर्य|गांधी|1857|हड़प्पा|गुप्त|अशोक/.test(s)) return "इतिहास";
+      if (/भूगोल|geography|नदी|पर्वत|जलवायु|मिट्टी|अक्षांश|देशांतर|खनिज/.test(s)) return "भूगोल";
+      if (/अर्थव्यवस्था|economy|बजट|gdp|rbi|मुद्रास्फीति|नीति आयोग|बैंकिंग/.test(s)) return "इकोनॉमी";
+      if (/पर्यावरण|environment|पारिस्थितिकी|ओजोन|प्रदूषण|उद्यान|जैव विविधता/.test(s)) return "पर्यावरण";
+      if (/भौतिकी|रसायन|जीवविज्ञान|विटामिन|कोशिका|physics|biology|chemistry/.test(s)) return "विज्ञान";
+      if (/प्रतिशत|औसत|अनुपात|त्रिकोणमिति|गणित|profit|ratio|क्षेत्रमिति/.test(s)) return "गणित";
+      if (/कोडिंग|रक्त संबंध|श्रृंखला|reasoning|syllogism|दिशा/.test(s)) return "रीजनिंग";
+      if (/संधि|समास|अलंकार|पर्यायवाची|विलोम|मुहावरा|तत्सम/.test(s)) return "हिन्दी";
+      if (/synonym|antonym|preposition|idiom|tense|narration|voice/.test(s)) return "English";
+      if (/लकार|प्रत्याहार|संस्कृत|विसर्ग|धातु रूप|माहेश्वर/.test(s)) return "संस्कृत";
+      if (/विद्यापति|मैथिली|तिरहुत|मिथिलाक्षर/.test(s)) return "मैथिली";
+      if (/उर्दू|ग़ज़ल|नज़्म|क़सीदा/.test(s) || /[\u0600-\u06FF]/.test(txt)) return "उर्दू";
+      return newSub;
+    };
 
-                      }
-            if (added.length === 0) { alert("⚠️ कोई मान्य प्रश्न नहीं मिला। ऊपर से कोई भी 1-Click Prompt कॉपी करके Gemini से प्रश्न बनवाएं!"); return; }
-            setQuestions([...added, ...questions]);
-            setBulkText("");
-            alert("🎉 कुल " + added.length + " प्रश्न (साधारण / कथन-कारण / पैरेलल मिलान • 4/5/6+ विकल्प) सीधे " + selSubExam + " में जुड़ गए!");
-          }}
-          className="w-full py-2.5 bg-emerald-600 text-white rounded-xl font-black shadow"
-        >
-          ⚡ सभी प्रश्न एक साथ ऑटो-इम्पोर्ट करें (100-150+ Universal Parser)
-        </button>
+    const parsedItems = parseUniversalExamQuestions(cleanRaw, selSubExam, newOpts.length >= 5);
+    if (parsedItems.length === 0) {
+      alert("⚠️ कोई मान्य प्रश्न नहीं मिला। कृपया प्रश्न, विकल्प (A-D/E) और उत्तर का प्रारूप जाँचें।");
+      return;
+    }
+
+    const added = parsedItems.map((item, i) => ({
+      id: Date.now() + i,
+      cat: selCat,
+      subEx: selSubExam,
+      sec: selSection,
+      sub: getAutoSub(item.q + " " + item.q_en),
+      type: item.type,
+      q: item.q,
+      q_en: item.q_en,
+      opts: item.opts,
+      opts_en: item.opts_en,
+      correct: item.correct,
+      exp: item.exp,
+      exp_en: item.exp_en,
+      seriesNum: targetSeriesNum,
+      tier: selTier,
+      tierSub: selTierSub,
+      caMode: selCaMode,
+      shareScope: shareScope,
+      targetExams: multiExamTargets,
+    }));
+
+    setQuestions([...added, ...questions]);
+    setBulkText("");
+    alert("✅ कुल " + added.length + " प्रश्न (" + getExamPatternRule(selSubExam).label + " पैटर्न पर) ऑटो-इम्पोर्ट हो गए!");
+  }}
+  className="w-full py-2.5 bg-emerald-600 text-white rounded-xl font-black shadow"
+>
+  ⚡ सभी प्रश्न एक साथ ऑटो-इम्पोर्ट करें (Universal Exam Pattern Parser)
+</button>
+
+                        
+                        
           </div>
                       <button onClick={() => {
                         const t = prompt("Live Test का नाम लिखें (जैसे: 72वीं BPSC Maha-Mock #2):"); if (!t || !t.trim()) return;
