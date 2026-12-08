@@ -6033,6 +6033,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
   </div>
                 
             </div>
+              </div>
           )}
           {writerPass && (
             <div className="p-3 bg-cyan-950 text-white border-2 border-cyan-400 rounded-xl space-y-2">
