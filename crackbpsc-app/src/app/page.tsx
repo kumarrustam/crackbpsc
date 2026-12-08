@@ -2600,7 +2600,7 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
                               .filter(([cat]) => /bpsc|bihar/i.test(cat))
                               .flatMap(([cat, list]) => list.map((ex) => ({ cat, ex })))
                           : []
-                        ).filter((item: any) => !isExamHidden(item.ex)).map((item: any, idx: number) => (
+                        ).filter((item: any) => !isExamHidden(item.ex)).map((item: any, idx: number) => {
 
       const alreadyAdded = enrolledExams.some((x) => x.ex === item.ex);
                           return (                         
