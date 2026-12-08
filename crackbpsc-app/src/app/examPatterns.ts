@@ -234,3 +234,133 @@ export function parseUniversalExamQuestions(
   forceFifthOption = false
 ): ParsedMCQItem[] {
 
+  const cleanRaw = (rawBulkText || "").replace(/\r/g, "").trim();
+  if (!cleanRaw) return [];
+
+  const rule = getExamPatternRule(examName);
+  const blocks = cleanRaw.split(
+    /\n(?=(?:Q|Que|Question|प्रश्न|प्र\.|सवाल)\s*[\.\:\-\)]?\s*\d+|\d+[\.\)]\s+)/i
+  );
+  const optRe = /^\s*[\(\[\{]?\s*([A-Ea-e1-5क-ङ])\s*[\)\]\}\.\:\-]\s*(.+)$/;
+  const ansRe =
+    /^\s*(?:[*#\s]*)(?:Ans(?:wer)?|Correct(?:\s*Answer)?|Right\s*Answer|Key|उत्तर|सही\s*उत्तर)\s*[\:\-\=\)]\s*[\(\[\{]?\s*([A-Ea-e1-5क-ङ])/i;
+  const expRe =
+    /^\s*(?:[*#\s]*)(?:Exp(?:lanation|lain)?|Sol(?:ution)?|Details?|Note|व्याख्या|विस्तृत\s*व्याख्या|स्पष्टीकरण|हल)\s*[\:\-\=]\s*(.*)$/i;
+
+  const ansMap: Record<string, number> = {
+    A: 0, B: 1, C: 2, D: 3, E: 4,
+    "1": 0, "2": 1, "3": 2, "4": 3, "5": 4,
+    "क": 0, "ख": 1, "ग": 2, "घ": 3, "ङ": 4,
+  };
+
+  const results: ParsedMCQItem[] = [];
+
+  blocks.forEach((block, qIndex) => {
+    const lines = block.split("\n").map((l) => l.replace(/^[*#>\u2022]+\s*/, ""));
+    if (lines.filter((l) => l.trim()).length < 3) return;
+
+    const qLines: string[] = [];
+    const optsRaw: string[] = [];
+    let rawAns = "";
+    const expLines: string[] = [];
+    let inExp = false;
+
+    lines.forEach((ln, idx) => {
+      const trimmed = ln.trim();
+      if (!trimmed) {
+        if (inExp) expLines.push("");
+        return;
+      }
+      const am = trimmed.match(ansRe);
+      const em = trimmed.match(expRe);
+      const om = trimmed.match(optRe);
+
+      if (am && am[1]) {
+        rawAns = am[1].toUpperCase();
+        inExp = true;
+      } else if (em) {
+        if (em[1] && em[1].trim()) expLines.push(em[1].trim());
+        inExp = true;
+      } else if (inExp) {
+        expLines.push(trimmed);
+      } else if (om && om[2] && idx > 0 && !trimmed.includes("|") && optsRaw.length < 5) {
+        const marker = om[1].toUpperCase();
+        const isAlpha = ["A", "B", "C", "D", "E", "क", "ख", "ग", "घ", "ङ"].includes(marker);
+        if (isAlpha || optsRaw.length > 0 || marker === "1") {
+          optsRaw.push(om[2].trim());
+        } else {
+          qLines.push(trimmed);
+        }
+      } else if (optsRaw.length === 0) {
+        const cleanedQ =
+          idx === 0
+            ? trimmed.replace(
+                /^(?:Q|Que|Question|प्रश्न|प्र\.|सवाल)\s*[\.\:\-\)]?\s*\d+[\.\:\-\)]?\s*|^\d+[\.\)]\s+/i,
+                ""
+              )
+            : trimmed;
+        if (cleanedQ) qLines.push(cleanedQ);
+      }
+    });
+
+    if (qLines.length > 0 && optsRaw.length >= 2) {
+      const qBi = splitBilingualClean(qLines.join("\n"));
+      const expBi = splitBilingualClean(expLines.join("\n"));
+      const optsHi: string[] = [];
+      const optsEn: string[] = [];
+
+      optsRaw.forEach((optText) => {
+        const oBi = splitBilingualClean(optText);
+        optsHi.push(oBi.hi);
+        optsEn.push(oBi.en);
+      });
+
+      let cIdx = ansMap[rawAns] !== undefined ? ansMap[rawAns] : 0;
+      const isCodeOption = optsHi.some((o) => /a-\d|b-\d|केवल|only|दोनों|both|युग्म|pair/i.test(o));
+      if (optsHi.length >= 4 && cIdx < 4 && !isCodeOption) {
+        const desiredIdx = RANDOM_ANSWER_SEQUENCE[qIndex % RANDOM_ANSWER_SEQUENCE.length];
+        if (desiredIdx !== cIdx && desiredIdx < 4) {
+          const tHi = optsHi[cIdx];
+          optsHi[cIdx] = optsHi[desiredIdx];
+          optsHi[desiredIdx] = tHi;
+
+          const tEn = optsEn[cIdx];
+          optsEn[cIdx] = optsEn[desiredIdx];
+          optsEn[desiredIdx] = tEn;
+          cIdx = desiredIdx;
+        }
+      }
+
+      if (optsHi.length === 4 && (rule.optionCount === 5 || forceFifthOption)) {
+        optsHi.push(rule.fifthOptionHi || "अनुत्तरित प्रश्न");
+        optsEn.push(rule.fifthOptionEn || "Question not attempted");
+      }
+
+      const low = (qBi.hi + " " + qBi.en).toLowerCase();
+      let qType: "STD" | "AR" | "MATCH" | "STMT" | "PAIR" = "STD";
+      if (low.includes("कारण") && (low.includes("कथन") || low.includes("assertion") || low.includes("reason"))) {
+        qType = "AR";
+      } else if (low.includes("सुमेलित") || low.includes("सूची-i") || low.includes("match list")) {
+        qType = "MATCH";
+      } else if (low.includes("कितने युग्म") || low.includes("how many of the pairs") || low.includes("केवल एक युग्म")) {
+        qType = "PAIR";
+      } else if (low.includes("कथनों पर विचार") || low.includes("consider the following statements") || low.includes("कथन-i")) {
+        qType = "STMT";
+      }
+
+      results.push({
+        q: qBi.hi,
+        q_en: qBi.en,
+        opts: optsHi,
+        opts_en: optsEn,
+        correct: cIdx,
+        exp: expBi.hi,
+        exp_en: expBi.en,
+        type: qType,
+      });
+    }
+  });
+
+  return results;
+}
+
