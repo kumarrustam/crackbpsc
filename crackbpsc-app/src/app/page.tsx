@@ -161,7 +161,7 @@ const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TE
   const [couponCode, setCouponCode] = useState("BPSC50");
   const [adType, setAdType] = useState("POPUP");
   const [adSize, setAdSize] = useState("MEDIUM");
-  const [adTitle, setAdTitle] = useState("🔥 71st BPSC ऑफर: SuperPass सिर्फ ₹299!");
+  const [adTitle, setAdTitle] = useState("🔥 72st BPSC ऑफर: SuperPass सिर्फ ₹99!");
   const [adDesc, setAdDesc] = useState("सभी 500+ मॉक टेस्ट और लाइव क्लासेस अनलॉक करें।");
   const [adLink, setAdLink] = useState("https://");
   const [adDayCount, setAdDayCount] = useState(7);
@@ -596,15 +596,54 @@ const [weakView, setWeakView] = useState<string>(() =>
     sessionStorage.setItem("cb_weakView", weakView);
     sessionStorage.setItem("cb_weakSubject", weakSubject);
   }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);
-const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
-  try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
-});  
+
+  const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
+    try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
+  });
+
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      localStorage.setItem("crackbpsc_hidden_catalog_exams_v1", JSON.stringify(hiddenCatalogExams));
-    } catch {}
-  }, [hiddenCatalogExams]);
+    let active = true;
+    const pullGlobalHidden = async () => {
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/app_global_config?key=eq.hidden_catalog_exams&select=value`, {
+          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+          cache: "no-store",
+        });
+        const rows = await res.json();
+        if (active && Array.isArray(rows) && rows[0]?.value) {
+          const remoteList = Array.isArray(rows[0].value) ? rows[0].value : [];
+          setHiddenCatalogExams((prev) => {
+            if (JSON.stringify(prev) === JSON.stringify(remoteList)) return prev;
+            try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(remoteList)); } catch {}
+            return remoteList;
+          });
+        }
+      } catch {}
+    };
+    pullGlobalHidden();
+    const timer = setInterval(pullGlobalHidden, 1500);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
+
+  const updateHiddenCatalogExams = (updater: string[] | ((prev: string[]) => string[])) => {
+    setHiddenCatalogExams((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(next)); } catch {}
+      fetch(`${SB_URL}/rest/v1/app_global_config?on_conflict=key`, {
+        method: "POST",
+        headers: {
+          apikey: SB_KEY,
+          Authorization: `Bearer ${SB_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        },
+        body: JSON.stringify({ key: "hidden_catalog_exams", value: next, updated_at: new Date().toISOString() }),
+      }).catch(() => {});
+      return next;
+    });
+  };
+
+
 
 const isExamHidden = (name: string) => {
   if (!name) return false;
