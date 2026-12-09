@@ -1002,9 +1002,15 @@ useEffect(() => {
         });
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows.at(0).data) {
-          const d = rows.at(0).data;
-          if (Array.isArray(d.questions)) setQuestions((prev) => { const delSet = new Set(d.deletedQs ? d.deletedQs : []); const map = new Map(); [...d.questions, ...prev].forEach((item: any) => { if (item && item.id && !delSet.has(item.id)) map.set(item.id, item); }); return Array.from(map.values()); });
-          if (d.staffList) setStaffList(d.staffList);
+          const d = rows.at(0).data; 
+if (Array.isArray(d.questions)) {
+  const safeQs = d.questions.filter((q: any) => q && typeof q === "object" && (q.q || q.question)).map((q: any) => ({
+    ...q,
+    opts: Array.isArray(q.opts) ? q.opts : (Array.isArray(q.options) ? q.options : ["A", "B", "C", "D"]),
+  }));
+  setQuestions(safeQs);
+}
+  if (d.staffList) setStaffList(d.staffList);
           if (d.examTree) setExamTree(d.examTree);
           if (d.examSections) setExamSections(d.examSections);
           if (d.subjects) setSubjects(d.subjects);
