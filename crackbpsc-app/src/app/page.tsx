@@ -3342,7 +3342,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                             ))}
                           </div>
                         
-                      )))}
+                      ))}
                     </div>
                 </div>
 
