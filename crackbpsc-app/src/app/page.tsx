@@ -3322,11 +3322,14 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                     </div>
 
                     <div className="space-y-2.5">
-                      {Object.entries(CENTRAL_EXAM_CATALOG).map(([catName, exList]) => (
-                        <div key={catName} className="p-3 bg-white rounded-2xl border border-slate-200 space-y-2">                          
-{Object.entries(CENTRAL_EXAM_CATALOG).filter(([, exList]) => exList.some((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase()))).map(([catName, exList]) => (
-                        <div className="flex flex-wrap gap-1.5">                           
-{exList.filter((exItem) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === exItem.trim().toLowerCase())).map((exItem) => (
+                      
+          {Object.entries(CENTRAL_EXAM_CATALOG).filter(([, exList]) => exList.some((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase()))).map(([catName, exList]) => (
+            <div key={catName} className="p-3 bg-white rounded-2xl border border-slate-200 space-y-2">
+              <div className="text-xs font-black text-slate-800">{catName}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {exList.filter((exItem) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === exItem.trim().toLowerCase())).map((exItem) => (
+
+
                               <button
                                 key={exItem}
                                 type="button"
