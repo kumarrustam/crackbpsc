@@ -4527,13 +4527,18 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       setSelSubExam(actEx);
                       setSelSection("Practice Test");
                       setQIdx(0);
-                      setQSec(0);
+                      setQSec(0);                      
+setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any) => q && typeof q === "object").map((q: any) => ({
+  ...q,
+  q: String(q.q || q.question || "प्रश्न लोड हो रहा है..."),
+  opts: Array.isArray(q.opts) && q.opts.length > 0 ? q.opts : (Array.isArray(q.options) && q.options.length > 0 ? q.options : ["विकल्प A", "विकल्प B", "विकल्प C", "विकल्प D"]),
+  ans: typeof q.ans === "number" ? q.ans : 0,
+})));
                       setSubmitted(false);
                       setDrillStep(6);
                       setInExam(true);
                       setBottomTab("HOME");
                     }}
-
 
                     className="px-3 py-2 bg-slate-900 text-white font-bold text-xs rounded-xl shrink-0 hover:bg-indigo-600 transition"
                   >
