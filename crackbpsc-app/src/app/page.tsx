@@ -711,7 +711,10 @@ useEffect(() => {
   });
   if (selSubExam && isExamHidden(selSubExam)) {
     const firstAllowed = Object.values(CENTRAL_EXAM_CATALOG).flat().find((ex) => !isExamHidden(ex)) || "";
-    setSelSubExam(firstAllowed);
+    
+setSelSubExam(firstAllowed || "");
+
+    ;
   }
 }, [hiddenCatalogExams]);
 
