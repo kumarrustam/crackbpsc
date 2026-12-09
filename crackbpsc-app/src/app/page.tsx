@@ -1317,10 +1317,11 @@ const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? [] : (i
       return { ...item, opts: baseOpts };
     });
     
+
 const isCustomMini = selSubExam === "Custom Mini Test";
 const customFilteredPool = isCustomMini
-  ? (Array.isArray(questions) ? questions : []).filter((qItem: any) =>
-      String(qItem.sub || qItem.subject || qItem.category || "")
+  ? enhancedPool.filter((qItem: any) =>
+      String(qItem?.sub || qItem?.subject || qItem?.category || "")
         .toLowerCase()
         .includes(customSub.toLowerCase())
     )
@@ -1331,6 +1332,7 @@ const finalPool = isCustomMini
 const qlim = examQLimits[selSubExam + "_" + selSection];
 const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) : finalPool);
 
+    
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
     const q: any = activeList[safeIdx] || enhancedPool[0];
 
