@@ -984,15 +984,17 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
       if (Object.keys(attemptHistory).length > 0) localStorage.setItem("cb_att_hist", JSON.stringify(attemptHistory));
     } catch {}
   }, [attemptHistory]);
+  
   useEffect(() => {
     try {
-      if (inExam && activeList.length > 0) {
-        localStorage.setItem("cb_live_sess", JSON.stringify({ inExam, submitted, solMode, selCat, selSubExam, selSection, activeList, ans, markedQs, qIdx }));
-      } else if (!inExam) {
+      if (inExam) {
+        localStorage.setItem("cb_live_sess", JSON.stringify({ inExam, submitted, solMode, selCat, selSubExam, selSection, ans, markedQs, qIdx }));
+      } else {
         localStorage.removeItem("cb_live_sess");
       }
     } catch {}
-  }, [inExam, submitted, solMode, selCat, selSubExam, selSection, activeList, ans, markedQs, qIdx]);
+  }, [inExam, submitted, solMode, selCat, selSubExam, selSection, ans, markedQs, qIdx]);
+
   const [isLoaded, setIsLoaded] = useState(false);
 useEffect(() => {
     const loadAll = async () => {
