@@ -3066,9 +3066,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                 <div className="px-3 space-y-4">
                   <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                     
-
 {(checkedExams.length > 0 ? checkedExams : ["72वीं BPSC CCE", "BPSC TRE 4.0", "Bihar Police SI (दरोगा)"]).filter((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase())).map((ex) => (
-
 
                       <button
                         key={ex}
@@ -3325,10 +3323,10 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
 
                     <div className="space-y-2.5">
                       {Object.entries(CENTRAL_EXAM_CATALOG).map(([catName, exList]) => (
-                        <div key={catName} className="p-3 bg-white rounded-2xl border border-slate-200 space-y-2">
-                          <div className="text-[11px] font-black text-slate-500 uppercase tracking-wide">{catName}</div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {exList.map((exItem) => (
+                        <div key={catName} className="p-3 bg-white rounded-2xl border border-slate-200 space-y-2">                          
+{Object.entries(CENTRAL_EXAM_CATALOG).filter(([, exList]) => exList.some((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase()))).map(([catName, exList]) => (
+                        <div className="flex flex-wrap gap-1.5">                           
+{exList.filter((exItem) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === exItem.trim().toLowerCase())).map((exItem) => (
                               <button
                                 key={exItem}
                                 type="button"
