@@ -1309,17 +1309,15 @@ useEffect(() => {
 
     
 const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? [] : (isBiharExam ? biharDemo10 : centralDemo10));
-
-   const isTre4Rule = /tre|4\.0|teacher|शिक्षक/i.test(examTitleStr);
-    const enhancedPool = rawPool.map((item: any) => {
-      const baseOpts = Array.isArray(item.opts) ? [...item.opts] : Array.isArray(item.options) ? [...item.options] : [];
-      if (isTre4Rule && baseOpts.length === 4) {
-        baseOpts.push("अनुत्तरित / Unattempted");
-      }
-      return { ...item, opts: baseOpts };
-    });
+   
+  const enhancedPool = (Array.isArray(rawPool) ? rawPool : []).filter((item: any) => item && typeof item === "object").map((item: any) => {
+    const baseOpts = Array.isArray(item?.opts) ? [...item.opts] : Array.isArray(item?.options) ? [...item.options] : [];
+    if (isTre4Rule && baseOpts.length === 4) {
+      baseOpts.push("अनुत्तरित / Unattempted");
+    }
+    return { ...item, opts: baseOpts };
+  });
     
-
 const isCustomMini = selSubExam === "Custom Mini Test";
 const customFilteredPool = isCustomMini
   ? enhancedPool.filter((qItem: any) =>
