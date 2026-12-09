@@ -2014,8 +2014,9 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
       
       );
     }
+    
+const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q.options : [];
 
-    const optsList = Array.isArray(q.opts) ? q.opts : Array.isArray(q.options) ? q.options : [];
     const cycleLangMode = () => {
       if (examLang === "BI") setExamLang("HI");
       else if (examLang === "HI") setExamLang("EN");
