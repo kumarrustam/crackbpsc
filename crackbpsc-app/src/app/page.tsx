@@ -2169,11 +2169,10 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             </div>
 
             <div className="space-y-2">
-              <div className="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">
-                {renderBilingualQ(q)}
+              <div className="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">                
+{typeof q === "string" ? q : (q?.hi || q?.q || q?.text || q?.en || "")}
               </div>
-              
-                <div className="flex items-center justify-end gap-1.5">
+              <div className="flex items-center justify-end gap-1.5">
                   <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
                     {isBiharExam ? "BPSC" : "UPSC"}
                   </span>
@@ -2209,8 +2208,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                   >
                     <span className="font-bold text-slate-500 shrink-0">
                       {isOptE ? "E." : `${idx + 1}.`}
-                    </span>
-                    <span className="leading-snug">{renderBilingualOpt(o)}</span>
+                    </span>                   
+{typeof o === "string" ? o : (o?.hi || o?.text || o?.en || String(o ?? ""))}
                   </button>
                 );
               })}
