@@ -424,24 +424,55 @@ export default function StudentAuthGate({
           0% { opacity: 0; transform: translateX(-16px); }
           100% { opacity: 1; transform: translateX(0); }
         }
-        @keyframes logoPulseGlow {
-          0%, 100% { filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.55)); transform: scale(1); }
-          50% { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.85)); transform: scale(1.04); }
+        
+        @keyframes cbBoxBounce {
+          0% { opacity: 0; transform: scale(0.3) translateY(-28px); }
+          55% { opacity: 1; transform: scale(1.1) translateY(5px); }
+          75% { transform: scale(0.95) translateY(-3px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes spinBounceC {
+          0% { opacity: 0; transform: translateX(-28px) rotate(-360deg) scale(0.4); }
+          65% { opacity: 1; transform: translateX(3px) rotate(14deg) scale(1.12); }
+          82% { transform: translateX(-1px) rotate(-5deg) scale(0.96); }
+          100% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
+        }
+        @keyframes spinBounceB {
+          0% { opacity: 0; transform: translateX(28px) rotate(360deg) scale(0.4); }
+          65% { opacity: 1; transform: translateX(-3px) rotate(-14deg) scale(1.12); }
+          82% { transform: translateX(1px) rotate(5deg) scale(0.96); }
+          100% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
+        }
+        @keyframes charTypeIn {
+          0% { opacity: 0; transform: translateY(10px) scale(0.7); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         .royal-animated-bg {
           background: linear-gradient(-45deg, #090d16, #1e1b4b, #311042, #0f2942, #172554);
           background-size: 400% 400%;
           animation: royalGradientFlow 12s ease infinite;
         }
-        .crack-bpsc-title {
-          animation: letterSlideReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .cb-box-anim {
+          animation: cbBoxBounce 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .cb-letter-c {
+          display: inline-block;
+          animation: spinBounceC 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+        }
+        .cb-letter-b {
+          display: inline-block;
+          animation: spinBounceB 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s both;
+        }
+        .crack-char-anim {
+          display: inline-block;
+          opacity: 0;
+          animation: charTypeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .crack-bpsc-tagline {
-          animation: taglineFadeSweep 1.1s ease-out 0.35s both;
+          animation: taglineFadeSweep 1.1s ease-out 1.1s both;
         }
-        .crack-bpsc-logo-anim {
-          animation: logoPulseGlow 3.2s ease-in-out infinite;
-        }
+
+
       `}</style>
 
       
@@ -457,47 +488,38 @@ export default function StudentAuthGate({
           </button>
         )}
 
-        {/* रॉयल कोडेड SVG लोगो + कैपिटल CRACK BPSC + हिंदी टैगलाइन */}
+ 
+        {/* एनिमेटेड CB लोगो + एक-एक अक्षर CRACK BPSC + हिंदी स्लोगन */}
         <div className="flex flex-col items-center text-center mb-5">
-          <div className="crack-bpsc-logo-anim mb-2.5">
-            <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://w3.org">
-              <defs>
-                <linearGradient id="royalGold" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FDE68A" />
-                  <stop offset="50%" stopColor="#F59E0B" />
-                  <stop offset="100%" stopColor="#38BDF8" />
-                </linearGradient>
-                <linearGradient id="shieldInner" x1="15" y1="10" x2="65" y2="70" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#1E1B4B" />
-                  <stop offset="100%" stopColor="#0F172A" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M40 6L68 18V39C68 56.5 56.1 71.4 40 76C23.9 71.4 12 56.5 12 39V18L40 6Z"
-                fill="url(#shieldInner)"
-                stroke="url(#royalGold)"
-                strokeWidth="3.5"
-              />
-              <circle cx="40" cy="39" r="16" stroke="#FBBF24" strokeWidth="2" strokeDasharray="3 2" />
-              <path
-                d="M32 40L37.5 45.5L49 33"
-                stroke="#38BDF8"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path d="M33 21L40 15L47 21H33Z" fill="#FBBF24" />
-            </svg>
+          <div className="cb-box-anim w-16 h-16 rounded-[18px] bg-[#0066FF] shadow-[0_10px_28px_rgba(0,102,255,0.45)] flex items-center justify-center mb-3 select-none border border-blue-400/30">
+            <span className="text-white font-black text-[30px] tracking-tighter leading-none flex items-center">
+              <span className="cb-letter-c">C</span>
+              <span className="cb-letter-b">B</span>
+            </span>
           </div>
 
-          <h1 className="crack-bpsc-title text-2xl sm:text-3xl font-black uppercase bg-gradient-to-r from-amber-200 via-yellow-400 to-sky-300 bg-clip-text text-transparent drop-shadow">
-            CRACK BPSC
+          <h1 className="text-2xl sm:text-3xl font-black tracking-wider flex items-center justify-center flex-wrap">
+            {"CRACK BPSC".split("").map((ch, idx) => (
+              <span
+                key={idx}
+                style={{ animationDelay: `${0.45 + idx * 0.07}s` }}
+                className={
+                  ch === " "
+                    ? "w-2.5 inline-block"
+                    : "crack-char-anim bg-gradient-to-r from-amber-200 via-yellow-400 to-sky-300 bg-clip-text text-transparent"
+                }
+              >
+                {ch}
+              </span>
+            ))}
           </h1>
 
-          <p className="crack-bpsc-tagline mt-1 text-xs sm:text-[13px] font-bold text-amber-200/90 tracking-wide">
-            सफलता की नई उड़ान • बिहार एवं देश की सर्वश्रेष्ठ परीक्षा तैयारी
+          <p className="crack-bpsc-tagline mt-1.5 text-xs sm:text-[13px] font-bold text-amber-200/95 tracking-wide">
+            हर टेस्ट में एक कदम जीत के करीब
           </p>
         </div>
+
+
 
         {/* सिंगल-डिवाइस ब्लॉक चेतावनी */}
         {deviceBlockedMsg && (
