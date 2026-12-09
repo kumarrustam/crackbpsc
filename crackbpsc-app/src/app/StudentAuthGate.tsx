@@ -311,7 +311,7 @@ export default function StudentAuthGate({
       setErrorMsg(`त्रुटि: ${err?.message || "कृपया पुनः प्रयास करें"}`);
     }
     setLoading(false);
-
+  };
     
 
   const handleVerifyOtpGoToState = (e: React.FormEvent) => {
@@ -527,13 +527,14 @@ export default function StudentAuthGate({
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 overflow-y-auto nano-multiverse-bg">
       <style>{`
-        @keyframes nanoColorFlow {
-          0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
-          25% { background-position: 50% 100%; filter: hue-rotate(18deg); }
-          50% { background-position: 100% 50%; filter: hue-rotate(36deg); }
-          75% { background-position: 50% 0%; filter: hue-rotate(18deg); }
-          100% { background-position: 0% 50%; filter: hue-rotate(0deg); }
-        }
+        
+     @keyframes nanoColorFlow {
+       0% { background-position: 0% 50%; }
+       50% { background-position: 100% 50%; }
+       100% { background-position: 0% 50%; }
+     }
+
+
         @keyframes cbBoxBounce {
           0% { opacity: 0; transform: scale(0.3) translateY(-28px); }
           55% { opacity: 1; transform: scale(1.1) translateY(5px); }
