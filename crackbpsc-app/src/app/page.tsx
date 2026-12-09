@@ -3344,7 +3344,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                         
                       ))}
                     </div>
-                  </div>
+                
 
                   {showBottomBanner && <SlimPassStrip />}
                 </div>
