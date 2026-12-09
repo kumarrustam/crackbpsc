@@ -262,23 +262,37 @@ export default function StudentAuthGate({
       return;
     }
 
+   
     setLoading(true);
     try {
-      const checkRes = await fetch(
-        `${SB_AUTH_URL}/rest/v1/student_profiles?email=eq.${encodeURIComponent(cleanEmail)}&select=email`,
-        {
-          headers: {
-            apikey: SB_AUTH_KEY,
-            Authorization: `Bearer ${SB_AUTH_KEY}`,
-          },
-        }
-      );
-      const existing = checkRes.ok ? await checkRes.json() : [];
-      if (Array.isArray(existing) && existing.length > 0) {
+      // पहले लोकल बैकअप में जाँचें
+      const localUsers = JSON.parse(localStorage.getItem("crackbpsc_registered_users") || "{}");
+      if (localUsers[cleanEmail]) {
         setErrorMsg("यह ईमेल पहले से पंजीकृत है। कृपया सीधे Login करें।");
         setLoading(false);
         return;
       }
+
+      // Supabase में जाँच (अगर Supabase से जवाब न भी आए तो OTP न रुके)
+      try {
+        const checkRes = await fetch(
+          `${SB_AUTH_URL}/rest/v1/student_profiles?email=eq.${encodeURIComponent(cleanEmail)}&select=email`,
+          {
+            headers: {
+              apikey: SB_AUTH_KEY,
+              Authorization: `Bearer ${SB_AUTH_KEY}`,
+            },
+          }
+        );
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          if (Array.isArray(existing) && existing.length > 0) {
+            setErrorMsg("यह ईमेल पहले से पंजीकृत है। कृपया सीधे Login करें।");
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {}
 
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const sentOk = await dispatchEmailOtp(cleanEmail, code, "REGISTER");
@@ -293,11 +307,12 @@ export default function StudentAuthGate({
       setGeneratedOtp(code);
       setStep("OTP");
       setSuccessMsg(`आपके ईमेल (${cleanEmail}) पर 6-अंकों का OTP भेजा गया है। (आज शेष OTP: ${Math.max(0, 3 - newCount)})`);
-    } catch {
-      setErrorMsg("OTP भेजने में त्रुटि हुई। कृपया पुनः प्रयास करें।");
+    } catch (err: any) {
+      setErrorMsg(`त्रुटि: ${err?.message || "कृपया पुनः प्रयास करें"}`);
     }
     setLoading(false);
-  };
+
+    
 
   const handleVerifyOtpGoToState = (e: React.FormEvent) => {
     e.preventDefault();
@@ -585,7 +600,7 @@ export default function StudentAuthGate({
       `}</style>
 
      
-// === PART 7 OF 10 ===
+
       {profile && profile.loggedIn ? (
         <div className="relative w-full max-w-md rounded-3xl nano-card-glass backdrop-blur-xl border border-amber-400/30 p-6 text-white shadow-2xl">
           <button
@@ -762,7 +777,7 @@ export default function StudentAuthGate({
           )}
 
       
-// === PART 9 OF 10 ===
+
           {step === "FORM" && mode !== "FORGOT" && (
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/10 mb-4 text-xs font-extrabold">
               <button
@@ -915,7 +930,7 @@ export default function StudentAuthGate({
           )}
 
         
-// === PART 10 OF 10 ===
+
           {mode === "REGISTER" && step === "OTP" && (
             <form onSubmit={handleVerifyOtpGoToState} className="space-y-3.5 text-xs">
               <div>
