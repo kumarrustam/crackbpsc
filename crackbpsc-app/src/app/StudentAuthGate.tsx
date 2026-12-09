@@ -66,16 +66,15 @@ export default function StudentAuthGate({
 }) {
   const [mode, setMode] = useState<"LOGIN" | "REGISTER" | "FORGOT">("LOGIN");
   const [step, setStep] = useState<"FORM" | "OTP" | "RESET_PASS">("FORM");
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
-
   const [selectedState, setSelectedState] = useState("Bihar");
   const [selectedDistrict, setSelectedDistrict] = useState("Patna");
-
+  const [stateChosen, setStateChosen] = useState(false);
+  const [districtChosen, setDistrictChosen] = useState(false);
   const [otpInput, setOtpInput] = useState("");
   const [generatedOtp, setGeneratedOtp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -83,7 +82,6 @@ export default function StudentAuthGate({
   const [successMsg, setSuccessMsg] = useState("");
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [deviceBlockedMsg, setDeviceBlockedMsg] = useState("");
-
   // यूनिक डिवाइस आईडी जनरेटर
   const getDeviceId = () => {
     if (typeof window === "undefined") return "server";
@@ -473,6 +471,53 @@ export default function StudentAuthGate({
         }
 
 
+        @keyframes royalBgShiftFast {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        @keyframes stateMarqueeScroll {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes danceTiltFloat {
+          0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+          25% { transform: translateY(-3px) rotate(-2deg) scale(1.03); }
+          50% { transform: translateY(1px) rotate(0deg) scale(1); }
+          75% { transform: translateY(-3px) rotate(2deg) scale(1.03); }
+        }
+        @keyframes stateColorCycle {
+          0%, 100% { border-color: rgba(251, 191, 36, 0.65); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
+          33% { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+          66% { border-color: rgba(244, 114, 182, 0.65); box-shadow: 0 0 12px rgba(244, 114, 182, 0.25); }
+        }
+        @keyframes districtColorCycle {
+          0%, 100% { border-color: rgba(52, 211, 153, 0.65); box-shadow: 0 0 10px rgba(52, 211, 153, 0.22); }
+          50% { border-color: rgba(167, 139, 250, 0.7); box-shadow: 0 0 10px rgba(167, 139, 250, 0.25); }
+        }
+        .royal-dynamic-card {
+          background: linear-gradient(-45deg, rgba(9, 13, 22, 0.92), rgba(30, 27, 75, 0.92), rgba(49, 16, 66, 0.92), rgba(15, 41, 66, 0.92), rgba(23, 37, 84, 0.92));
+          background-size: 350% 350%;
+          animation: royalBgShiftFast 4.5s ease infinite;
+        }
+        .state-marquee-track {
+          display: flex;
+          align-items: center;
+          width: max-content;
+          animation: stateMarqueeScroll 40s linear infinite;
+        }
+        .state-marquee-wrap:hover .state-marquee-track,
+        .state-marquee-wrap:active .state-marquee-track {
+          animation-play-state: paused;
+        }
+        .state-dance-pill {
+          animation: danceTiltFloat 2.4s ease-in-out infinite, stateColorCycle 3.6s ease-in-out infinite;
+        }
+        .district-dance-pill {
+          animation: danceTiltFloat 2.6s ease-in-out infinite, districtColorCycle 3.2s ease-in-out infinite;
+        }
+
+
       `}</style>
 
       
@@ -646,11 +691,11 @@ export default function StudentAuthGate({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="जैसे: राहुल कुमार"
+                placeholder="जैसे: कुमार रूस्तम"
                 className="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 font-semibold outline-none focus:border-sky-400"
               />
             </div>
-
+            
             <div>
               <label className="block text-slate-300 font-bold mb-1">ईमेल पता (OTP सत्यापन हेतु)</label>
               <input
@@ -662,45 +707,101 @@ export default function StudentAuthGate({
                 className="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 font-semibold outline-none focus:border-sky-400"
               />
             </div>
+         
+              {/* मोबाइल और टैबलेट के बिल्कुल बीच में: बड़े अक्षर + डांस करते और रंग बदलते राज्य व ज़िले (अनिवार्य) */}
+              <div className="royal-dynamic-card w-full mx-auto space-y-4 backdrop-blur-xl p-4 rounded-2xl border-2 border-amber-400/35 shadow-2xl text-center">
+                <div className="flex flex-col items-center justify-center gap-1.5">
+                  <label className="text-amber-200 font-black text-sm sm:text-base tracking-wide text-center">
+                    1. अपना राज्य या UT चुनें (अनिवार्य *)
+                  </label>
+                  <span
+                    className={`px-3.5 py-1 rounded-full font-black text-xs sm:text-sm border ${
+                      stateChosen
+                        ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+                        : "bg-rose-500/20 border-rose-400 text-rose-200 animate-pulse"
+                    }`}
+                  >
+                    {stateChosen ? `✓ चयनित राज्य: ${selectedState}` : "⚠️ अभी राज्य नहीं चुना गया है"}
+                  </span>
+                </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-slate-300 font-bold mb-1">राज्य (State)</label>
-                <select
-                  value={selectedState}
-                  onChange={(e) => {
-                    const st = e.target.value;
-                    setSelectedState(st);
-                    const list = INDIA_STATES_DISTRICTS[st] || ["Other"];
-                    setSelectedDistrict(list[0] || "Other");
-                  }}
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/20 text-white font-bold outline-none focus:border-sky-400"
-                >
-                  {Object.keys(INDIA_STATES_DISTRICTS).map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
+                {/* चलती हुई और डांस करती राज्य/UT पट्टी */}
+                <div className="state-marquee-wrap w-full mx-auto overflow-hidden rounded-xl bg-black/40 py-3 border border-white/15">
+                  <div className="state-marquee-track gap-3 px-3">
+                    {[...Object.keys(INDIA_STATES_DISTRICTS), ...Object.keys(INDIA_STATES_DISTRICTS)].map((st, i) => {
+                      const active = stateChosen && selectedState === st;
+                      return (
+                        <button
+                          key={`${st}-${i}`}
+                          type="button"
+                          style={{ animationDelay: `${(i % 6) * 0.25}s` }}
+                          onClick={() => {
+                            setSelectedState(st);
+                            setStateChosen(true);
+                            setDistrictChosen(false);
+                            const list = INDIA_STATES_DISTRICTS[st] || ["Other"];
+                            setSelectedDistrict(list[0] || "Other");
+                          }}
+                          className={`state-dance-pill px-4 py-2 rounded-xl text-sm sm:text-base font-black whitespace-nowrap border-2 transition-transform ${
+                            active
+                              ? "bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 border-white scale-110 shadow-[0_0_20px_rgba(251,191,36,0.75)]"
+                              : "bg-slate-900/95 text-white hover:scale-105"
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* चयनित राज्य के सभी ज़िले (बड़े अक्षरों में, नाचते और रंग बदलते हुए) */}
+                {stateChosen && (
+                  <div className="w-full mx-auto pt-2 border-t border-white/15">
+                    <div className="flex flex-col items-center justify-center gap-1.5 mb-2.5">
+                      <label className="text-sky-200 font-black text-sm sm:text-base text-center">
+                        2. {selectedState} का ज़िला चुनें ({districtsForState.length} ज़िले) *
+                      </label>
+                      <span
+                        className={`px-3.5 py-1 rounded-full font-black text-xs sm:text-sm border ${
+                          districtChosen
+                            ? "bg-sky-500/25 border-sky-400 text-sky-200"
+                            : "bg-rose-500/20 border-rose-400 text-rose-200 animate-pulse"
+                        }`}
+                      >
+                        {districtChosen ? `📍 चयनित ज़िला: ${selectedDistrict}` : "⚠️ नीचे से अपना ज़िला चुनें"}
+                      </span>
+                    </div>
+
+                    <div
+                      key={selectedState}
+                      className="max-h-48 overflow-y-auto flex flex-wrap items-center justify-center gap-2.5 p-3 rounded-xl bg-black/40 border border-white/15 mx-auto"
+                    >
+                      {districtsForState.map((dist, dIdx) => {
+                        const isDist = districtChosen && selectedDistrict === dist;
+                        return (
+                          <button
+                            key={dist}
+                            type="button"
+                            style={{ animationDelay: `${(dIdx % 8) * 0.2}s` }}
+                            onClick={() => {
+                              setSelectedDistrict(dist);
+                              setDistrictChosen(true);
+                            }}
+                            className={`district-dance-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-center border-2 transition-transform ${
+                              isDist
+                                ? "bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 text-white border-white scale-105 shadow-[0_0_16px_rgba(56,189,248,0.75)]"
+                                : "bg-slate-900/95 text-slate-100 hover:scale-105"
+                            }`}
+                          >
+                            {dist}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
-
-              <div>
-                <label className="block text-slate-300 font-bold mb-1">जिला (District)</label>
-                <select
-                  value={selectedDistrict}
-                  onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/20 text-white font-bold outline-none focus:border-sky-400"
-                >
-                  {districtsForState.map((dist) => (
-
-   
-                    <option key={dist} value={dist}>
-                      {dist}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
 
             <div>
               <label className="block text-slate-300 font-bold mb-1">नया पासवर्ड बनाएं</label>
@@ -723,13 +824,24 @@ export default function StudentAuthGate({
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 hover:brightness-110 text-white font-black text-sm shadow-lg transition active:scale-95 disabled:opacity-60"
-            >
-              {loading ? "OTP भेजा जा रहा है..." : "ईमेल OTP भेजें (अधिकतम 3/दिन) →"}
-            </button>
+            
+              <button
+                type="submit"
+                disabled={loading || !stateChosen || !districtChosen}
+                className={`w-full py-3.5 rounded-xl font-black text-sm transition ${
+                  !stateChosen || !districtChosen
+                    ? "bg-slate-700/70 text-slate-400 cursor-not-allowed border border-white/10"
+                    : "bg-gradient-to-r from-sky-400 to-blue-600 hover:brightness-110 text-white shadow-lg"
+                }`}
+              >
+                {!stateChosen || !districtChosen
+                  ? "🔒 पहले ऊपर राज्य और ज़िला चुनें"
+                  : loading
+                  ? "OTP भेजा जा रहा है..."
+                  : "ईमेल OTP भेजें (अधिकतम 3/दिन) →"}
+              </button>
+
+
           </form>
         )}
 
