@@ -700,25 +700,6 @@ const isExamHidden = (name: string) => {
   return false;
 };
 
-useEffect(() => {
-  setCheckedExams((prev) => {
-    const filtered = prev.filter((x) => !isExamHidden(x));
-    return filtered.length !== prev.length ? filtered : prev;
-  });
-  setEnrolledExams((prev) => {
-    const filtered = prev.filter((item) => !isExamHidden(item.ex));
-    return filtered.length !== prev.length ? filtered : prev;
-  });
-  if (selSubExam && isExamHidden(selSubExam)) {
-    const firstAllowed = Object.values(CENTRAL_EXAM_CATALOG).flat().find((ex) => !isExamHidden(ex)) || "";
-    
-setSelSubExam(firstAllowed || "");
-
-    ;
-  }
-}, [hiddenCatalogExams]);
-
-
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
