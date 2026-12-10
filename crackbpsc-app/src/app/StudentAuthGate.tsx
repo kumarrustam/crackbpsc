@@ -336,41 +336,34 @@ export default function StudentAuthGate({
     const did = getDeviceId();
 
     try {
-      const saveRes = await fetch(`${SB_AUTH_URL}/rest/v1/student_profiles`, {
-        method: "POST",
-        headers: {
-          apikey: SB_AUTH_KEY,
-          Authorization: `Bearer ${SB_AUTH_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: cleanEmail,
-          password,
-          state: selectedState,
-          district: distName,
-          device_id: did,
-          verified: true,
-        }),
-      });
+      
+    const saveRes = await fetch(`${SB_AUTH_URL}/rest/v1/student_profiles?on_conflict=email`, {
+      method: "POST",
+      headers: {
+        apikey: SB_AUTH_KEY,
+        Authorization: `Bearer ${SB_AUTH_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify({
+        name: name.trim(),
+        email: cleanEmail,
+        password,
+        state: selectedState,
+        district: distName,
+        device_id: did,
+        verified: true,
+      }),
+    });
 
-      if (!saveRes.ok) {
-        await fetch(`${SB_AUTH_URL}/rest/v1/student_profiles`, {
-          method: "POST",
-          headers: {
-            apikey: SB_AUTH_KEY,
-            Authorization: `Bearer ${SB_AUTH_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal",
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: cleanEmail,
-            state: selectedState,
-            device_id: did,
-          }),
-        });
+    if (!saveRes.ok) {
+      const errTxt = await saveRes.text();
+      setErrorMsg(`डेटाबेस सेव त्रुटि: ${errTxt}`);
+      setLoading(false);
+      return;
+    }
+
+
       }
 
       const localUsers = JSON.parse(localStorage.getItem("crackbpsc_registered_users") || "{}");
