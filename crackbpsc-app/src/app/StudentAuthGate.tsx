@@ -44,8 +44,10 @@ const INDIA_STATES_DISTRICTS: Record<string, string[]> = {
 
 
 // === PART 2 OF 10 ===
-const SB_AUTH_URL = "https://ffarodxdqwxtjfvuylsj.supabase.co";
-const SB_AUTH_KEY = "sb_publishable_rHzmx1VhZtb64ibnpImGUA_Tq1oj1go";
+
+const SB_AUTH_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
+const SB_AUTH_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
+
 
 export interface StudentProfile {
   name: string;
