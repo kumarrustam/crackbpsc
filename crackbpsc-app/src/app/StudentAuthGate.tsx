@@ -364,7 +364,7 @@ export default function StudentAuthGate({
     }
 
 
-      }
+      
 
       const localUsers = JSON.parse(localStorage.getItem("crackbpsc_registered_users") || "{}");
       localUsers[cleanEmail] = {
