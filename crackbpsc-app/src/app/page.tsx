@@ -994,12 +994,14 @@ useEffect(() => {
         const sRL = localStorage.getItem("cb_rl"); if (sRL) setRegLiveIds(JSON.parse(sRL));
         const sPs = localStorage.getItem("cb_pass"); if (sPs) { const p = JSON.parse(sPs); setShowPass(p.showPass); setPassBadge(p.passBadge); setPassTitle(p.passTitle); setPassBtn(p.passBtn); setPassMsg(p.passMsg); setPassFeats(p.passFeats); }
         const sPA = localStorage.getItem("cb_pass_acc"); if (sPA) { const a = JSON.parse(sPA); setWriterPass(a.w); setModPass(a.m); setAdPass(a.a); }
-      const res = await fetch("https://supabase.co*", {
-          headers: {
-            apikey: "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go",
-            Authorization: "Bearer sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"
-          }
-        });
+      
+      const res = await fetch(`${SB_URL}/rest/v1/kv_store?id=eq.main&select=data`, {
+        headers: {
+          apikey: SB_KEY,
+          Authorization: `Bearer ${SB_KEY}`,
+        },
+      });
+
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows.at(0).data) {
           const d = rows.at(0).data; 
@@ -1053,13 +1055,14 @@ if (Array.isArray(d.questions)) {
       localStorage.setItem("cb_rl", JSON.stringify(regLiveIds));
       localStorage.setItem("cb_pass", JSON.stringify({ showPass, passBadge, passTitle, passBtn, passMsg, passFeats }));
       localStorage.setItem("cb_pass_acc", JSON.stringify({ w: writerPass, m: modPass, a: adPass }));
-      fetch("https://supabase.co", {
+      
+      fetch(`${SB_URL}/rest/v1/kv_store?on_conflict=id`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Prefer: "resolution=merge-duplicates",
-          apikey: "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go",
-          Authorization: "Bearer sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"
+          apikey: SB_KEY,
+          Authorization: `Bearer ${SB_KEY}`,
         },
         body: JSON.stringify({
           id: "main",
