@@ -10,8 +10,8 @@ import { PassStoreView } from "./PassStoreView";
 import { getExamTestSets, getExamSyllabusSubjects, getWeakGrowthRecords, recordTestWeaknessAndGrowth, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
-const SB_URL = "https://ffarodxdqwxtjfvuylsj.supabase.co";
-const SB_KEY = "sb_publishable_rHzmx1vhZtb64ibnpImGUA_Tq1oj1go"; 
+const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
   "BPSC": ["72वीं BPSC CCE", "BPSC Assistant", "BPSC CDPO", "BPSC Auditor", "BPSC Judicial"],
   "Bihar Teacher": ["BPSC TRE 4.0 (PRT 1-5)", "BPSC TRE 4.0 (Middle 6-8)", "BPSC TRE 4.0 (TGT 9-10)", "BPSC TRE 4.0 (PGT 11-12)", "BPSC Head Teacher"],
