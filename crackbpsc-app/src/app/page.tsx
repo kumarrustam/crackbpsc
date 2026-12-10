@@ -1080,7 +1080,7 @@ if (Array.isArray(d.hiddenCatalogExams)) {
           qReports,
           catOrder,
           hiddenCats,
-          hiddenCatalogExam,
+          hiddenCatalogExams,
           geminiKey,
           examTimers,
             examQLimits,
@@ -1092,7 +1092,7 @@ if (Array.isArray(d.hiddenCatalogExams)) {
         }})
       });
     } catch (e) {}  
-  }, [isLoaded, questions, staffList, examTree, examSections, subjects, deletedQs, deletedStaff, liveTests, showPass, passBadge, passTitle, passBtn, passMsg, passFeats, writerPass, modPass, adPass, enableMobileView, enableDesktopView, posMark, negEnabled, negVal, negLabel, examTheme, qReports, catOrder, hiddenCats, hiddenCatalogExams, geminiKey, examTimers, examQlimits, optERules, examAttempts, writerCanSetAttempts, seriesCounts, customTierSubs]);
+  }, [isLoaded, questions, staffList, examTree, examSections, subjects, deletedQs, deletedStaff, liveTests, showPass, passBadge, passTitle, passBtn, passMsg, passFeats, writerPass, modPass, adPass, enableMobileView, enableDesktopView, posMark, negEnabled, negVal, negLabel, examTheme, qReports, catOrder, hiddenCats, hiddenCatalogExams, geminiKey, examTimers, examQLimits, optERules, examAttempts, writerCanSetAttempts, seriesCounts, customTierSubs]);
   useEffect(() => {
     const t = setInterval(() => setLiveCount((c) => c + Math.floor(Math.random() * 5) - 2), 3000);
     return () => clearInterval(t);
