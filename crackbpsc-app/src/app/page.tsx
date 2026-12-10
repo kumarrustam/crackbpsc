@@ -959,7 +959,7 @@ const [authModalOpen, setAuthModalOpen] = useState(false);
         if (typeof d.qIdx === "number") setQIdx(d.qIdx);
         if (d.submitted) setSubmitted(true);
         if (d.solMode) setSolMode(true);
-        if (d.inExam) setInExam(true);
+       // if (d.inExam) setInExam(true);
       }
     } catch {}
   }, []);
@@ -1295,11 +1295,10 @@ if (Array.isArray(d.questions)) {
         year: "UPSC / SSC PYP",
         exp: "1905 में लॉर्ड कर्जन के शासनकाल में बंगाल का विभाजन किया गया था, जिसे 1911 में रद्द किया गया।"
       }
-    ];
+    ];   
 
-    
-const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? [] : (isBiharExam ? biharDemo10 : centralDemo10));
- 
+const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : (isBiharExam ? biharDemo10 : centralDemo10));
+
 const isTre4Rule = /tre\s*4\.0|teacher|शिक्षक/i.test(examTitleStr);
 
     
@@ -1327,7 +1326,10 @@ const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) :
 
     
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
-    const q: any = activeList[safeIdx] || enhancedPool[0];
+    
+const q: any = activeList[safeIdx] || enhancedPool[0] || biharDemo10[0];
+
+
 
     const getBoardPattern = () => {
       if (isTre4Rule) {
