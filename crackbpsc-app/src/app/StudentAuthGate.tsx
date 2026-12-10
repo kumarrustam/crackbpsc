@@ -125,9 +125,8 @@ export default function StudentAuthGate({
             apikey: SB_AUTH_KEY,
             Authorization: `Bearer ${SB_AUTH_KEY}`,
             "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ device_id: did, updated_at: new Date().toISOString() }),
-        }
+          },          
+body: JSON.stringify({ device_id: did }),
       );
       return true;
     } catch {
