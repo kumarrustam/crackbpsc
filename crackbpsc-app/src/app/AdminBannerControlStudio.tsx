@@ -33,11 +33,26 @@ export function AdminBannerControlStudio() {
     reader.readAsDataURL(file);
   };
 
-  const handleSave = () => {
+  
+  const handleSave = async () => {
     saveAdminPassBannerConfig(cfg);
     setSavedMsg(true);
+    try {
+      await fetch("https://ffarodxdqwxtjfvuylsj" + ".supabase.co/rest/v1/app_global_config?on_conflict=key", {
+        method: "POST",
+        headers: {
+          apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE",
+          Authorization: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE",
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        },
+        body: JSON.stringify({ key: "admin_pass_banner_cfg", value: cfg }),
+      });
+    } catch {}
     setTimeout(() => setSavedMsg(false), 3000);
   };
+
+
 
   const themeClass =
     cfg.theme === "INDIGO"
