@@ -1043,8 +1043,14 @@ if (Array.isArray(d.hiddenCatalogExams)) {
       } catch (e) {}
       setIsLoaded(true);
     };
+    
     loadAll();
-  }, []); 
+    const syncTimer = setInterval(() => loadAll(), 15000);
+    const onFocusSync = () => { if (document.visibilityState === "visible") loadAll(); };
+    document.addEventListener("visibilitychange", onFocusSync);
+    return () => { clearInterval(syncTimer); document.removeEventListener("visibilitychange", onFocusSync); };
+  }, []);
+
   useEffect(() => {
     if (!isLoaded) return;
     try {
