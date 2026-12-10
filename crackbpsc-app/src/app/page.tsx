@@ -1028,6 +1028,17 @@ if (Array.isArray(d.questions)) {
           if (d.catOrder) setCatOrder(d.catOrder);
         if (d.hiddenCats) setHiddenCats(d.hiddenCats);          
 if (Array.isArray(d.hiddenCatalogExams)) {
+ 
+      try {
+        const bRes = await fetch(`${SB_URL}/rest/v1/app_global_config?key=eq.admin_pass_banner_cfg&select=value`, {
+          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+        });
+        const bRows = await bRes.json();
+        if (Array.isArray(bRows) && bRows[0]?.value) {
+          saveAdminPassBannerConfig(bRows[0].value);
+        }
+      } catch {}
+
   setHiddenCatalogExams(d.hiddenCatalogExams);
   try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(d.hiddenCatalogExams)); } catch {}
 }
