@@ -1026,7 +1026,11 @@ if (Array.isArray(d.questions)) {
          if (d.examTheme) setExamTheme(d.examTheme);
          if (d.qReports) setQReports(d.qReports);
           if (d.catOrder) setCatOrder(d.catOrder);
-        if (d.hiddenCats) setHiddenCats(d.hiddenCats);
+        if (d.hiddenCats) setHiddenCats(d.hiddenCats);          
+if (Array.isArray(d.hiddenCatalogExams)) {
+  setHiddenCatalogExams(d.hiddenCatalogExams);
+  try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(d.hiddenCatalogExams)); } catch {}
+}
         if (d.geminiKey) setGeminiKey(d.geminiKey);
         if (d.examTimers) setExamTimers(d.examTimers);
          if (d.examQLimits) setExamQLimits(d.examQLimits);
@@ -1076,6 +1080,7 @@ if (Array.isArray(d.questions)) {
           qReports,
           catOrder,
           hiddenCats,
+          hiddenCatalogExam,
           geminiKey,
           examTimers,
             examQLimits,
@@ -1086,8 +1091,8 @@ if (Array.isArray(d.questions)) {
           customTierSubs
         }})
       });
-    } catch (e) {}
-  }, [isLoaded, questions, staffList, examTree, examSections, subjects, deletedQs, deletedStaff, liveTests, regLiveIds, showPass, passBadge, passTitle, passBtn, passMsg, passFeats, writerPass, modPass, adPass, enableMobileView, enableDesktopView, posMark, negEnabled, negVal, negLabel, examTheme, qReports, catOrder, hiddenCats, geminiKey, examTimers, examQLimits, optERules, examAttempts, writerCanSetAttempts, seriesCounts, customTierSubs]);
+    } catch (e) {}  
+  }, [isLoaded, questions, staffList, examTree, examSections, subjects, deletedQs, deletedStaff, liveTests, showPass, passBadge, passTitle, passBtn, passMsg, passFeats, writerPass, modPass, adPass, enableMobileView, enableDesktopView, posMark, negEnabled, negVal, negLabel, examTheme, qReports, catOrder, hiddenCats, hiddenCatalogExams, geminiKey, examTimers, examQlimits, optERules, examAttempts, writerCanSetAttempts, seriesCounts, customTierSubs]);
   useEffect(() => {
     const t = setInterval(() => setLiveCount((c) => c + Math.floor(Math.random() * 5) - 2), 3000);
     return () => clearInterval(t);
