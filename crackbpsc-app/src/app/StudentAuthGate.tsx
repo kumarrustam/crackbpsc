@@ -127,6 +127,7 @@ export default function StudentAuthGate({
             "Content-Type": "application/json",
           },          
 body: JSON.stringify({ device_id: did }),
+        }
       );
       return true;
     } catch {
