@@ -3492,6 +3492,14 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
     onActivate={() => setCheckoutOpen(false)}
   />
 )}
+{showJobAlertsPage && (
+  <JobAlertsFullPage
+    alerts={jobAlerts}
+    initialSelected={selectedJobAlert}
+    onBack={() => { setShowJobAlertsPage(false); setSelectedJobAlert(null); }}
+    onStartMockTest={() => { setShowJobAlertsPage(false); setBottomTab("TESTS"); }}
+  />
+)}
             {bottomTab === "CA" && (
               <div className="fixed inset-x-0 top-12 bottom-14 z-30 bg-slate-950 text-white flex flex-col overflow-hidden overscroll-contain">
                 <div className="shrink-0 p-2.5 bg-slate-900 border-b border-slate-800 space-y-2 shadow-lg">
@@ -4440,7 +4448,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 
 <div className="p-3 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
   <div className="flex items-center justify-between">
-    <span className="font-black text-xs text-slate-900">📢 बिहार भर्ती व परीक्षा अलर्ट (Job & Exam Alerts)</span>
+    <span className="font-black text-xs text-slate-900">📢 Jobs Notification (Job & Exam Alerts)</span>
     <button
       type="button"
       onClick={() => { setSelectedJobAlert(null); setShowJobAlertsPage(true); }}
@@ -5288,24 +5296,10 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
                 <input value={liveTicker.meta} onChange={(e) => setLiveTicker({ ...liveTicker, meta: e.target.value })} placeholder="150 Qs • 120 Min" className="p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-300" />
               </div>
             </div>
-          )}
-          {adminStudioTab === "ALERTS" && (
-            <div className="space-y-2.5 text-xs">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input value={newAlertTag} onChange={(e) => setNewAlertTag(e.target.value)} placeholder="Tag (NEW / ADMIT)" className="sm:w-32 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-black" />
-                <input value={newAlertTitle} onChange={(e) => setNewAlertTitle(e.target.value)} placeholder="नया बिहार भर्ती या परीक्षा अलर्ट लिखें..." className="flex-1 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white" />
-                <button type="button" onClick={() => { if (!newAlertTitle.trim()) return; setJobAlerts([{ id: "ja_" + Date.now(), tag: newAlertTag || "NEW", title: newAlertTitle, date: "अभी" }, ...jobAlerts]); setNewAlertTitle(""); alert("नया अलर्ट होम पेज पर लाइव हो गया!"); }} className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black">Alert जोड़ें</button>
-              </div>
-              <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                {jobAlerts.map((al) => (
-                  <div key={al.id} className="p-2 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
-                    <span className="truncate"><b className="text-amber-400">[{al.tag}]</b> {al.title}</span>
-                    <button type="button" onClick={() => setJobAlerts(jobAlerts.filter((x) => x.id !== al.id))} className="px-2 py-1 bg-rose-500/20 text-rose-300 rounded font-black text-[10px]">हटाएं</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          )}          
+{adminStudioTab === "ALERTS" && (
+  <JobAlertsAdminStudio alerts={jobAlerts} setAlerts={setJobAlerts} />
+)}
           {adminStudioTab === "FLASH" && (
             <div className="space-y-2.5 text-xs">
               <div className="flex flex-col sm:flex-row gap-2">
@@ -5324,9 +5318,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
             </div>
           )}
         </div>
-      )}
-
-                
+      )}              
      {role === "WRITER" && (
         <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 bg-white mt-3 rounded-xl border space-y-3 text-xs"}>
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
