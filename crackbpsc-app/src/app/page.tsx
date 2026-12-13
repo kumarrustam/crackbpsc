@@ -4754,10 +4754,10 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   <div className="text-[11px] font-bold text-slate-700 pt-1">
     © 2026 All Rights Reserved for Crack BPSC
   </div>
-</footer>           
+</footer>  
+ </div>                
               </>
-            )}
-          </div>
+            )}          
         )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
         if (typeof window === "undefined") return false;
