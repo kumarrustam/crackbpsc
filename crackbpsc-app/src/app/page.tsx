@@ -1035,7 +1035,8 @@ if (Array.isArray(d.hiddenCatalogExams)) {
         });
         const bRows = await bRes.json();
         if (Array.isArray(bRows) && bRows[0]?.value) {
-          saveAdminPassBannerConfig(bRows[0].value);
+          
+localStorage.setItem("crackbpsc_admin_pass_banner_v1", JSON.stringify(bRows[0].value));
         }
       } catch {}
 
