@@ -701,8 +701,9 @@ const isExamHidden = (name: string) => {
   return false;
 };
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
-const [authModalOpen, setAuthModalOpen] = useState(false);  
-
+const [authModalOpen, setAuthModalOpen] = useState(false);
+const [showJobAlertsPage, setShowJobAlertsPage] = useState(false);
+const [selectedJobAlert, setSelectedJobAlert] = useState<any | null>(null);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
   const [weakQIdx, setWeakQIdx] = useState<number>(0);
@@ -4436,23 +4437,44 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </div>
 
                 
-                <div className="p-3 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-black text-xs text-amber-400">📢 बिहार भर्ती व परीक्षा अलर्ट (Job & Exam Alerts)</span>
-                    <button type="button" onClick={() => openPage("CA")} className="text-[11px] font-black text-sky-400 hover:underline">सभी देखें ➔</button>
-                  </div>
-                  <div className="space-y-1.5">
-                    {jobAlerts.map((al) => (
-                      <div key={al.id} className="px-2.5 py-1.5 bg-slate-950 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="px-1.5 py-0.5 bg-amber-400 text-slate-950 rounded text-[9px] font-black shrink-0">{al.tag}</span>
-                          <span className="truncate text-slate-200 font-semibold">{al.title}</span>
-                        </div>
-                        <span className="text-[10px] text-slate-400 shrink-0">{al.date}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                
+<div className="p-3 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+  <div className="flex items-center justify-between">
+    <span className="font-black text-xs text-slate-900">📢 बिहार भर्ती व परीक्षा अलर्ट (Job & Exam Alerts)</span>
+    <button
+      type="button"
+      onClick={() => { setSelectedJobAlert(null); setShowJobAlertsPage(true); }}
+      className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black transition"
+    >
+      सभी देखें →
+    </button>
+  </div>
+  <div className="space-y-1.5">
+    {jobAlerts.length === 0 ? (
+      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 font-medium">
+        अभी कोई नया भर्ती अलर्ट उपलब्ध नहीं है।
+      </div>
+    ) : (
+      jobAlerts.map((al) => (
+        <div
+          key={al.id}
+          onClick={() => { setSelectedJobAlert(al); setShowJobAlertsPage(true); }}
+          className="p-2.5 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 flex items-center justify-between gap-2 cursor-pointer transition"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-1.5 py-0.5 bg-amber-400 text-slate-950 rounded text-[9px] font-black shrink-0">
+              {al.tag || "NEW"}
+            </span>
+            <span className="truncate text-slate-900 text-xs font-bold">{al.title}</span>
+          </div>
+          <span className="text-[10px] text-slate-500 font-semibold shrink-0">{al.date}</span>
+        </div>
+      ))
+    )}
+  </div>
+</div>
+
+
               </div>                     
             {savedBms.length > 0 && (
         <div className="bg-amber-50 border-2 border-amber-400 rounded-xl p-3 space-y-2 text-xs text-slate-950">
@@ -4523,9 +4545,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
 
 {(checkedExams.length > 0 ? checkedExams : (selSubExam ? [selSubExam] : [])).filter((actEx) => !isExamHidden(actEx)).map((actEx) => (
 
-
-
-
               <button
                 key={actEx}
                 type="button"
@@ -4549,7 +4568,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">            
 
 {(checkedExams.length > 0 ? checkedExams : (selSubExam ? [selSubExam] : [])).filter((actEx) => !isExamHidden(actEx)).map((actEx) => {
-
 
               const sets = getExamTestSets(actEx, Array.isArray(questions) ? questions : []);
               const hasLiveQs = sets[0]?.subtitle.includes("Live Admin");
