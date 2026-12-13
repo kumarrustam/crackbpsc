@@ -702,9 +702,7 @@ const isExamHidden = (name: string) => {
 };
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);  
-const [jobAlerts, setJobAlerts] = useState<any[]>([]);
-const [showJobAlertsPage, setShowJobAlertsPage] = useState(false);
-const [selectedJobAlert, setSelectedJobAlert] = useState<any | null>(null);
+
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
   const [weakQIdx, setWeakQIdx] = useState<number>(0);
