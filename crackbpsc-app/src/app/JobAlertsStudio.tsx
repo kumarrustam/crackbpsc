@@ -1,222 +1,101 @@
 
-      <div className="max-w-5xl mx-auto p-3 sm:p-6 pb-24 space-y-5">
-        {selected ? (
-          <>
-            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-6">
-              <div className="space-y-3 border-b border-slate-100 pb-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white">
-                    {selected.region === "CENTRAL" ? "🇮🇳 Central भर्ती" : "🏛️ Bihar भर्ती"}
-                  </span>
-                  {selected.category && (
-                    <span className="px-3 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-800 border border-slate-200">
-                      {selected.category}
-                    </span>
-                  )}
-                  <span className="px-3 py-1 bg-amber-400 text-slate-950 rounded-lg text-xs font-black">{selected.tag}</span>
-                  <span className="text-xs font-bold text-slate-500 ml-auto">📅 अपडेट तिथि: {selected.date}</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 leading-snug">
-                  {selected.title}
-                </h2>
-              </div>
+"use client";
+import React, { useState, useEffect } from "react";
 
-              {Array.isArray(selected.customRows) && selected.customRows.filter((r) => r.label.trim() || r.value.trim()).length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
-                  {selected.customRows
-                    .filter((r) => r.label.trim() || r.value.trim())
-                    .map((row, idx) => (
-                      <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1">
-                        <div className="text-[11px] font-extrabold text-indigo-600 uppercase tracking-wide">{row.label}</div>
-                        <div className="font-black text-sm sm:text-base text-slate-900">{row.value}</div>
-                      </div>
-                    ))}
-                </div>
-              )}
+const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
+const SB_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 
-              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3">
-                <h3 className="font-black text-base sm:text-lg text-slate-900 border-b border-slate-200 pb-2.5">
-                  📰 {selected.articleHeading?.trim() || "संबंधित विस्तृत लेख एवं संपूर्ण विवरण (Detailed Article)"}
-                </h3>
-                <div className="whitespace-pre-line text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
-                  {selected.details ||
-                    `${selected.title}\n\n• आवेदन प्रक्रिया: ऑनलाइन (आधिकारिक आयोग वेबसाइट के माध्यम से)\n• महत्वपूर्ण निर्देश: अभ्यर्थी अंतिम तिथि से पूर्व अपना आवेदन व शुल्क भुगतान सुनिश्चित करें।\n• अभ्यास एवं तैयारी: नीचे दिए गए बटन से इस परीक्षा के नवीनतम पैटर्न पर आधारित मॉक टेस्ट हल करें।`}
-                </div>
-              </div>
-
-              <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <div className="space-y-0.5">
-                  <div className="text-xs font-black uppercase text-emerald-700">🔗 आधिकारिक लिंक (Official Link)</div>
-                  <div className="text-xs sm:text-sm font-bold text-slate-700 break-all">
-                    {selected.applyLink || "आधिकारिक आयोग पोर्टल पर उपलब्ध"}
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
-                  {selected.applyLink && (
-                    <a
-                      href={selected.applyLink.startsWith("http") ? selected.applyLink : `https://${selected.applyLink}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm text-center shadow-md transition"
-                    >
-                      🔗 आधिकारिक लिंक खोलें ↗
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={onStartMockTest}
-                    className="py-3 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm text-center shadow-md transition"
-                  >
-                    📝 मॉक टेस्ट हल करें →
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            {(adsCfg.extEnabled || adsCfg.selfEnabled) && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                {adsCfg.extEnabled && adsCfg.extTitle.trim() && (
-                  <div className="p-4 sm:p-5 rounded-3xl bg-white border-2 border-amber-300 shadow-sm flex flex-col justify-between space-y-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black uppercase">
-                          📢 {adsCfg.extBadge || "SPONSORED AD"}
-                        </span>
-                        <span className="text-[10px] font-bold text-slate-400">Partner Offer</span>
-                      </div>
-                      <h4 className="font-black text-base text-slate-900 leading-snug">{adsCfg.extTitle}</h4>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{adsCfg.extDesc}</p>
-                    </div>
-                    {adsCfg.extLink && adsCfg.extLink !== "https://" && (
-                      <a
-                        href={adsCfg.extLink.startsWith("http") ? adsCfg.extLink : `https://${adsCfg.extLink}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm text-center shadow-xs transition"
-                      >
-                        {adsCfg.extBtnText || "विवरण देखें ↗"}
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                {adsCfg.selfEnabled && adsCfg.selfTitle.trim() && (
-                  <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-2 border-indigo-500/40 shadow-md flex flex-col justify-between space-y-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-black uppercase">
-                          ⚡ {adsCfg.selfBadge || "CRACKBPSC SPECIAL"}
-                        </span>
-                        <span className="text-[10px] font-bold text-amber-300">Official App</span>
-                      </div>
-                      <h4 className="font-black text-base text-white leading-snug">{adsCfg.selfTitle}</h4>
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{adsCfg.selfDesc}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (adsCfg.selfAction === "PASS" && onOpenPass) {
-                          onOpenPass();
-                        } else if (adsCfg.selfAction === "LINK" && adsCfg.selfLink) {
-                          window.open(adsCfg.selfLink.startsWith("http") ? adsCfg.selfLink : `https://${adsCfg.selfLink}`, "_blank");
-                        } else {
-                          onStartMockTest();
-                        }
-                      }}
-                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm text-center shadow-sm transition"
-                    >
-                      {adsCfg.selfBtnText || "अभी जुड़ें →"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="space-y-4">
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
-              <div className="grid grid-cols-3 gap-2 text-xs sm:text-sm font-black">
-                <button
-                  type="button"
-                  onClick={() => { setRegionTab("ALL"); setActiveCat("All"); }}
-                  className={`py-2.5 rounded-xl border transition ${regionTab === "ALL" ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200"}`}
-                >
-                  🌐 सभी भर्तियाँ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setRegionTab("BIHAR"); setActiveCat("All"); }}
-                  className={`py-2.5 rounded-xl border transition ${regionTab === "BIHAR" ? "bg-amber-400 text-slate-950 border-amber-500" : "bg-slate-50 text-slate-700 border-slate-200"}`}
-                >
-                  🏛️ Bihar राज्य
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setRegionTab("CENTRAL"); setActiveCat("All"); }}
-                  className={`py-2.5 rounded-xl border transition ${regionTab === "CENTRAL" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200"}`}
-                >
-                  🇮🇳 Central केंद्र
-                </button>
-              </div>
-
-              <div className="flex gap-2 overflow-x-auto pb-1 text-xs font-extrabold">
-                {dynamicCats.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCat(cat)}
-                    className={`px-3.5 py-1.5 rounded-full whitespace-nowrap border transition ${
-                      activeCat === cat ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {visibleList.map((al) => (
-                <div
-                  key={al.id}
-                  onClick={() => setSelected(al)}
-                  className="p-4 sm:p-5 bg-white hover:bg-sky-50/40 rounded-2xl border border-slate-200 shadow-xs space-y-3 cursor-pointer transition flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-black ${al.region === "CENTRAL" ? "bg-indigo-100 text-indigo-700" : "bg-emerald-100 text-emerald-700"}`}>
-                          {al.region === "CENTRAL" ? "🇮🇳 Central" : "🏛️ Bihar"}
-                        </span>
-                        {al.category && <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold">{al.category}</span>}
-                        <span className="px-2 py-0.5 bg-amber-400 text-slate-950 rounded text-[10px] font-black">{al.tag}</span>
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-500">📅 {al.date}</span>
-                    </div>
-                    <h3 className="font-black text-base text-slate-900 leading-snug">{al.title}</h3>
-                    {Array.isArray(al.customRows) && al.customRows.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 text-[11px] font-bold pt-1">
-                        {al.customRows.slice(0, 3).map((r, i) => (
-                          <span key={i} className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            {r.label}: {r.value}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
-                    <span className="text-emerald-700">{al.applyLink ? "🔗 आधिकारिक लिंक उपलब्ध" : "📋 विवरण उपलब्ध"}</span>
-                    <span className="text-indigo-600">पूरा लेख पढ़ें →</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+export interface CustomFieldRow {
+  label: string;
+  value: string;
 }
+
+export interface JobAlertItem {
+  id: string;
+  region: "BIHAR" | "CENTRAL";
+  category: string;
+  tag: string;
+  title: string;
+  date: string;
+  customRows?: CustomFieldRow[];
+  articleHeading?: string;
+  details?: string;
+  applyLink?: string;
+}
+
+export interface ArticleAdsConfig {
+  extEnabled: boolean;
+  extBadge: string;
+  extTitle: string;
+  extDesc: string;
+  extBtnText: string;
+  extLink: string;
+  selfEnabled: boolean;
+  selfBadge: string;
+  selfTitle: string;
+  selfDesc: string;
+  selfBtnText: string;
+  selfAction: "TESTS" | "PASS" | "LINK";
+  selfLink: string;
+}
+
+const DEFAULT_ADS_CFG: ArticleAdsConfig = {
+  extEnabled: false,
+  extBadge: "SPONSORED",
+  extTitle: "विशेष अध्ययन सामग्री / प्रायोजित विज्ञापन",
+  extDesc: "यहाँ किसी भी बाहरी संस्था, पुस्तक या बैच का विज्ञापन लगाएं।",
+  extBtnText: "विवरण देखें ↗",
+  extLink: "https://",
+  selfEnabled: true,
+  selfBadge: "CRACKBPSC SPECIAL",
+  selfTitle: "🔥 72वीं BPSC व बिहार परीक्षाओं के लिए All-India Test Series",
+  selfDesc: "नवीनतम आयोग पैटर्न पर आधारित द्विभाषी मॉक टेस्ट व PYQs अभी हल करें।",
+  selfBtnText: "अभी टेस्ट शुरू करें →",
+  selfAction: "TESTS",
+  selfLink: "",
+};
+
+async function syncAlertsAndAdsToCloud(updatedAlerts?: JobAlertItem[], updatedAds?: ArticleAdsConfig) {
+  if (updatedAlerts) {
+    try {
+      localStorage.setItem("cb_job_alerts_v1", JSON.stringify(updatedAlerts));
+    } catch {}
+  }
+  if (updatedAds) {
+    try {
+      localStorage.setItem("cb_article_ads_v1", JSON.stringify(updatedAds));
+    } catch {}
+  }
+  try {
+    const getRes = await fetch(`${SB_URL}/rest/v1/kv_store?id=eq.main&select=data`, {
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+    });
+    const rows = await getRes.json();
+    const curData = Array.isArray(rows) && rows[0]?.data ? rows[0].data : {};
+    const mergedData = {
+      ...curData,
+      ...(updatedAlerts ? { jobAlerts: updatedAlerts } : {}),
+      ...(updatedAds ? { articleAds: updatedAds } : {}),
+    };
+
+    await fetch(`${SB_URL}/rest/v1/kv_store?on_conflict=id`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates",
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_KEY}`,
+      },
+      body: JSON.stringify({ id: "main", data: mergedData }),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+
 
 export function JobAlertsFullPage({
   alerts,
