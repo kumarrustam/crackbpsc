@@ -5183,7 +5183,49 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
                   ))}
                 </div>
               </div>
-              
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const getRes = await fetch(`${SB_URL}/rest/v1/kv_store?id=eq.main&select=data`, {
+                      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+                    });
+                    const rows = await getRes.json();
+                    const curData = (Array.isArray(rows) && rows[0]?.data) ? rows[0].data : {};
+                    const updatedData = {
+                      ...curData,
+                      passBanner: {
+                        title: passBannerTitle,
+                        price: passBannerPrice,
+                        show: showPassBanner,
+                        auto31: auto31DayTheme,
+                        ribbonSide: passRibbonSide,
+                        leftTag: passLeftTag,
+                        rightTag: passRightTag,
+                        leftColor: passLeftColor,
+                        rightColor: passRightColor,
+                        proMap: proSectionsMap,
+                      },
+                    };
+                    await fetch(`${SB_URL}/rest/v1/kv_store?on_conflict=id`, {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Prefer: "resolution=merge-duplicates",
+                        apikey: SB_KEY,
+                        Authorization: `Bearer ${SB_KEY}`,
+                      },
+                      body: JSON.stringify({ id: "main", data: updatedData }),
+                    });
+                    alert("✅ पास बैनर सीधे लाइव हो गया! अब हर फ़ोन पर तुरंत नया बैनर दिखेगा।");
+                  } catch {
+                    alert("❌ सिंक में त्रुटि आई, पुनः प्रयास करें।");
+                  }
+                }}
+                className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md"
+              >
+                🚀 Save & Live Banner on All Phones (सभी फ़ोन पर लाइव करें)
+              </button>           
             </div>
           )}
           
