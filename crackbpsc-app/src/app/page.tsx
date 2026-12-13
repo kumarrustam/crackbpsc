@@ -6534,6 +6534,4 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
         </div>
       )}
     </div>
-  </>
-  );
 }
