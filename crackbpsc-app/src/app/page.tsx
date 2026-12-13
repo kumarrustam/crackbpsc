@@ -597,9 +597,7 @@ const [weakView, setWeakView] = useState<string>(() =>
     else sessionStorage.removeItem("cb_weakModalSub");
     sessionStorage.setItem("cb_weakView", weakView);
     sessionStorage.setItem("cb_weakSubject", weakSubject);
-  }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);
-
-  
+  }, [bottomTab, weakExam, activeWeakModalSub, weakView, weakSubject]);  
   const [hiddenCatalogExams, setHiddenCatalogExams] = useState<string[]>(() => {
     try { const s = typeof window !== "undefined" ? localStorage.getItem("crackbpsc_hidden_catalog_v1") : null; return s ? JSON.parse(s) : []; } catch { return []; }
   });
@@ -3497,7 +3495,16 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
     alerts={jobAlerts}
     initialSelected={selectedJobAlert}
     onBack={() => { setShowJobAlertsPage(false); setSelectedJobAlert(null); }}
-    onStartMockTest={() => { setShowJobAlertsPage(false); setBottomTab("TESTS"); }}
+    onStartMockTest={(targetExam) => {
+      if (targetExam && targetExam.trim()) {
+        const cleanTarget = targetExam.trim();
+        setSelSubExam(cleanTarget);
+        setMyExams((prev) => [cleanTarget, ...prev.filter((e) => e !== cleanTarget)]);
+        setWeakExam(cleanTarget);
+      }
+      setShowJobAlertsPage(false);
+      setBottomTab("TESTS");
+    }}
   />
 )}
             {bottomTab === "CA" && (
@@ -3599,7 +3606,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                                 </div>
                               </div>
                             </div>
-
                             <div className="px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2">
                               <button type="button" onClick={() => { setSelSection("Current Affairs"); openPage("TESTS"); }} className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-xs text-center">इस खबर पर आधारित MCQs हल करें (Start Quiz)</button>
                               <a href={"https://wa.me" + shareText} target="_blank" rel="noreferrer" className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs">Share</a>
@@ -3612,7 +3618,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </div>
               </div>
             )}
-
             {bottomTab === "MISTAKES" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -3623,15 +3628,10 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="font-extrabold text-sm text-slate-900">❌ My Mistakes ({mistakesList.length})</span>
                   </div>
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); openPage("HOME"); }} className="px-3 py-1.5 bg-[#0084FF] hover:bg-blue-600 text-white rounded-xl text-xs font-bold">▶ Practice All</button>
-                </div>
-
-               
-<InPlaceMistakes/>
-
-                
+                </div>               
+<InPlaceMistakes/>                
               </div>
             )}
-
             {bottomTab === "FLASHCARDS" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -3646,7 +3646,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
 <SmartFlashcardsBox/>
               </div>
             )}
-
             {bottomTab === "ATTEMPTED" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -3657,13 +3656,10 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="font-extrabold text-sm text-slate-900">✅ Attempted Tests & Quizzes</span>
                   </div>
                   <span className="text-xs text-slate-500 font-bold">कुल: {attemptedList.length}</span>
-                </div>
-
-               
+                </div>               
 <AttemptedSection allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
               </div>
-            )}
-             
+            )}             
             {bottomTab === "WEAK" && (() => {
               const allSwipeExams = Array.from(new Set([
                 ...myExams,
@@ -3679,8 +3675,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               ]));
               const currentExam = allSwipeExams.includes(weakExam) ? weakExam : allSwipeExams[0];
               const examPills = allSwipeExams;
-
-
               const activeExamChapters = weakModulesBank.filter((m) => m.exam === currentExam && m.subject === weakSubject);
               const fallbackChapters = activeExamChapters.length > 0 ? activeExamChapters : [
                 {
@@ -3700,7 +3694,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               const attemptedQsCount = Object.keys(weakAnswers).length;
               const isAllAttempted = attemptedQsCount >= totalQsCount;
               const currentQ = currentModule.questions[weakQIdx] || currentModule.questions[0];
-
               const handlePickOption = (optIdx: number) => {
                 if (weakAnswers[weakQIdx] !== undefined) return;
                 const spentSec = weakQStartTime > 0 ? Math.max(1, Math.round((Date.now() - weakQStartTime) / 1000)) : 2;
