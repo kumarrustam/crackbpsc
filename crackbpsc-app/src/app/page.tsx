@@ -1023,34 +1023,35 @@ if (Array.isArray(d.questions)) {
           if (d.passAcc) { setWriterPass(d.passAcc.w); setModPass(d.passAcc.m); setAdPass(d.passAcc.a); }
           if (d.layout) { setEnableMobileView(d.layout.m); setEnableDesktopView(d.layout.d); }
          if (d.marking) { setPosMark(d.marking.p); setNegEnabled(d.marking.ne); setNegVal(d.marking.nv); setNegLabel(d.marking.nl); }
-         if (d.examTheme) setExamTheme(d.examTheme);
-         if (d.qReports) setQReports(d.qReports);
-          if (d.catOrder) setCatOrder(d.catOrder);
-        if (d.hiddenCats) setHiddenCats(d.hiddenCats);          
+        
 if (Array.isArray(d.hiddenCatalogExams)) {
- 
-      try {
-        const bRes = await fetch(`${SB_URL}/rest/v1/app_global_config?key=eq.admin_pass_banner_cfg&select=value`, {
-          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
-        });
-        const bRows = await bRes.json();
-        if (Array.isArray(bRows) && bRows[0]?.value) {
-          
-localStorage.setItem("crackbpsc_admin_pass_banner_v1", JSON.stringify(bRows[0].value));
-        }
-      } catch {}
-
   setHiddenCatalogExams(d.hiddenCatalogExams);
   try { localStorage.setItem("crackbpsc_hidden_catalog_v1", JSON.stringify(d.hiddenCatalogExams)); } catch {}
 }
-        if (d.geminiKey) setGeminiKey(d.geminiKey);
-        if (d.examTimers) setExamTimers(d.examTimers);
-         if (d.examQLimits) setExamQLimits(d.examQLimits);
-          if (d.optERules) setOptERules(d.optERules);
-          if (d.examAttempts) setExamAttempts(d.examAttempts);
-    if (d.writerCanSetAttempts !== undefined) setWriterCanSetAttempts(d.writerCanSetAttempts);
-        if (d.seriesCounts) setSeriesCounts(d.seriesCounts);
-        if (d.customTierSubs) setCustomTierSubs(d.customTierSubs);
+if (d.passBanner) {
+  if (d.passBanner.title !== undefined) setPassBannerTitle(d.passBanner.title);
+  if (d.passBanner.price !== undefined) setPassBannerPrice(d.passBanner.price);
+  if (typeof d.passBanner.show === "boolean") setShowPassBanner(d.passBanner.show);
+  if (typeof d.passBanner.auto31 === "boolean") setAuto31DayTheme(d.passBanner.auto31);
+  if (d.passBanner.ribbonSide) setPassRibbonSide(d.passBanner.ribbonSide);
+  if (d.passBanner.leftTag !== undefined) setPassLeftTag(d.passBanner.leftTag);
+  if (d.passBanner.rightTag !== undefined) setPassRightTag(d.passBanner.rightTag);
+  if (d.passBanner.leftColor) setPassLeftColor(d.passBanner.leftColor);
+  if (d.passBanner.rightColor) setPassRightColor(d.passBanner.rightColor);
+  if (d.passBanner.proMap) setProSectionsMap(d.passBanner.proMap);
+}
+if (Array.isArray(d.flipNewsItems)) setFlipNewsItems(d.flipNewsItems);
+if (Array.isArray(d.jobAlerts)) setJobAlerts(d.jobAlerts);
+if (d.liveTicker) setLiveTicker(d.liveTicker);
+if (Array.isArray(d.flashcardsList)) setFlashcardsList(d.flashcardsList);
+if (d.geminiKey) setGeminiKey(d.geminiKey);
+if (d.examTimers) setExamTimers(d.examTimers);
+if (d.examQLimits) setExamQLimits(d.examQLimits);
+if (d.optERules) setOptERules(d.optERules);
+if (d.examAttempts) setExamAttempts(d.examAttempts);
+if (d.writerCanSetAttempts !== undefined) setWriterCanSetAttempts(d.writerCanSetAttempts);
+if (d.seriesCounts) setSeriesCounts(d.seriesCounts);
+if (d.customTierSubs) setCustomTierSubs(d.customTierSubs);
         }
       } catch (e) {}
       setIsLoaded(true);
@@ -1076,8 +1077,7 @@ localStorage.setItem("crackbpsc_admin_pass_banner_v1", JSON.stringify(bRows[0].v
       localStorage.setItem("cb_lt", JSON.stringify(liveTests));
       localStorage.setItem("cb_rl", JSON.stringify(regLiveIds));
       localStorage.setItem("cb_pass", JSON.stringify({ showPass, passBadge, passTitle, passBtn, passMsg, passFeats }));
-      localStorage.setItem("cb_pass_acc", JSON.stringify({ w: writerPass, m: modPass, a: adPass }));
-      
+      localStorage.setItem("cb_pass_acc", JSON.stringify({ w: writerPass, m: modPass, a: adPass }));      
       fetch(`${SB_URL}/rest/v1/kv_store?on_conflict=id`, {
         method: "POST",
         headers: {
@@ -1106,11 +1106,27 @@ localStorage.setItem("crackbpsc_admin_pass_banner_v1", JSON.stringify(bRows[0].v
           examAttempts,
           writerCanSetAttempts,
             seriesCounts,
-          customTierSubs
+          customTierSubs,    
+          flipNewsItems,
+          jobAlerts,
+          liveTicker,
+          flashcardsList,
+          passBanner: {
+            title: passBannerTitle,
+            price: passBannerPrice,
+            show: showPassBanner,
+            auto31: auto31DayTheme,
+            ribbonSide: passRibbonSide,
+            leftTag: passLeftTag,
+            rightTag: passRightTag,
+            leftColor: passLeftColor,
+            rightColor: passRightColor,
+            proMap: proSectionsMap
+          }            
         }})
       });
     } catch (e) {}  
-  }, [isLoaded, questions, staffList, examTree, examSections, subjects, deletedQs, deletedStaff, liveTests, showPass, passBadge, passTitle, passBtn, passMsg, passFeats, writerPass, modPass, adPass, enableMobileView, enableDesktopView, posMark, negEnabled, negVal, negLabel, examTheme, qReports, catOrder, hiddenCats, hiddenCatalogExams, geminiKey, examTimers, examQLimits, optERules, examAttempts, writerCanSetAttempts, seriesCounts, customTierSubs]);
+  }, [isLoaded, questions, staffList, examTree, examSections, subjects, deletedQs, deletedStaff, liveTests, showPass, passBadge, passTitle, passBtn, passMsg, passFeats, writerPass, modPass, adPass, enableMobileView, enableDesktopView, posMark, negEnabled, negVal, negLabel, examTheme, qReports, catOrder, hiddenCats, hiddenCatalogExams, geminiKey, examTimers, examQLimits, optERules, examAttempts, writerCanSetAttempts, seriesCounts, customTierSubs, flipNewsItems, jobAlerts, liveTicker, flashcardsList, passBannerTitle, passBannerPrice, showPassBanner, auto31DayTheme, passRibbonSide, passLeftTag, passRightTag, passLeftColor, passRightColor, proSectionsMap]);
   useEffect(() => {
     const t = setInterval(() => setLiveCount((c) => c + Math.floor(Math.random() * 5) - 2), 3000);
     return () => clearInterval(t);
