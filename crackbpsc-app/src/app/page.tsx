@@ -10,6 +10,7 @@ import { PassStoreView } from "./PassStoreView";
 import { getExamTestSets, getExamSyllabusSubjects, getWeakGrowthRecords, recordTestWeaknessAndGrowth, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
+import { JobAlertsFullPage, JobAlertsAdminStudio } from "./JobAlertsStudio";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -699,8 +700,8 @@ const isExamHidden = (name: string) => {
   }
   return false;
 };
-
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
+const [selectedAlert, setSelectedAlert] = useState<any>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
@@ -3652,8 +3653,16 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                
 <AttemptedSection allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
               </div>
+            )}             
+            {bottomTab === "ALERTS" && (
+              <JobAlertsFullPage
+                alerts={jobAlerts}
+                initialSelected={selectedAlert}
+                onBack={goBackPage}
+                onStartMockTest={() => openPage("TESTS")}
+                onOpenPass={() => openPage("PASS")}
+              />
             )}
-             
             {bottomTab === "WEAK" && (() => {
               const allSwipeExams = Array.from(new Set([
                 ...myExams,
@@ -4432,27 +4441,31 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       </div>
                     </button>
                   </div>
-                </div>
-
+                </div>               
                 
                 <div className="p-3 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-black text-xs text-amber-400">📢 बिहार भर्ती व परीक्षा अलर्ट (Job & Exam Alerts)</span>
-                    <button type="button" onClick={() => openPage("CA")} className="text-[11px] font-black text-sky-400 hover:underline">सभी देखें ➔</button>
+                    <span className="font-black text-xs text-amber-400">📢 बिहार व केंद्रीय भर्ती अलर्ट (Job & Exam Alerts)</span>
+                    <button type="button" onClick={() => { setSelectedAlert(null); openPage("ALERTS"); }} className="text-[11px] font-black text-sky-400 hover:underline">सभी देखें ➔</button>
                   </div>
                   <div className="space-y-1.5">
                     {jobAlerts.map((al) => (
-                      <div key={al.id} className="px-2.5 py-1.5 bg-slate-950 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2 text-xs">
+                      <button
+                        key={al.id}
+                        type="button"
+                        onClick={() => { setSelectedAlert(al); openPage("ALERTS"); }}
+                        className="w-full text-left px-2.5 py-2 bg-slate-950 hover:bg-slate-800/90 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2 text-xs transition"
+                      >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="px-1.5 py-0.5 bg-amber-400 text-slate-950 rounded text-[9px] font-black shrink-0">{al.tag}</span>
                           <span className="truncate text-slate-200 font-semibold">{al.title}</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 shrink-0">{al.date}</span>
-                      </div>
+                        <span className="text-[10px] text-sky-400 font-bold shrink-0">{al.date} ▸</span>
+                      </button>
                     ))}
                   </div>
                 </div>
-              </div>                     
+                     
             {savedBms.length > 0 && (
         <div className="bg-amber-50 border-2 border-amber-400 rounded-xl p-3 space-y-2 text-xs text-slate-950">
           <div className="flex justify-between items-center">
@@ -4521,9 +4534,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           <div className="flex flex-wrap gap-2">            
 
 {(checkedExams.length > 0 ? checkedExams : (selSubExam ? [selSubExam] : [])).filter((actEx) => !isExamHidden(actEx)).map((actEx) => (
-
-
-
 
               <button
                 key={actEx}
@@ -5270,23 +5280,11 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
               </div>
             </div>
           )}
-          {adminStudioTab === "ALERTS" && (
-            <div className="space-y-2.5 text-xs">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input value={newAlertTag} onChange={(e) => setNewAlertTag(e.target.value)} placeholder="Tag (NEW / ADMIT)" className="sm:w-32 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-black" />
-                <input value={newAlertTitle} onChange={(e) => setNewAlertTitle(e.target.value)} placeholder="नया बिहार भर्ती या परीक्षा अलर्ट लिखें..." className="flex-1 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white" />
-                <button type="button" onClick={() => { if (!newAlertTitle.trim()) return; setJobAlerts([{ id: "ja_" + Date.now(), tag: newAlertTag || "NEW", title: newAlertTitle, date: "अभी" }, ...jobAlerts]); setNewAlertTitle(""); alert("नया अलर्ट होम पेज पर लाइव हो गया!"); }} className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black">Alert जोड़ें</button>
-              </div>
-              <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                {jobAlerts.map((al) => (
-                  <div key={al.id} className="p-2 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
-                    <span className="truncate"><b className="text-amber-400">[{al.tag}]</b> {al.title}</span>
-                    <button type="button" onClick={() => setJobAlerts(jobAlerts.filter((x) => x.id !== al.id))} className="px-2 py-1 bg-rose-500/20 text-rose-300 rounded font-black text-[10px]">हटाएं</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          
+     {adminStudioTab === "ALERTS" && (
+       <JobAlertsAdminStudio alerts={jobAlerts} setAlerts={setJobAlerts} />
+     )}
+
           {adminStudioTab === "FLASH" && (
             <div className="space-y-2.5 text-xs">
               <div className="flex flex-col sm:flex-row gap-2">
