@@ -10,7 +10,6 @@ import { PassStoreView } from "./PassStoreView";
 import { getExamTestSets, getExamSyllabusSubjects, getWeakGrowthRecords, recordTestWeaknessAndGrowth, isUserPassValid, getAdminPassBannerConfig, isBannerDismissedByUser, dismissBannerForUser } from "./testSeriesEngine";
 import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
-import { JobAlertsFullPage, JobAlertsAdminStudio } from "./JobAlertsStudio";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -700,8 +699,8 @@ const isExamHidden = (name: string) => {
   }
   return false;
 };
+
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
-const [selectedAlert, setSelectedAlert] = useState<any>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
@@ -3343,7 +3342,9 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                       );
                     })}
                   </div>
+
                   {showTopBanner && <SlimPassStrip />}
+
                   <div className="pt-2 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -3352,6 +3353,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                       </div>
                       <span className="text-[11px] font-semibold text-slate-400">टेस्ट देखने के लिए चुनें</span>
                     </div>
+
                     <div className="space-y-2.5">
                       
           {Object.entries(CENTRAL_EXAM_CATALOG).filter(([, exList]) => exList.some((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase()))).map(([catName, exList]) => (
@@ -3359,6 +3361,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
               <div className="text-xs font-black text-slate-800">{catName}</div>
               <div className="flex flex-wrap gap-1.5">
                 {exList.filter((exItem) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === exItem.trim().toLowerCase())).map((exItem) => (
+
 
                               <button
                                 key={exItem}
@@ -3503,11 +3506,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       <button type="button" onClick={() => setCaCardLang(caCardLang === "HI" ? "EN" : "HI")} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-black text-amber-300">अ/A {caCardLang === "HI" ? "हि ➔ EN" : "EN ➔ हि"}</button>
                     </div>
                   </div>
+
                   <div className="max-w-3xl mx-auto grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
                     {[{ id: "DAILY", label: "Daily" }, { id: "WEEKLY", label: "Weekly" }, { id: "MONTHLY", label: "Monthly" }].map((tab) => (
                       <button key={tab.id} type="button" onClick={() => setCaPeriod(tab.id)} className={"py-1 rounded-lg text-xs font-black transition " + (caPeriod === tab.id ? "bg-blue-600 text-white shadow" : "text-slate-400 hover:text-white")}>{tab.label}</button>
                     ))}
                   </div>
+
                   {caPeriod === "DAILY" && (
                     <div className="max-w-3xl mx-auto flex items-center justify-between bg-slate-950 px-3 py-1 rounded-xl border border-slate-800 text-xs font-black">
                       <button type="button" onClick={() => setCaDate(caDate === "2026-11-25" ? "2026-11-24" : "2026-11-20")} className="px-2 py-0.5 bg-slate-800 rounded hover:bg-slate-700">‹ पिछला दिन</button>
@@ -3529,12 +3534,14 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       ))}
                     </div>
                   )}
+
                   <div className="max-w-3xl mx-auto flex gap-1.5 overflow-x-auto pb-0.5 text-[11px] font-black">
                     {["All", "Bihar Special", "Politics", "Economy", "Sci & Tech", "Environment", "Defence", "International", "History & Culture"].map((sub) => (
                       <button key={sub} type="button" onClick={() => setCaSubject(sub)} className={"px-2.5 py-1 rounded-full whitespace-nowrap border " + (caSubject === sub ? "bg-blue-600 text-white border-blue-400" : "bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500")}>{sub}</button>
                     ))}
                   </div>
                 </div>
+
                 <div className="flex-1 overflow-y-auto snap-y snap-mandatory overscroll-contain p-3 space-y-4">
                   <div className="max-w-3xl mx-auto space-y-4">
                     {flipNewsItems
@@ -3566,7 +3573,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                                       <span key={i} className="px-2 py-0.5 bg-slate-800 text-slate-300 border border-slate-700 rounded text-[10px] font-bold">{tg}</span>
                                     ))}
                                   </div>
-                                </div>                                
+                                </div>
+
+                                
                                 <div style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", gridArea: "1 / 1" }} className="p-4 space-y-3 bg-slate-900 flex flex-col justify-between">
                                   <div className="space-y-3">
                                     <div className="text-center font-black text-sm text-amber-400 tracking-wide">KEY DETAILS (मुख्य परीक्षा बिंदु)</div>
@@ -3593,6 +3602,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </div>
               </div>
             )}
+
             {bottomTab === "MISTAKES" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -3603,10 +3613,15 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="font-extrabold text-sm text-slate-900">❌ My Mistakes ({mistakesList.length})</span>
                   </div>
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); openPage("HOME"); }} className="px-3 py-1.5 bg-[#0084FF] hover:bg-blue-600 text-white rounded-xl text-xs font-bold">▶ Practice All</button>
-                </div>               
-<InPlaceMistakes/>                
+                </div>
+
+               
+<InPlaceMistakes/>
+
+                
               </div>
             )}
+
             {bottomTab === "FLASHCARDS" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -3621,6 +3636,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
 <SmartFlashcardsBox/>
               </div>
             )}
+
             {bottomTab === "ATTEMPTED" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -3631,19 +3647,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="font-extrabold text-sm text-slate-900">✅ Attempted Tests & Quizzes</span>
                   </div>
                   <span className="text-xs text-slate-500 font-bold">कुल: {attemptedList.length}</span>
-                </div>               
+                </div>
+
+               
 <AttemptedSection allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
               </div>
-            )}             
-            {bottomTab === "ALERTS" && (
-              <JobAlertsFullPage
-                alerts={jobAlerts}
-                initialSelected={selectedAlert}
-                onBack={goBackPage}
-                onStartMockTest={() => openPage("TESTS")}
-                onOpenPass={() => openPage("PASS")}
-              />
             )}
+             
             {bottomTab === "WEAK" && (() => {
               const allSwipeExams = Array.from(new Set([
                 ...myExams,
@@ -3659,6 +3669,8 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               ]));
               const currentExam = allSwipeExams.includes(weakExam) ? weakExam : allSwipeExams[0];
               const examPills = allSwipeExams;
+
+
               const activeExamChapters = weakModulesBank.filter((m) => m.exam === currentExam && m.subject === weakSubject);
               const fallbackChapters = activeExamChapters.length > 0 ? activeExamChapters : [
                 {
@@ -3678,6 +3690,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               const attemptedQsCount = Object.keys(weakAnswers).length;
               const isAllAttempted = attemptedQsCount >= totalQsCount;
               const currentQ = currentModule.questions[weakQIdx] || currentModule.questions[0];
+
               const handlePickOption = (optIdx: number) => {
                 if (weakAnswers[weakQIdx] !== undefined) return;
                 const spentSec = weakQStartTime > 0 ? Math.max(1, Math.round((Date.now() - weakQStartTime) / 1000)) : 2;
@@ -3689,6 +3702,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   setWeakShowCompleteModal(true);
                 }
               };
+
               const handleFinishAndShowSummary = () => {
                 let correctCnt = 0;
                 let totalSec = 0;
@@ -3716,6 +3730,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 setWeakShowCompleteModal(false);
                 setWeakView("SUMMARY");
               };
+
               if (weakView === "CHAPTERS") {
                 return (
                   <div className="pb-28 bg-[#F3F5F8] text-[#111827] -mx-2 sm:mx-0 sm:rounded-2xl shadow-md border border-slate-200">
@@ -3732,6 +3747,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                         <div className="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-black text-base shrink-0">× ÷<br />+ -</div>
                       </div>
                     </div>
+
                     <div className="px-3.5 pt-4 pb-6 space-y-4">
                       <div className="space-y-2.5">
                         <div className="flex items-center gap-2">
@@ -3767,6 +3783,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           </button>
                         </div>
                       </div>
+
                       <button type="button" onClick={() => setWeakView("ATTEMPTED_LIST")} className="w-full p-3.5 bg-white hover:bg-sky-50/50 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between text-left transition">
                         <span className="font-extrabold text-sm text-[#111827] inline-flex items-center gap-1.5">
                           <span>View Attempted Modules</span>
@@ -3774,6 +3791,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                         </span>
                         <span className="w-9 h-9 rounded-lg bg-sky-50 text-[#0084FF] flex items-center justify-center text-base">📝</span>
                       </button>
+
                       <div className="space-y-2.5">
                         <div className="flex items-center gap-2">
                           <span className="w-1 h-4 bg-[#0084FF] rounded-full" />
@@ -3798,6 +3816,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                               <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                                 <span className="text-slate-500 inline-flex items-center gap-1.5">
                                   <span>✎</span>
+
                               <span>Attempt more Qs to generate analysis</span>
                                 </span>
                                 <button type="button" onClick={() => { setWeakChapterId(chItem.id); setWeakQIdx(0); setWeakAnswers({}); setWeakTimes({}); setWeakShowCompleteModal(false); setWeakQStartTime(Date.now()); setWeakView("PLAYER"); }} className="text-[#0084FF] hover:text-blue-700 font-bold whitespace-nowrap">
@@ -3812,6 +3831,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                 );
               }    
+            
               return (
                 <div className="pb-28 bg-[#F3F5F8] text-[#111827] -mx-2 sm:mx-0 sm:rounded-2xl shadow-md border border-slate-200">  <div className="bg-[#181C24] text-white px-4 pt-4 pb-5 space-y-4">
                     <div className="flex items-center justify-between">
@@ -3829,6 +3849,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       <div className="w-14 h-14 rounded-2xl bg-amber-300/20 border border-amber-300/40 flex items-center justify-center text-3xl shrink-0">📊</div>
                     </div>
                   </div>
+
                   <div className="px-3.5 py-3 bg-white border-b border-slate-200/80 flex items-center gap-2 overflow-x-auto">
                     {examPills.map((exName: string) => (
                       <button key={exName} type="button" onClick={() => setWeakExam(exName)} className={"px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition " + (currentExam === exName ? "bg-[#0084FF] text-white border-[#0084FF] shadow-xs" : "bg-white text-slate-800 border-slate-200 hover:bg-slate-50")}>
@@ -3838,13 +3859,17 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <button type="button" onClick={() => setShowMyExamsModal(true)} className="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border border-pink-300 bg-pink-50/60 text-[#0084FF] hover:bg-pink-100/70">
                       + Add Exam
                     </button>
-                  </div>                  
-                  {(() => {                                    
+                  </div>
+                  
+                  {(() => {
+                  
+                    
                     const examSubsMap: Record<string, string[]> = {
                       "72वीं BPSC CCE": ["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "General Science", "Quantitative Aptitude"],
                       "71वीं BPSC CCE": ["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "General Science", "Quantitative Aptitude"],
                       "BPSC Assistant": ["General Studies", "Bihar Special", "General Science", "Mathematics", "Mental Ability & Reasoning"],
-                      "BPSC CDPO": ["History & National Movement", "Current Affairs", "Polity", "Economy & Geography", "Bihar Special", "General Mental Ability"],                                           
+                      "BPSC CDPO": ["History & National Movement", "Current Affairs", "Polity", "Economy & Geography", "Bihar Special", "General Mental Ability"],
+                                           
                       "BPSC TRE 4.0 (PRT 1-5)": [
                         "Post 1: General (सामान्य शिक्षक - Class 1-5)",
                         "Post 2: Urdu (उर्दू शिक्षक - Class 1-5)",
@@ -3918,7 +3943,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                         "TGT (Class 9-10): All 15 Secondary Subjects",
                         "PGT (Class 11-12): All 30 Higher Secondary Subjects",
                         "Common Paper: Language Qualifying (30M) & General Studies (40M)"
-                      ],    
+                      ],
+
+    
                       "CTET Paper 1 (Class 1-5)": ["Child Development & Pedagogy (बाल विकास एवं शिक्षाशास्त्र - 30 Marks)", "Language-I (हिन्दी भाषा एवं शिक्षणशास्त्र - 30 Marks)", "Language-II (English / Sanskrit भाषा एवं शिक्षणशास्त्र - 30 Marks)", "Mathematics (प्राथमिक गणित - 30 Marks)", "Environmental Studies (पर्यावरण अध्ययन / EVS - 30 Marks)"],
                       "CTET Paper 2 (Class 6-8)": ["Child Development & Pedagogy (बाल विकास एवं शिक्षाशास्त्र - 30 Marks)", "Language-I (हिन्दी भाषा एवं शिक्षणशास्त्र - 30 Marks)", "Language-II (English / Sanskrit भाषा एवं शिक्षणशास्त्र - 30 Marks)", "Mathematics & Science (गणित एवं विज्ञान - 60 Marks)", "Social Studies / Social Science (सामाजिक अध्ययन - 60 Marks)"],
                       "Bihar STET Paper 1 & 2": ["Unit-I: Concerned Subject Paper (100 Marks - Paper 1 TGT / Paper 2 PGT)", "Unit-II (A): Art of Teaching (शिक्षण कला - 30 Marks)", "Unit-II (B): General Knowledge & Current Affairs (5 Marks)", "Unit-II (C): Environmental Science (5 Marks)", "Unit-II (D): Mathematical Aptitude (5 Marks)", "Unit-II (E): Logical Reasoning (5 Marks)"],
@@ -3928,6 +3955,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       "REET (Rajasthan)": ["Child Development & Teaching Methods (30 Marks)", "Language-I: हिन्दी / English / Sanskrit (30 Marks)", "Language-II: English / Sanskrit / हिन्दी (30 Marks)", "Level-1: Math & EVS (60 Marks)", "Level-2: Math-Science OR Social Studies & Rajasthan GK (60 Marks)"],
                       "HTET (Haryana)": ["Child Development & Pedagogy (30 Marks)", "Languages: हिन्दी & English (30 Marks)", "General Studies: Quant, Reasoning & Haryana GK (30 Marks)", "PRT: Math & EVS (60 Marks) | TGT/PGT: Concerned Subject (60 Marks)"],
                       "Super TET (Assistant Teacher)": ["Language: हिन्दी, English & Sanskrit (40 Marks)", "Science & Mathematics (30 Marks)", "Environment & Social Study (10 Marks)", "Teaching Methodology & Child Psychology (20 Marks)", "General Knowledge & Current Affairs (30 Marks)", "Logical Knowledge, IT/Computer & Life Skill (20 Marks)"],
+
                       
                       "Bihar Police SI": ["Current Affairs", "General Knowledge", "हिन्दी", "General Science", "Polity", "History & Geography"],
                       "Bihar Police Constable": ["हिन्दी", "English", "Mathematics", "Social Science", "General Science", "General Knowledge"],
@@ -3954,7 +3982,10 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       "CDS": ["English", "General Knowledge", "Elementary Mathematics"],
                       "AFCAT": ["General Awareness", "English", "Numerical Ability", "Reasoning & Military Aptitude"],
                       "Airforce Group X & Y": ["Physics", "Mathematics", "English", "Reasoning & General Awareness (RAGA)"]
-                    };                  
+                    };
+
+
+                  
                     const activeSubs = examSubsMap[currentExam] || ["Bihar Special", "Current Affairs", "General Knowledge", "General Science", "Logical Reasoning", "Quantitative Aptitude"];
                     return (
                       <div className="px-3.5 pt-4 pb-6 space-y-4">
@@ -3965,6 +3996,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           </div>
                           <span className="text-[11px] font-bold text-slate-500">{currentExam} ({activeSubs.length} Subjects)</span>
                         </div>
+
                         <div className="space-y-3">
                           {activeSubs.map((subName: string) => (
                             <div key={subName} className="p-3.5 bg-white rounded-xl border border-slate-200/70 shadow-xs space-y-3">
@@ -3990,6 +4022,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                             </div>
                           ))}
                         </div>
+
                         <div className="p-4 bg-[#EBF5FF] rounded-2xl border border-sky-200/80 space-y-3.5">
                           <div className="flex items-center justify-between gap-3">
                             <div className="space-y-1">
@@ -4002,7 +4035,8 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           <button type="button" onClick={() => setShowWeakFeedbackModal(true)} className="w-full py-2.5 bg-[#0084FF] hover:bg-blue-600 text-white rounded-xl font-bold text-xs shadow-xs transition active:scale-95">
                             Share Your Feedback
                           </button>
-                        </div>                        
+                        </div>
+                        
                         <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-3">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                             <div className="flex items-center gap-2">
@@ -4017,6 +4051,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                               
                               "Bihar Teacher": ["BPSC TRE 4.0 (PRT 1-5)", "BPSC TRE 4.0 (Middle 6-8)", "BPSC TRE 4.0 (TGT 9-10)", "BPSC TRE 4.0 (PGT 11-12)"],
                               "Teaching Eligibility Test (TET)": ["CTET Paper 1 (Class 1-5)", "CTET Paper 2 (Class 6-8)", "Bihar STET Paper 1 & 2", "BTET (Bihar TET)", "UPTET Paper 1 & 2", "JTET (Jharkhand TET)", "REET (Rajasthan)", "HTET (Haryana)", "Super TET (Assistant Teacher)"],
+
 
                               "Bihar Police": ["Bihar Police SI (Daroga)", "Bihar Police Constable", "Bihar Prohibition SI", "Bihar Fireman"],
                               "BSSC & State": ["BSSC CGL-4", "BSSC Inter Level", "Bihar Civil Court Clerk/Peon", "Bihar Vidhan Sabha"],
@@ -4039,6 +4074,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                             ))}
                           </div>
                         </div>
+
                         {showMyExamsModal && (
                           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
                             <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
@@ -4079,6 +4115,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                           </div>
                           <button type="button" onClick={() => setShowWeakFeedbackModal(false)} className="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">✕</button>
                         </div>
+
                         <div className="p-4 overflow-y-auto space-y-4">
                           {[
                             { key: "readiness", label: "Exam Readiness Score Accuracy *" },
@@ -4107,11 +4144,13 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                               </div>
                             );
                           })}
+
                           <div className="space-y-1.5">
                             <label className="text-xs font-extrabold text-slate-800 block">Share Specific Suggestions *</label>
                             <textarea rows={3} value={weakFeedbackComment} onChange={(e) => setWeakFeedbackComment(e.target.value)} placeholder="Tell us what felt off or how we can sharpen your AI analysis..." className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:outline-none focus:border-[#0084FF] focus:bg-white" />
                           </div>
                         </div>
+
                         <div className="p-4 border-t border-slate-100 bg-white">
                           <button
                             type="button"
@@ -4134,6 +4173,8 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       </div>
                     </div>
                   )}
+
+                        
                       </div>
                     );
                   })()}
@@ -4169,6 +4210,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="px-2.5 py-1.5 bg-emerald-500/10 text-emerald-300 border border-emerald-400/25 rounded-xl">🎯 लक्ष्य: 20 Qs</span>
                   </div>
                 </div>
+
                 <div className="px-3.5 py-2 bg-gradient-to-r from-slate-900 via-indigo-950/90 to-slate-900 text-white rounded-2xl border border-indigo-500/30 flex items-center justify-between gap-2 shadow-sm">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-black tracking-wide shrink-0 animate-pulse">{liveTicker.badge}</span>
@@ -4179,6 +4221,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); }} className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shrink-0 transition active:scale-95">Join Free ➔</button>
                 </div>
+
                 {pausedTest && (
                   <div className="p-3 bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 text-white rounded-2xl border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
                     <div className="space-y-1 flex-1 min-w-0">
@@ -4196,7 +4239,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       <button type="button" onClick={() => setPausedTest(null)} title="हटाएं" className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white font-black text-xs flex items-center justify-center">✕</button>
                     </div>
                   </div>
-                )}                
+                )}
+
+                
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
           {[
             {
@@ -4387,31 +4432,27 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                       </div>
                     </button>
                   </div>
-                </div>               
+                </div>
+
                 
                 <div className="p-3 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-black text-xs text-amber-400">📢 बिहार व केंद्रीय भर्ती अलर्ट (Job & Exam Alerts)</span>
-                    <button type="button" onClick={() => { setSelectedAlert(null); openPage("ALERTS"); }} className="text-[11px] font-black text-sky-400 hover:underline">सभी देखें ➔</button>
+                    <span className="font-black text-xs text-amber-400">📢 बिहार भर्ती व परीक्षा अलर्ट (Job & Exam Alerts)</span>
+                    <button type="button" onClick={() => openPage("CA")} className="text-[11px] font-black text-sky-400 hover:underline">सभी देखें ➔</button>
                   </div>
                   <div className="space-y-1.5">
                     {jobAlerts.map((al) => (
-                      <button
-                        key={al.id}
-                        type="button"
-                        onClick={() => { setSelectedAlert(al); openPage("ALERTS"); }}
-                        className="w-full text-left px-2.5 py-2 bg-slate-950 hover:bg-slate-800/90 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2 text-xs transition"
-                      >
+                      <div key={al.id} className="px-2.5 py-1.5 bg-slate-950 rounded-xl border border-slate-800/90 flex items-center justify-between gap-2 text-xs">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="px-1.5 py-0.5 bg-amber-400 text-slate-950 rounded text-[9px] font-black shrink-0">{al.tag}</span>
                           <span className="truncate text-slate-200 font-semibold">{al.title}</span>
                         </div>
-                        <span className="text-[10px] text-sky-400 font-bold shrink-0">{al.date} ▸</span>
-                      </button>
+                        <span className="text-[10px] text-slate-400 shrink-0">{al.date}</span>
+                      </div>
                     ))}
                   </div>
                 </div>
-                     
+              </div>                     
             {savedBms.length > 0 && (
         <div className="bg-amber-50 border-2 border-amber-400 rounded-xl p-3 space-y-2 text-xs text-slate-950">
           <div className="flex justify-between items-center">
@@ -4480,6 +4521,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           <div className="flex flex-wrap gap-2">            
 
 {(checkedExams.length > 0 ? checkedExams : (selSubExam ? [selSubExam] : [])).filter((actEx) => !isExamHidden(actEx)).map((actEx) => (
+
+
+
 
               <button
                 key={actEx}
@@ -4754,11 +4798,11 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   <div className="text-[11px] font-bold text-slate-700 pt-1">
     © 2026 All Rights Reserved for Crack BPSC
   </div>
-</footer>  
- </div>                
-    </>        
-            )}          
-        
+</footer>           
+              </>
+            )}
+          </div>
+        )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
         if (typeof window === "undefined") return false;
         const d = new window.Date();
@@ -5226,11 +5270,23 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
               </div>
             </div>
           )}
-          
-     {adminStudioTab === "ALERTS" && (
-       <JobAlertsAdminStudio alerts={jobAlerts} setAlerts={setJobAlerts} />
-     )}
-
+          {adminStudioTab === "ALERTS" && (
+            <div className="space-y-2.5 text-xs">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input value={newAlertTag} onChange={(e) => setNewAlertTag(e.target.value)} placeholder="Tag (NEW / ADMIT)" className="sm:w-32 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 font-black" />
+                <input value={newAlertTitle} onChange={(e) => setNewAlertTitle(e.target.value)} placeholder="नया बिहार भर्ती या परीक्षा अलर्ट लिखें..." className="flex-1 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+                <button type="button" onClick={() => { if (!newAlertTitle.trim()) return; setJobAlerts([{ id: "ja_" + Date.now(), tag: newAlertTag || "NEW", title: newAlertTitle, date: "अभी" }, ...jobAlerts]); setNewAlertTitle(""); alert("नया अलर्ट होम पेज पर लाइव हो गया!"); }} className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black">Alert जोड़ें</button>
+              </div>
+              <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                {jobAlerts.map((al) => (
+                  <div key={al.id} className="p-2 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+                    <span className="truncate"><b className="text-amber-400">[{al.tag}]</b> {al.title}</span>
+                    <button type="button" onClick={() => setJobAlerts(jobAlerts.filter((x) => x.id !== al.id))} className="px-2 py-1 bg-rose-500/20 text-rose-300 rounded font-black text-[10px]">हटाएं</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           {adminStudioTab === "FLASH" && (
             <div className="space-y-2.5 text-xs">
               <div className="flex flex-col sm:flex-row gap-2">
@@ -6534,8 +6590,5 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
         </div>
       )}
     </div>
-  
   );
 }
-
-      
