@@ -21,7 +21,8 @@ export interface JobAlertItem {
   customRows?: CustomFieldRow[];
   articleHeading?: string;
   details?: string;
-  applyLink?: string;
+  applyLink?: string; 
+  mockButtons?: { label: string; exam: string }[];
 }
 
 export interface ArticleAdsConfig {
@@ -94,9 +95,6 @@ async function syncAlertsAndAdsToCloud(updatedAlerts?: JobAlertItem[], updatedAd
     return false;
   }
 }
-
-
-
 export function JobAlertsFullPage({
   alerts,
   initialSelected,
@@ -106,8 +104,8 @@ export function JobAlertsFullPage({
 }: {
   alerts: JobAlertItem[];
   initialSelected: JobAlertItem | null;
-  onBack: () => void;
-  onStartMockTest: () => void;
+  onBack: () => void;  
+  onStartMockTest: (targetExam?: string) => void;
   onOpenPass?: () => void;
 }) {
   const [selected, setSelected] = useState<JobAlertItem | null>(initialSelected);
@@ -208,8 +206,6 @@ export function JobAlertsFullPage({
           </div>
         </div>
       </div>
-
- 
       <div className="max-w-5xl mx-auto p-3 sm:p-6 pb-24 space-y-5">
         {selected ? (
           <>
@@ -273,13 +269,27 @@ export function JobAlertsFullPage({
                       🔗 आधिकारिक लिंक खोलें ↗
                     </a>
                   )}
+                  
+                {Array.isArray(selected.mockButtons) && selected.mockButtons.length > 0 ? (
+                  selected.mockButtons.map((btn, bIdx) => (
+                    <button
+                      key={bIdx}
+                      type="button"
+                      onClick={() => onStartMockTest(btn.exam)}
+                      className="py-3 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-200 transition text-center"
+                    >
+                      📝 {btn.label || btn.exam} →
+                    </button>
+                  ))
+                ) : (
                   <button
                     type="button"
-                    onClick={onStartMockTest}
-                    className="py-3 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm text-center shadow-md transition"
+                    onClick={() => onStartMockTest(selected.title)}
+                    className="py-3 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-200 transition text-center"
                   >
                     📝 मॉक टेस्ट हल करें →
                   </button>
+                )}
                 </div>
               </div>
             </article>
@@ -453,7 +463,7 @@ export function JobAlertsAdminStudio({
   const [applyLink, setApplyLink] = useState<string>("");
   const [editId, setEditId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState<boolean>(false);
-
+  const [mockButtons, setMockButtons] = useState<{ label: string; exam: string }[]>([]);
   const [adsCfg, setAdsCfg] = useState<ArticleAdsConfig>(() => {
     try {
       const saved = typeof window !== "undefined" ? localStorage.getItem("cb_article_ads_v1") : null;
@@ -463,9 +473,7 @@ export function JobAlertsAdminStudio({
     }
   });
   const [savingAds, setSavingAds] = useState<boolean>(false);
-
   const currentCatList = region === "BIHAR" ? biharCats : centralCats;
-
   const handleAddCategory = () => {
     const newCat = prompt(`${region === "BIHAR" ? "Bihar" : "Central"} के लिए नई कैटेगरी का नाम लिखें:`);
     if (!newCat || !newCat.trim()) return;
@@ -506,6 +514,7 @@ export function JobAlertsAdminStudio({
     setArticleHeading("");
     setDetails("");
     setApplyLink("");
+    setApplyLink("");
   };
 
   const handleSaveAndSync = async () => {
@@ -525,7 +534,8 @@ export function JobAlertsAdminStudio({
       customRows: cleanedRows,
       articleHeading: articleHeading.trim(),
       details: details.trim(),
-      applyLink: applyLink.trim(),
+      applyLink: applyLink.trim(),      
+mockButtons: mockButtons.filter((b) => b.label.trim() || b.exam.trim()),
     };
     const nextList = editId
       ? (Array.isArray(alerts) ? alerts : []).map((x) => (x.id === editId ? itemObj : x))
@@ -671,7 +681,6 @@ export function JobAlertsAdminStudio({
           </div>
         ))}
       </div>
-
       <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
         <div className="font-bold text-amber-300">📰 संबंधित लेख लिखने का स्थान (Related Article & Full Info):</div>
         <input
@@ -687,12 +696,54 @@ export function JobAlertsAdminStudio({
           placeholder="यहाँ पूरा लेख लिखें या पेस्ट करें — कौन-कौन से पद हैं, विभागवार सीटें, आयु सीमा, परीक्षा पैटर्न और महत्वपूर्ण निर्देश..."
           className="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white leading-relaxed"
         />
+      </div>   
+      <div className="p-2.5 rounded-xl bg-slate-950 border border-indigo-500/40 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="font-bold text-indigo-300">📝 डायरेक्ट मॉक टेस्ट बटन (1, 2, 3, 4... जितने चाहें जोड़ें)</span>
+          <button
+            type="button"
+            onClick={() => setMockButtons([...mockButtons, { label: "", exam: "" }])}
+            className="px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-black text-[11px]"
+          >
+            + बटन जोड़ें
+          </button>
+        </div>
+        {mockButtons.map((btn, idx) => (
+          <div key={idx} className="flex items-center gap-1.5">
+            <input
+              value={btn.label}
+              onChange={(e) => {
+                const next = [...mockButtons];
+                next[idx] = { ...next[idx], label: e.target.value };
+                setMockButtons(next);
+              }}
+              placeholder="बटन नाम (जैसे: 72वीं BPSC मॉक टेस्ट)"
+              className="w-1/2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold"
+            />
+            <input
+              value={btn.exam}
+              onChange={(e) => {
+                const next = [...mockButtons];
+                next[idx] = { ...next[idx], exam: e.target.value };
+                setMockButtons(next);
+              }}
+              placeholder="परीक्षा/विषय नाम (जैसे: 72वीं BPSC CCE)"
+              className="flex-1 p-2 rounded-lg bg-slate-900 border border-slate-700 text-white"
+            />
+            <button
+              type="button"
+              onClick={() => setMockButtons(mockButtons.filter((_, i) => i !== idx))}
+              className="px-2 py-2 rounded-lg bg-rose-500/20 text-rose-300 font-black"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
       </div>
-
       <div className="p-2.5 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2">
         <div className="font-bold text-emerald-300">🔗 आधिकारिक लिंक (Official Website / Apply Link):</div>
         <div className="flex flex-col sm:flex-row gap-2">
-          <input
+          <input           
             value={applyLink}
             onChange={(e) => setApplyLink(e.target.value)}
             placeholder="यहाँ संबंधित परीक्षा का आधिकारिक लिंक पेस्ट करें (जैसे: https://bihar.gov.in)"
@@ -713,10 +764,8 @@ export function JobAlertsAdminStudio({
           )}
         </div>
       </div>
-
       <div className="p-3 rounded-2xl bg-slate-950 border-2 border-indigo-500/40 space-y-3">
         <div className="font-black text-amber-300 text-sm">📣 लेख के अंत में स्पेशल एड सेक्शन (बंद/चालू और डिलीट कंट्रोल सहित)</div>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/30 space-y-2">
             <div className="flex items-center justify-between gap-1">
