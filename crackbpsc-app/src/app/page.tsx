@@ -4756,7 +4756,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   </div>
 </footer>  
  </div>                
-              </>
+            
             )}          
         
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
@@ -6534,6 +6534,5 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
         </div>
       )}
     </div>
-  </div>
   );
 }
