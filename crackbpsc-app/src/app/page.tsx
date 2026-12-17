@@ -12,6 +12,7 @@ import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
 import { JobAlertsFullPage, JobAlertsAdminStudio } from "./JobAlertsStudio";
 import ProLeaderboardStudio from "./ProLeaderboardStudio";
+import { TestAttemptActionBar, AttemptAnalyticsModal } from "./AttemptAnalyticsStudio";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -3317,22 +3318,23 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                           </div>
 
                           {canAttempt ? (
-                            <button
-                              type="button"                                            
-                    onClick={() => {
-                      setSelSubExam(activeExamName);
-                      setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice Test");
-                      setQIdx(0);
-                      setQSec(0);
-                      setSubmitted(false);
-                      setDrillStep(4);
-                      setInExam(true);
-                      setBottomTab("HOME");
-                    }}
-                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
-                            >
-                              Attempt →
-                            </button>
+                            
+<TestAttemptActionBar
+  examName={activeExamName}
+  testTitle={t.title}
+  sectionTag={t.sectionTag}
+  onReattempt={() => {
+    setSelSubExam(activeExamName);
+    setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice");
+    setQIdx(0);
+    setQSec(0);
+    setSubmitted(false);
+    setDrillStep(4);
+    setInExam(true);
+    setBottomTab("HOME");
+  }}
+/>
+                          
                           ) : (
                             <div
                               title="यह टेस्ट CrackBPSC Pass सदस्यों के लिए है"
@@ -4864,6 +4866,10 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
 </footer>           
               </>
             )}
+            
+<AttemptAnalyticsModal />
+
+            
           </div>
         )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
