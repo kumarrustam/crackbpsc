@@ -334,8 +334,8 @@ export default function ProLeaderboardStudio({
       : "Attempted";
 
     const msg = isHi
-      ? `CRACK BPSC — आधिकारिक स्कोरकार्ड\nपरीक्षा: ${selSubExam}\nअभ्यर्थी: ${candName} (${candDist})\nप्राप्तांक: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nकुल रैंक: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} श्रेणी रैंक: #${catRankNum}\nस्थिति: ${statusText}`
-      : `CRACK BPSC — Official Scorecard\nExam: ${selSubExam}\nCandidate: ${candName} (${candDist})\nScore: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nOverall Rank: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} Category Rank: #${catRankNum}\nStatus: ${statusText}`;
+      ? `CRACK BPSC —  स्कोरकार्ड\nपरीक्षा: ${selSubExam}\nअभ्यर्थी: ${candName} (${candDist})\nप्राप्तांक: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nकुल रैंक: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} श्रेणी रैंक: #${catRankNum}\nस्थिति: ${statusText}`
+      : `CRACK BPSC — Scorecard\nExam: ${selSubExam}\nCandidate: ${candName} (${candDist})\nScore: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nOverall Rank: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} Category Rank: #${catRankNum}\nStatus: ${statusText}`;
 
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(msg).catch(() => {});
@@ -343,6 +343,7 @@ export default function ProLeaderboardStudio({
       setTimeout(() => setCopiedShare(false), 2500);
     }
   };
+
 
   return (
     <div className="space-y-4">
@@ -431,12 +432,12 @@ export default function ProLeaderboardStudio({
 
       {activeFullPage && (
         <div className="fixed inset-0 z-50 bg-white flex flex-col text-slate-900">
-          <div className="px-4 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2 shadow-xs">
+          <div className="px-4 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setActiveFullPage(null)}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-black text-xs shrink-0 transition"
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-black text-xs shrink-0"
               >
                 {isHi ? "← वापस" : "← Back"}
               </button>
@@ -459,21 +460,22 @@ export default function ProLeaderboardStudio({
             <button
               type="button"
               onClick={() => setShowRankCardModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shrink-0 transition"
+              className="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-black text-xs shrink-0"
             >
               {isHi ? "🪪 रैंक कार्ड" : "🪪 Rank Card"}
             </button>
           </div>
 
+      
           <div className="flex-1 overflow-y-auto p-4 max-w-2xl w-full mx-auto space-y-4">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               <button
                 type="button"
                 onClick={() => setActiveFullPage("OVERALL")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black border shrink-0 transition ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black border shrink-0 ${
                   activeFullPage === "OVERALL"
                     ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                    : "bg-white text-slate-700 border-slate-200"
                 }`}
               >
                 {`Overall (${rankedEntries.length})`}
@@ -485,10 +487,10 @@ export default function ProLeaderboardStudio({
                     key={c.code}
                     type="button"
                     onClick={() => setActiveFullPage(c.code)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-black border shrink-0 transition ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-black border shrink-0 ${
                       activeFullPage === c.code
                         ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        : "bg-white text-slate-700 border-slate-200"
                     }`}
                   >
                     {`${c.code} (${cnt})`}
@@ -500,6 +502,149 @@ export default function ProLeaderboardStudio({
             <div className="grid grid-cols-4 gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
               <div>
                 <div className="text-[10px] font-bold text-slate-500">{isHi ? "🏆 टॉपर" : "🏆 Topper"}</div>
+                <div className="text-xs font-black text-slate-900 mt-0.5">{pageTopperScore}</div>
+              </div>
+              <div className="border-l border-slate-200">
+                <div className="text-[10px] font-bold text-indigo-600">{isHi ? "⭐ आपका" : "⭐ Yours"}</div>
+                <div className="text-xs font-black text-indigo-700 mt-0.5">{Number(numScore.toFixed(2))}</div>
+              </div>
+              <div className="border-l border-slate-200">
+                <div className="text-[10px] font-bold text-slate-500">{isHi ? "📈 औसत" : "📈 Average"}</div>
+                <div className="text-xs font-black text-slate-900 mt-0.5">{pageAvgScore}</div>
+              </div>
+              <div className="border-l border-slate-200">
+                <div className="text-[10px] font-bold text-slate-500">{isHi ? "📉 न्यूनतम" : "📉 Lowest"}</div>
+                <div className="text-xs font-black text-slate-900 mt-0.5">{pageLowestScore}</div>
+              </div>
+            </div>
 
-                
-        
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={isHi ? "🔍 नाम या जिला खोजें..." : "🔍 Search candidate name or district..."}
+              className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900"
+            />
+
+            {topThree.length > 0 && (
+              <div className="space-y-2.5">
+                {topThree.map((st, idx) => {
+                  const rankPos = idx + 1;
+                  const podiumStyle =
+                    rankPos === 1
+                      ? "bg-amber-50/60 border-amber-300"
+                      : rankPos === 2
+                      ? "bg-slate-50 border-slate-300"
+                      : "bg-orange-50/50 border-orange-200";
+                  const badgeLabel = rankPos === 1 ? "👑 1st" : rankPos === 2 ? "🥈 2nd" : "🥉 3rd";
+                  const avatarRing =
+                    rankPos === 1
+                      ? "border-amber-400 bg-amber-100 text-amber-900"
+                      : rankPos === 2
+                      ? "border-slate-400 bg-slate-200 text-slate-800"
+                      : "border-orange-300 bg-orange-100 text-orange-900";
+
+                  return (
+                    <div
+                      key={st.id}
+                      className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${podiumStyle}`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <AvatarBadge
+                          name={st.displayName}
+                          photo={st.photo}
+                          sizeClass={rankPos === 1 ? "w-12 h-12 text-sm" : "w-10 h-10 text-xs"}
+                          ringClass={avatarRing}
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-black text-slate-900">
+                              {badgeLabel}
+                            </span>
+                            <span className="text-sm font-black text-slate-900 truncate">{st.displayName}</span>
+                            {st.isCurrentUser && (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black">
+                                {isHi ? "⭐ आप" : "⭐ You"}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] font-semibold text-slate-600">
+                            <span>📍 {st.displayDistrict}</span>
+                            <span>•</span>
+                            <span className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800">
+                              {st.cat}
+                            </span>
+                            {st.isUrFight ? (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-black">
+                                🔥 UR Fight
+                              </span>
+                            ) : st.isQualified ? (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                                ✅ Qualified
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-sm font-black text-slate-900">
+                          {st.score} {isHi ? "अंक" : "Marks"}
+                        </div>
+                        <div className="text-[11px] font-bold text-slate-500">{st.accuracy}% Acc</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {restEntries.length > 0 && (
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-white overflow-hidden">
+                {restEntries.map((st, rIdx) => {
+                  const rankNum = rIdx + 4;
+                  return (
+                    <div
+                      key={st.id}
+                      className={`p-3 flex items-center justify-between gap-2.5 ${
+                        st.isCurrentUser ? "bg-indigo-50/70" : "hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 text-center text-xs font-black text-slate-700 shrink-0">
+                          #{rankNum}
+                        </div>
+                        <AvatarBadge name={st.displayName} photo={st.photo} sizeClass="w-9 h-9 text-xs" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs font-black text-slate-900 truncate">{st.displayName}</span>
+                            {st.isCurrentUser && (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black">
+                                {isHi ? "⭐ आप" : "⭐ You"}
+                              </span>
+                            )}
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[9px] font-extrabold">
+                              {st.cat}
+                            </span>
+                            {st.isUrFight ? (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300 text-[9px] font-black">
+                                🔥 UR Fight
+                              </span>
+                            ) : st.isQualified ? (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold">
+                                ✅ Own Cat
+                              </span>
+                            ) : (
+                              <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold">
+                                {isHi ? `-${st.gap} पीछे` : `-${st.gap} behind`}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-500 font-semibold mt-0.5 truncate">
+                            📍 {st.displayDistrict} • Overall #{st.overallRank} • {st.cat} #{st.catRank}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs font-black text-slate-900">
+
+                          
