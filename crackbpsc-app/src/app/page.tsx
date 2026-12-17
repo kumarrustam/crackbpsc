@@ -1672,6 +1672,43 @@ const q: any = activeList[safeIdx] || enhancedPool[0] || biharDemo10[0];
           setMistakesList((prev: any[]) => [...wrongItems, ...(Array.isArray(prev) ? prev : [])]);
         }
       } catch {}
+      
+try {
+  let rCnt = 0;
+  let wCnt = 0;
+  const qList = Array.isArray(activeList) ? activeList : [];
+  const attemptedPayload = qList.map((item: any, idx: number) => {
+    const pick = ans[idx];
+    const isAnswered = pick !== undefined && pick !== null;
+    const isRight = isAnswered && pick === item.correct;
+    if (isRight) rCnt++;
+    else if (isAnswered) wCnt++;
+    return {
+      id: item.id || `${selSubExam}_${selSection}_${idx}`,
+      isCorrect: isRight,
+      userAnswer: pick,
+    };
+  });
+  const activeTestTitle = sessionStorage.getItem("cb_active_test_title") || selSection || "Practice";
+  syncAttemptToAll(
+    {
+      examId: selSubExam,
+      title: activeTestTitle,
+      subject: selSection,
+      score: rCnt,
+      rightCnt: rCnt,
+      wrongCnt: wCnt,
+      totalQ: qList.length,
+      timeTakenSec: qSec,
+      ans: { ...ans },
+      activeList: qList,
+      ts: Date.now(),
+    },
+    attemptedPayload
+  );
+  setSyncTick((x) => x + 1);
+} catch {}
+
       setShowConfetti(true);
       setSubmitted(true);
       setTimeout(() => setShowConfetti(false), 3800);
@@ -3326,6 +3363,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
     (vt: any) => vt.examId === activeExamName && (vt.title === t.title || vt.subject === t.title)
   );
   const startNow = () => {
+try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
     setSelSubExam(activeExamName);
     setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice");
     setQIdx(0);
@@ -3360,7 +3398,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
         onClick={() => setAnalyticsTarget({ testTitle: t.title, examName: activeExamName, sectionTag: t.sectionTag })}
         className="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-sm transition active:scale-95"
       >
-        📊 View Result ({prevRuns.length})
+        📊 View Result
       </button>
     </div>
   );
