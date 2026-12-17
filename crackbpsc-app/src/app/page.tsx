@@ -12,7 +12,7 @@ import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
 import { JobAlertsFullPage, JobAlertsAdminStudio } from "./JobAlertsStudio";
 import ProLeaderboardStudio from "./ProLeaderboardStudio";
-import { TestAttemptActionBar, AttemptAnalyticsModal } from "./AttemptAnalyticsStudio";
+import AttemptAnalyticsStudio, { AttemptSnapshot } from "./AttemptAnalyticsStudio";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -120,6 +120,7 @@ export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 const [syncTick, setSyncTick] = useState(0);
+const [analyticsTarget, setAnalyticsTarget] = useState<{ testTitle: string; examName: string; sectionTag: string } | null>(null);
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
@@ -3319,11 +3320,12 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
 
                           {canAttempt ? (
                             
-<TestAttemptActionBar
-  examName={activeExamName}
-  testTitle={t.title}
-  sectionTag={t.sectionTag}
-  onReattempt={() => {
+
+{(() => {
+  const prevRuns = (getVault()?.tests || []).filter(
+    (vt: any) => vt.examId === activeExamName && (vt.title === t.title || vt.subject === t.title)
+  );
+  const startNow = () => {
     setSelSubExam(activeExamName);
     setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice");
     setQIdx(0);
@@ -3332,8 +3334,37 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
     setDrillStep(4);
     setInExam(true);
     setBottomTab("HOME");
-  }}
-/>
+  };
+  if (prevRuns.length === 0) {
+    return (
+      <button
+        type="button"
+        onClick={startNow}
+        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition active:scale-95 shrink-0"
+      >
+        Attempt →
+      </button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-1.5 shrink-0">
+      <button
+        type="button"
+        onClick={startNow}
+        className="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition active:scale-95"
+      >
+        ↻ Re-attempt
+      </button>
+      <button
+        type="button"
+        onClick={() => setAnalyticsTarget({ testTitle: t.title, examName: activeExamName, sectionTag: t.sectionTag })}
+        className="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-sm transition active:scale-95"
+      >
+        📊 View Result ({prevRuns.length})
+      </button>
+    </div>
+  );
+})()}
                           
                           ) : (
                             <div
@@ -4867,9 +4898,62 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
               </>
             )}
             
-<AttemptAnalyticsModal />
 
-            
+{analyticsTarget && (() => {
+  const matchingRuns: AttemptSnapshot[] = (getVault()?.tests || [])
+    .filter((vt: any) => vt.examId === analyticsTarget.examName && (vt.title === analyticsTarget.testTitle || vt.subject === analyticsTarget.testTitle))
+    .slice()
+    .reverse()
+    .map((vt: any, idx: number) => {
+      const totalQ = Number(vt.totalQ || vt.total || 10);
+      const rightCnt = Number(vt.rightCnt ?? vt.correct ?? 0);
+      const wrongCnt = Number(vt.wrongCnt ?? vt.wrong ?? 0);
+      const skippedCnt = Math.max(0, totalQ - rightCnt - wrongCnt);
+      return {
+        attemptNum: idx + 1,
+        score: Number(vt.score ?? rightCnt),
+        rightCnt,
+        wrongCnt,
+        skippedCnt,
+        totalQ,
+        accuracy: totalQ > 0 ? Math.round((rightCnt / totalQ) * 100) : 0,
+        timeTakenSec: Number(vt.timeTakenSec || 0),
+        ans: vt.ans || {},
+        activeList: vt.activeList || [],
+        ts: Number(vt.ts || Date.now()),
+      };
+    });
+  return (
+    <AttemptAnalyticsStudio
+      testTitle={analyticsTarget.testTitle}
+      examName={analyticsTarget.examName}
+      runs={matchingRuns}
+      onClose={() => setAnalyticsTarget(null)}
+      onOpenFullResult={(run) => {
+        setAnalyticsTarget(null);
+        setSelSubExam(analyticsTarget.examName);
+        setSelSection(analyticsTarget.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice");
+        if (run.ans) setAns(run.ans);
+        setSubmitted(true);
+        setDrillStep(4);
+        setInExam(true);
+        setBottomTab("HOME");
+      }}
+      onPracticeWeakSubject={(subjectName, examName) => {
+        setAnalyticsTarget(null);
+        setSelSubExam(examName || analyticsTarget.examName);
+        setSelSection(subjectName);
+        setQIdx(0);
+        setQSec(0);
+        setSubmitted(false);
+        setDrillStep(4);
+        setInExam(true);
+        setBottomTab("HOME");
+      }}
+    />
+  );
+})()}
+                      
           </div>
         )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
