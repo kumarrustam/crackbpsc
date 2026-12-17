@@ -5305,7 +5305,41 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
             </div>
           )}          
 {adminStudioTab === "ALERTS" && (
-  <JobAlertsAdminStudio alerts={jobAlerts} setAlerts={setJobAlerts} />
+  <div className="space-y-3">
+    <div className="p-3 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2">
+      <div>
+        <div className="text-xs font-black text-white">📢 Jobs Notification सेक्शन (छात्रों को दिखाएं / छिपाएं)</div>
+        <div className="text-[11px] text-slate-400">
+          {jobAlertsEnabled ? "अभी चालू (ON) है — सभी छात्रों को दिख रहा है" : "अभी बंद (OFF) है — छात्रों की स्क्रीन से छिपा हुआ है"}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={async () => {
+          const nextVal = !jobAlertsEnabled;
+          setJobAlertsEnabled(nextVal);
+          await fetch(`${SB_URL}/rest/v1/app_global_config?on_conflict=key`, {
+            method: "POST",
+            headers: {
+              apikey: SB_KEY,
+              Authorization: `Bearer ${SB_KEY}`,
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates",
+            },
+            body: JSON.stringify({ key: "job_alerts_enabled", value: nextVal }),
+          }).catch(() => {});
+        }}
+        className={`px-4 py-2 rounded-xl font-black text-xs transition ${
+          jobAlertsEnabled
+            ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+            : "bg-rose-500 text-white hover:bg-rose-400"
+        }`}
+      >
+        {jobAlertsEnabled ? "✅ ON (चालू)" : "🚫 OFF (बंद)"}
+      </button>
+    </div>
+    <JobAlertsAdminStudio alerts={jobAlerts} setAlerts={setJobAlerts} />
+  </div>
 )}
           {adminStudioTab === "FLASH" && (
             <div className="space-y-2.5 text-xs">
