@@ -597,7 +597,6 @@ export default function ProLeaderboardStudio({
                 })}
               </div>
             )}
-
             {restEntries.length > 0 && (
               <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-white overflow-hidden">
                 {restEntries.map((st, rIdx) => {
@@ -646,5 +645,124 @@ export default function ProLeaderboardStudio({
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-xs font-black text-slate-900">
+                          {st.score} {isHi ? "अंक" : "Marks"}
+                        </div>
+                        <div className="text-[10px] font-bold text-slate-500">{st.accuracy}% Acc</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
-                          
+            {pageEntries.length === 0 && (
+              <div className="p-6 text-center text-xs font-bold text-slate-500 border border-slate-200 rounded-2xl bg-white">
+                {isHi ? "कोई अभ्यर्थी नहीं मिला।" : "No candidates found."}
+              </div>
+            )}
+          </div>
+
+          {myRankedEntry && (
+            <div className="px-4 py-3 border-t-2 border-slate-900 bg-white flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <AvatarBadge
+                  name={myRankedEntry.displayName}
+                  photo={myRankedEntry.photo}
+                  sizeClass="w-9 h-9 text-xs"
+                  ringClass="border-slate-900 bg-slate-900 text-white"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-slate-900 truncate">
+                    {isHi ? `⭐ आपकी रैंक #${myRankedEntry.overallRank}` : `⭐ Your Rank #${myRankedEntry.overallRank}`} • {myRankedEntry.displayName}
+                  </div>
+                  <div className="text-[10px] font-semibold text-slate-600 truncate">
+                    📍 {myRankedEntry.displayDistrict} • {myRankedEntry.cat} #{myRankedEntry.catRank}
+                    {myRankedEntry.isUrFight ? " • 🔥 UR Fight" : ""}
+                  </div>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-sm font-black text-slate-900">{myRankedEntry.score} / {maxTotalMarks}</div>
+                <div className="text-[10px] font-bold text-slate-600">{myRankedEntry.accuracy}% Acc</div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {showRankCardModal && myRankedEntry && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden text-slate-900">
+            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-black uppercase text-slate-500">CRACK BPSC • OFFICIAL SCORECARD</div>
+                <div className="text-sm font-black text-slate-900">{selSubExam}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRankCardModal(false)}
+                className="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-700 font-black text-xs"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-5 space-y-4 bg-white">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <AvatarBadge name={myRankedEntry.displayName} photo={myRankedEntry.photo} sizeClass="w-12 h-12 text-sm" />
+                  <div className="min-w-0">
+                    <div className="text-base font-black text-slate-900 truncate">{myRankedEntry.displayName}</div>
+                    <div className="text-xs font-semibold text-slate-500">📍 {myRankedEntry.displayDistrict}</div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-black">{myRankedEntry.cat}</span>
+                  <div className="mt-1 text-[11px] font-black text-amber-700">
+                    {myRankedEntry.isUrFight ? "🔥 UR Fight" : myRankedEntry.isQualified ? "✅ Qualified" : `-${myRankedEntry.gap}`}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-[10px] font-bold text-slate-500">{isHi ? "प्राप्तांक" : "Score"}</div>
+                  <div className="text-lg font-black">{myRankedEntry.score} / {maxTotalMarks}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-[10px] font-bold text-slate-500">Overall Rank</div>
+                  <div className="text-lg font-black">#{myRankedEntry.overallRank} / {rankedEntries.length}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-[10px] font-bold text-slate-500">{`${myRankedEntry.cat} Rank`}</div>
+                  <div className="text-lg font-black">#{myRankedEntry.catRank}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-[10px] font-bold text-slate-500">{isHi ? "सटीकता" : "Accuracy"}</div>
+                  <div className="text-lg font-black">{myRankedEntry.accuracy}%</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleShareRank}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-black text-xs"
+                >
+                  {copiedShare ? (isHi ? "✅ कॉपी हो गया!" : "✅ Copied!") : isHi ? "📋 शेयर / कॉपी करें" : "📋 Copy / Share"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-4 py-2.5 rounded-xl bg-white text-slate-900 border border-slate-300 font-black text-xs"
+                >
+                  🖨️ PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+          
