@@ -7,7 +7,7 @@ const DEFAULT_ACHIEVERS: AchieverItem[] = [
   { name: "Jayant Kumar", post: "Selected • BPSC CCE", bgClass: "bg-emerald-50 border-emerald-200 text-emerald-700" },
   { name: "Triloki Kumar", post: "Selected • BPSC TRE", bgClass: "bg-sky-50 border-sky-200 text-[#0084FF]" },
   { name: "Kamlesh Kumar", post: "Selected • BSSC CGL", bgClass: "bg-amber-50 border-amber-200 text-amber-700" },
-  { name: "Kumar Rustom", post: "Topper • Bihar PCS", bgClass: "bg-purple-50 border-purple-200 text-purple-700" }
+  { name: "Kumar Rustam", post: "Topper • Bihar PCS", bgClass: "bg-purple-50 border-purple-200 text-purple-700" }
 ];
 
 export function TestAnalysisExtras({ maxTestMarks, achievers }: { maxTestMarks: number; achievers?: AchieverItem[] }) {
