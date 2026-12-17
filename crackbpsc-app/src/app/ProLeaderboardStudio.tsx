@@ -150,35 +150,49 @@ export default function ProLeaderboardStudio({
   const isCatEnabled =
     typeof window !== "undefined" ? localStorage.getItem("cb_admin_cat_mode") !== "OFF" : true;
 
+  const authProfile = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem("crackbpsc_student_profile");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const studentNames = useMemo(() => {
     if (typeof window === "undefined") return { en: "Candidate", hi: "अभ्यर्थी" };
     const raw =
+      authProfile?.name ||
       localStorage.getItem("cb_user_name") ||
       localStorage.getItem("username") ||
       localStorage.getItem("cb_student_name") ||
       "";
     return resolveNames(raw, 0);
-  }, []);
+  }, [authProfile]);
 
   const studentDistricts = useMemo(() => {
     if (typeof window === "undefined") return { en: "Patna", hi: "पटना" };
     const raw =
+      authProfile?.district ||
       localStorage.getItem("cb_user_district") ||
       localStorage.getItem("cb_district") ||
       "";
     return resolveDistrict(raw, 0);
-  }, []);
+  }, [authProfile]);
 
   const studentPhoto = useMemo(() => {
     if (typeof window === "undefined") return "";
     return (
+      authProfile?.photo ||
+      authProfile?.avatar ||
       localStorage.getItem("cb_user_photo") ||
       localStorage.getItem("cb_profile_photo") ||
       localStorage.getItem("userPhoto") ||
       ""
     );
-  }, []);
-
+  }, [authProfile]);
+  
   const currentAccuracy = useMemo(() => {
     if (attemptedCount <= 0) return 0;
     const right = correctCount > 0 ? correctCount : Math.max(0, Math.round(numScore));
