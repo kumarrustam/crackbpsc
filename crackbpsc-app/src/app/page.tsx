@@ -376,18 +376,42 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     return ["72वीं BPSC CCE"];
   });
 
+  
+  const [activeResumeId, setActiveResumeId] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    try { return sessionStorage.getItem("cb_active_resume_id") || ""; } catch { return ""; }
+  });
+
   useEffect(() => {
-    if (!inExam || !Array.isArray(activeList) || activeList.length === 0) return;
-    const answeredCount = Object.keys(ans || {}).length;
-    const testKey = `${selSubExam || "Mock Test"}__${activeList[0]?.id || activeList.length}`;
-    if (submitted) {
-      setPausedTestsList((prev) => prev.filter((t) => t.id !== testKey));
+    if (!inExam) {
+      if (activeResumeId) {
+        setActiveResumeId("");
+        try { sessionStorage.removeItem("cb_active_resume_id"); } catch {}
+      }
       return;
     }
+    if (!Array.isArray(activeList) || activeList.length === 0) return;
+
+    let currentId = activeResumeId;
+    if (!currentId) {
+      currentId = `test_${Date.now()}`;
+      setActiveResumeId(currentId);
+      try { sessionStorage.setItem("cb_active_resume_id", currentId); } catch {}
+    }
+
+    if (submitted) {
+      setPausedTestsList((prev) => prev.filter((t) => t.id !== currentId));
+      return;
+    }
+
+    const answeredCount = Object.keys(ans || {}).length;
     if (answeredCount > 0 || qIdx > 0) {
+      const seriesLabel = activeSeriesKey
+        ? activeSeriesKey.replace(/__/g, " • ")
+        : `${selSection || "Test Series"} #${targetSeriesNum || 1}`;
       const entry = {
-        id: testKey,
-        title: `${selSubExam || "BPSC"} — ${activeList[0]?.sub || "Practice Set"}`,
+        id: currentId,
+        title: `${selSubExam || "BPSC"} — ${seriesLabel}`,
         exam: selSubExam || "72वीं BPSC CCE",
         currentQ: qIdx + 1,
         qIdx,
@@ -397,9 +421,10 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
         activeList,
         updatedAt: Date.now(),
       };
-      setPausedTestsList((prev) => [entry, ...prev.filter((t) => t.id !== testKey)].slice(0, 100));
+      setPausedTestsList((prev) => [entry, ...prev.filter((t) => t.id !== currentId)].slice(0, 100));
     }
-  }, [inExam, qIdx, ans, submitted, activeList, selSubExam]);
+  }, [inExam, qIdx, ans, submitted, activeList, selSubExam, selSection, activeSeriesKey, targetSeriesNum, activeResumeId]);
+
 
   
   useEffect(() => {
@@ -4308,62 +4333,64 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); }} className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shrink-0 transition active:scale-95">Join Free ➔</button>
                 </div>
                                
-            {pausedTestsList.length > 0 && (
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50 border border-pink-200/90 shadow-sm space-y-2.5">
-                <div className="flex items-center justify-between px-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                    <span className="text-xs font-black text-rose-900">
-                      ⏸️ अधूरे टेस्ट जारी रखें ({pausedTestsList.length})
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-bold text-pink-600 bg-white/80 px-2 py-0.5 rounded-full border border-pink-200">
-                    बाएं-दाएं स्क्रॉल करें →
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5 overflow-x-auto pb-1 snap-x">
-                  {pausedTestsList.map((pt) => (
-                    <div
-                      key={pt.id}
-                      className="min-w-[235px] max-w-[255px] shrink-0 snap-start p-3 rounded-2xl bg-white/95 hover:bg-white border border-pink-200 shadow-sm space-y-2 transition"
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="px-2 py-0.5 bg-pink-100 text-rose-800 border border-pink-200 rounded-md text-[9px] font-black uppercase">
-                          PAUSE • {pt.answeredCount}/{pt.totalQ} हल
-                        </span>
-                        <span className="text-[10px] text-rose-700 font-extrabold">
-                          प्रश्न #{pt.currentQ}
-                        </span>
-                      </div>
-                      <div className="font-black text-xs text-slate-900 truncate">{pt.title}</div>
-                      <div className="w-full h-1.5 bg-pink-100 rounded-full overflow-hidden">
-                        <div
-                          style={{ width: `${Math.min(100, Math.round((pt.answeredCount / Math.max(1, pt.totalQ)) * 100))}%` }}
-                          className="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full"
-                        />
-                      </div>
-                      <div className="flex items-center justify-end pt-0.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (pt.exam) setSelSubExam(pt.exam);
-                            if (Array.isArray(pt.activeList) && pt.activeList.length > 0) setActiveList(pt.activeList);
-                            setAns(pt.ans || {});
-                            setQIdx(pt.qIdx || 0);
-                            setSubmitted(false);
-                            setInExam(true);
-                          }}
-                          className="w-full py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-[11px] shadow-sm shadow-pink-200 transition text-center"
-                        >
-                          ▶ जारी रखें (Resume Test)
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-                                        
+            
+         {pausedTestsList.length > 0 && (
+           <div className="p-3 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50 border border-pink-200/90 shadow-sm space-y-2.5">
+             <div className="flex items-center justify-between px-0.5">
+               <div className="flex items-center gap-1.5">
+                 <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                 <span className="text-xs font-black text-rose-900">
+                   ⏸️ अधूरे टेस्ट जारी रखें ({pausedTestsList.length})
+                 </span>
+               </div>
+             </div>
+             <div className="flex items-center gap-2.5 overflow-x-auto pb-1 snap-x">
+               {pausedTestsList.map((pt) => (
+                 <div
+                   key={pt.id}
+                   className="min-w-[235px] max-w-[255px] shrink-0 snap-start p-3 rounded-2xl bg-white/95 hover:bg-white border border-pink-200 shadow-sm space-y-2 transition"
+                 >
+                   <div className="flex items-center justify-between gap-1">
+                     <span className="px-2 py-0.5 bg-pink-100 text-rose-800 border border-pink-200 rounded-md text-[9px] font-black uppercase">
+                       PAUSE • {pt.answeredCount}/{pt.totalQ} हल
+                     </span>
+                     <span className="text-[10px] text-rose-700 font-extrabold">
+                       प्रश्न #{pt.currentQ}
+                     </span>
+                   </div>
+                   <div className="font-black text-xs text-slate-900 truncate">{pt.title}</div>
+                   <div className="w-full h-1.5 bg-pink-100 rounded-full overflow-hidden">
+                     <div
+                       style={{ width: `${Math.min(100, Math.round((pt.answeredCount / Math.max(1, pt.totalQ)) * 100))}%` }}
+                       className="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full"
+                     />
+                   </div>
+                   <div className="flex items-center justify-end pt-0.5">
+                     <button
+                       type="button"
+                       onClick={() => {
+                         setActiveResumeId(pt.id);
+                         try { sessionStorage.setItem("cb_active_resume_id", pt.id); } catch {}
+                         if (pt.exam) setSelSubExam(pt.exam);
+                         if (Array.isArray(pt.activeList) && pt.activeList.length > 0) setActiveList(pt.activeList);
+                         setAns(pt.ans || {});
+                         setQIdx(pt.qIdx || 0);
+                         setSubmitted(false);
+                         setInExam(true);
+                       }}
+                       className="w-full py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-[11px] shadow-sm shadow-pink-200 transition text-center"
+                     >
+                       ▶ जारी रखें (Resume Test)
+                     </button>
+                   </div>
+                 </div>
+               ))}
+             </div>
+           </div>
+         )}
+
+
+                      
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
           {[
             {
