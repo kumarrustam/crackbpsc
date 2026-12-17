@@ -300,7 +300,7 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
         sessionStorage.removeItem("cb_activeList");
       }
     } catch {}
-
+  }, [inExam, qIdx, ans, submitted, activeList]);
   useEffect(() => {
     if (!inExam || !Array.isArray(activeList) || activeList.length === 0) return;
     const answeredCount = Object.keys(ans || {}).length;
