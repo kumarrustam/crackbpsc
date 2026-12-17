@@ -300,7 +300,33 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
         sessionStorage.removeItem("cb_activeList");
       }
     } catch {}
-  }, [inExam, qIdx, ans, submitted, activeList]);
+
+  useEffect(() => {
+    if (!inExam || !Array.isArray(activeList) || activeList.length === 0) return;
+    const answeredCount = Object.keys(ans || {}).length;
+    const testKey = `${selSubExam || "Mock Test"}__${activeList[0]?.id || activeList.length}`;
+    if (submitted) {
+      setPausedTestsList((prev) => prev.filter((t) => t.id !== testKey));
+      return;
+    }
+    if (answeredCount > 0 || qIdx > 0) {
+      const entry = {
+        id: testKey,
+        title: `${selSubExam || "BPSC"} — ${activeList[0]?.sub || "Practice Set"}`,
+        exam: selSubExam || "72वीं BPSC CCE",
+        currentQ: qIdx + 1,
+        qIdx,
+        totalQ: activeList.length,
+        answeredCount,
+        ans,
+        activeList,
+        updatedAt: Date.now(),
+      };
+      setPausedTestsList((prev) => [entry, ...prev.filter((t) => t.id !== testKey)].slice(0, 100));
+    }
+  }, [inExam, qIdx, ans, submitted, activeList, selSubExam]);
+
+
   const [showBms, setShowBms] = useState<boolean>(false);
   const [catOrder, setCatOrder] = useState<string[]>([]);
   const [hiddenCats, setHiddenCats] = useState<string[]>([]);
@@ -583,8 +609,20 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   const [streakDays, setStreakDays] = useState<number>(5);
   const [customSub, setCustomSub] = useState<string>("Bihar Special");
   const [customCount, setCustomCount] = useState<number>(10);
-  const [revTab, setRevTab] = useState<string>("MISTAKES");
-  const [pausedTest, setPausedTest] = useState<any>({ title: "72वीं BPSC CCE — Full Length Mock #1", section: "Practice Test", currentQ: 42, totalQ: 150, timeLeft: "84 Min" });
+  const [revTab, setRevTab] = useState<string>("MISTAKES");  
+  const [pausedTest, setPausedTest] = useState<any>(null);
+  const [pausedTestsList, setPausedTestsList] = useState<any[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem("cb_paused_tests_list");
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try { localStorage.setItem("cb_paused_tests_list", JSON.stringify(pausedTestsList)); } catch {}
+  }, [pausedTestsList]);
+
   const [liveTicker, setLiveTicker] = useState<any>({ badge: "LIVE NOW", title: "72वीं BPSC All-India Maha-Mock #1", meta: "150 Qs • 120 Min" });
   const [jobAlerts, setJobAlerts] = useState<any[]>([
     { id: "ja1", tag: "NEW", title: "72वीं BPSC CCE प्रारंभिक परीक्षा कैलेंडर व संभावित रिक्तियां जारी", date: "आज" },
@@ -4268,26 +4306,61 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); }} className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shrink-0 transition active:scale-95">Join Free ➔</button>
                 </div>
-
-                {pausedTest && (
-                  <div className="p-3 bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 text-white rounded-2xl border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
-                    <div className="space-y-1 flex-1 min-w-0">
-                      <div className="flex items-center gap-2 text-[10px] font-black">
-                        <span className="px-2 py-0.5 bg-amber-400 text-slate-950 rounded uppercase tracking-wider">⏸ RESUME TEST</span>
-                        <span className="text-amber-300">प्रश्न {pausedTest.currentQ} / {pausedTest.totalQ} पर रुका हुआ • शेष: {pausedTest.timeLeft}</span>
+                
+            {pausedTestsList.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-black text-amber-400">⏸️ अधूरे टेस्ट जारी रखें ({pausedTestsList.length})</span>
+                  <span className="text-[10px] text-slate-400">बाएं-दाएं स्क्रॉल करें →</span>
+                </div>
+                <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 snap-x">
+                  {pausedTestsList.map((pt) => (
+                    <div
+                      key={pt.id}
+                      className="min-w-[235px] max-w-[250px] shrink-0 snap-start p-3 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-amber-500/40 space-y-2 shadow-sm"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="px-2 py-0.5 bg-amber-400 text-slate-950 rounded text-[9px] font-black uppercase">
+                          PAUSE • {pt.answeredCount}/{pt.totalQ} हल
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setPausedTestsList((prev) => prev.filter((item) => item.id !== pt.id))}
+                          title="हटाएं"
+                          className="text-slate-400 hover:text-rose-400 text-xs font-black px-1"
+                        >
+                          ✕
+                        </button>
                       </div>
-                      <div className="font-black text-xs sm:text-sm text-white truncate">{pausedTest.title}</div>
-                      <div className="w-full max-w-xs h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div style={{ width: Math.round((pausedTest.currentQ / pausedTest.totalQ) * 100) + "%" }} className="h-full bg-amber-400 rounded-full" />
+                      <div className="font-black text-xs text-white truncate">{pt.title}</div>
+                      <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${Math.min(100, Math.round((pt.answeredCount / Math.max(1, pt.totalQ)) * 100))}%` }}
+                          className="h-full bg-amber-400 rounded-full"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between pt-0.5">
+                        <span className="text-[10px] text-amber-300 font-bold">प्रश्न #{pt.currentQ} पर रुके</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (pt.exam) setSelSubExam(pt.exam);
+                            if (Array.isArray(pt.activeList) && pt.activeList.length > 0) setActiveList(pt.activeList);
+                            setAns(pt.ans || {});
+                            setQIdx(pt.qIdx || 0);
+                            setSubmitted(false);
+                            setInExam(true);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] transition"
+                        >
+                          ▶ जारी रखें
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onClick={() => { setSelSection(pausedTest.section || "Practice Test"); setDrillStep(3); }} className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs transition active:scale-95">▶ Resume (Q.{pausedTest.currentQ})</button>
-                      <button type="button" onClick={() => setPausedTest(null)} title="हटाएं" className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white font-black text-xs flex items-center justify-center">✕</button>
-                    </div>
-                  </div>
-                )}
-
+                  ))}
+                </div>
+              </div>
+            )}
                 
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
           {[
