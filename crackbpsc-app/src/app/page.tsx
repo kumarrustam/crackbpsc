@@ -701,7 +701,20 @@ const isExamHidden = (name: string) => {
 const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
 const [authModalOpen, setAuthModalOpen] = useState(false);
 const [showJobAlertsPage, setShowJobAlertsPage] = useState(false);
-const [selectedJobAlert, setSelectedJobAlert] = useState<any | null>(null);
+const [selectedJobAlert, setSelectedJobAlert] = useState<any | null>(null);  
+const [jobAlertsEnabled, setJobAlertsEnabled] = useState<boolean>(true);
+useEffect(() => {
+  fetch(`${SB_URL}/rest/v1/app_global_config?key=eq.job_alerts_enabled&select=value`, {
+    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+  })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => {
+      if (Array.isArray(rows) && rows[0] && typeof rows[0].value === "boolean") {
+        setJobAlertsEnabled(rows[0].value);
+      }
+    })
+    .catch(() => {});
+}, []);
   const [weakChapterId, setWeakChapterId] = useState<string>("ch_sangam");
   const [weakLang, setWeakLang] = useState<"HI" | "EN">("HI");
   const [weakQIdx, setWeakQIdx] = useState<number>(0);
