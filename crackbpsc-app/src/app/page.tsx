@@ -169,11 +169,23 @@ const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TE
   const [adDayCount, setAdDayCount] = useState(7);
   const [isUnlimited, setIsUnlimited] = useState(false);
   const [popupOpen, setPopupOpen] = useState(true);
-  const [adHideToday, setAdHideToday] = useState(false);
-  const [inExam, setInExam] = useState(false);
-  const [qIdx, setQIdx] = useState(0);
-  const [ans, setAns] = useState<Record<number, number>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [adHideToday, setAdHideToday] = useState(false); 
+  const [inExam, setInExam] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try { return sessionStorage.getItem("cb_inExam") === "1"; } catch { return false; }
+  });
+  const [qIdx, setQIdx] = useState<number>(() => {
+    if (typeof window === "undefined") return 0;
+    try { return Number(sessionStorage.getItem("cb_qIdx") || "0") || 0; } catch { return 0; }
+  });
+  const [ans, setAns] = useState<Record<number, number>>(() => {
+    if (typeof window === "undefined") return {};
+    try { const s = sessionStorage.getItem("cb_ans"); return s ? JSON.parse(s) : {}; } catch { return {}; }
+  });
+  const [submitted, setSubmitted] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try { return sessionStorage.getItem("cb_submitted") === "1"; } catch { return false; }
+  });
     const [questions, setQuestions] = useState<any[]>([
     { id: 1, subject: "बिहार इतिहास", text: "चंपारण सत्याग्रह (1917) में गांधीजी को बिहार किसने बुलाया था?", opts: ["राजकुमार शुक्ल", "राजेंद्र प्रसाद", "मजहरुल हक", "जयप्रकाश नारायण"], correct: 0, exp: "1917 में राजकुमार शुक्ल के आग्रह पर गांधीजी चंपारण आए थे।" },
     { id: 2, subject: "बिहार भूगोल", text: "बिहार का शोक किस नदी को कहा जाता है?", opts: ["कोसी", "गंगा", "सोन", "गंडक"], correct: 0, exp: "मार्ग बदलने और बाढ़ के कारण कोसी को बिहार का शोक कहा जाता है।" }
@@ -263,8 +275,32 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
   });
   const [markedQs, setMarkedQs] = useState<number[]>([]);
   const [bookmarkedQs, setBookmarkedQs] = useState<number[]>([]);
-  const [savedBms, setSavedBms] = useState<any[]>([]);
-  const [activeList, setActiveList] = useState<any[]>(questions);
+  const [savedBms, setSavedBms] = useState<any[]>([]); 
+  const [activeList, setActiveList] = useState<any[]>(() => {
+    if (typeof window === "undefined") return questions;
+    try {
+      const s = sessionStorage.getItem("cb_activeList");
+      if (s) {
+        const parsed = JSON.parse(s);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return questions;
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      sessionStorage.setItem("cb_inExam", inExam ? "1" : "0");
+      sessionStorage.setItem("cb_qIdx", String(qIdx));
+      sessionStorage.setItem("cb_ans", JSON.stringify(ans));
+      sessionStorage.setItem("cb_submitted", submitted ? "1" : "0");
+      if (inExam && Array.isArray(activeList) && activeList.length > 0) {
+        sessionStorage.setItem("cb_activeList", JSON.stringify(activeList));
+      } else if (!inExam) {
+        sessionStorage.removeItem("cb_activeList");
+      }
+    } catch {}
+  }, [inExam, qIdx, ans, submitted, activeList]);
   const [showBms, setShowBms] = useState<boolean>(false);
   const [catOrder, setCatOrder] = useState<string[]>([]);
   const [hiddenCats, setHiddenCats] = useState<string[]>([]);
@@ -624,7 +660,6 @@ const [weakView, setWeakView] = useState<string>(() =>
       } catch {}
     };
     pullGlobalHidden();
-
     let ws: WebSocket | null = null;
     try {
       const wsUrl = SB_URL.replace("https://", "wss://") + `/realtime/v1/websocket?apikey=${SB_KEY}&vsn=1.0.0`;
@@ -647,7 +682,6 @@ const [weakView, setWeakView] = useState<string>(() =>
         } catch {}
       };
     } catch {}
-
     const hb = setInterval(() => {
       if (ws?.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
@@ -655,10 +689,8 @@ const [weakView, setWeakView] = useState<string>(() =>
         pullGlobalHidden();
       }
     }, 1000);
-
     return () => { active = false; clearInterval(hb); try { ws?.close(); } catch {} };
   }, []);
-
   const updateHiddenCatalogExams = (updater: string[] | ((prev: string[]) => string[])) => {
     setHiddenCatalogExams((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
@@ -676,7 +708,6 @@ const [weakView, setWeakView] = useState<string>(() =>
       return next;
     });
   };
-
 const isExamHidden = (name: string) => {
   if (!name) return false;
   if (name === "Custom Mini Test") return true;
