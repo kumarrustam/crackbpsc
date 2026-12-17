@@ -3418,7 +3418,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                        <span>🔒</span>
                        <span>Locked</span>
                      </div>
-                   )}
+                   )
                           
                       );
                     })}
