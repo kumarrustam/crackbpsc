@@ -4438,13 +4438,14 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </div>
 
                 
-                
+{jobAlertsEnabled && (
 <div className="p-3 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
   <div className="flex items-center justify-between">
     <span className="font-black text-xs text-slate-900">📢 Jobs Notification (Job & Exam Alerts)</span>
     <button
       type="button"
       onClick={() => { setSelectedJobAlert(null); setShowJobAlertsPage(true); }}
+      }
       className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black transition"
     >
       सभी देखें →
