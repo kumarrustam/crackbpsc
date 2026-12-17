@@ -354,182 +354,235 @@ export default function AttemptAnalyticsStudio({
             )}
           </div>
 
+      
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-black text-rose-700">
                 {isHi ? "⚠️ कमज़ोर विषय (Weak Areas)" : "⚠️ Weakest Subjects (Weak Areas)"}
               </div>
               {weakSubjects.length > 0 && onPracticeWeakSubject && (
-          {activeRun && (
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-black text-slate-900">
-                  {isHi
-                    ? `📌 Attempt #${activeRun.attemptNum} (किसी बॉक्स पर टैप करके प्रश्न व व्याख्या देखें)`
-                    : `📌 Attempt #${activeRun.attemptNum} (Tap any box to inspect questions & explanation)`}
-                </span>
                 <button
                   type="button"
-                  onClick={() => onOpenFullResult(activeRun)}
-                  className="px-3 py-1 rounded-lg bg-slate-900 text-white font-black text-[11px]"
+                  onClick={() => onPracticeWeakSubject(weakSubjects[0].name, examName)}
+                  className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[10px]"
                 >
-                  {isHi ? "पूरा रिज़ल्ट व रैंक देखें →" : "Open Full Result & Rank →"}
+                  {isHi ? "Weak Areas खोलें →" : "Open Weak Areas →"}
                 </button>
+              )}
+            </div>
+            {weakSubjects.length === 0 ? (
+              <div className="text-[11px] font-semibold text-slate-500">
+                {isHi ? "शानदार! किसी भी विषय में बड़ी गिरावट नहीं है।" : "Great job! No major weak subject detected."}
               </div>
-
-              {/* Clickable Right / Wrong / Skipped / Timing Cards */}
-              <div className="grid grid-cols-4 gap-2 text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExpandedQIdx(null);
-                    setDetailFilter((p) => (p === "RIGHT" ? "NONE" : "RIGHT"));
-                  }}
-                  className={`p-2 rounded-lg border transition ${
-                    detailFilter === "RIGHT"
-                      ? "bg-emerald-600 text-white border-emerald-700 shadow-xs"
-                      : "bg-white hover:bg-emerald-50/60 border-slate-200 text-slate-900"
-                  }`}
-                >
-                  <div className={`text-[10px] font-bold ${detailFilter === "RIGHT" ? "text-emerald-100" : "text-emerald-700"}`}>
-                    {isHi ? "✅ सही ▾" : "✅ Right ▾"}
+            ) : (
+              <div className="space-y-2">
+                {weakSubjects.map((s) => (
+                  <div key={s.name} className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-bold">
+                      <span>{s.name}</span>
+                      <span className="text-rose-600">{s.acc}% ({s.wrong} गलत)</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div style={{ width: `${Math.max(8, s.acc)}%` }} className="h-full bg-rose-500 rounded-full" />
+                    </div>
                   </div>
-                  <div className="text-sm font-black">{activeRun.rightCnt}</div>
-                </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExpandedQIdx(null);
-                    setDetailFilter((p) => (p === "WRONG" ? "NONE" : "WRONG"));
-                  }}
-                  className={`p-2 rounded-lg border transition ${
-                    detailFilter === "WRONG"
-                      ? "bg-rose-600 text-white border-rose-700 shadow-xs"
-                      : "bg-white hover:bg-rose-50/60 border-slate-200 text-slate-900"
-                  }`}
-                >
-                  <div className={`text-[10px] font-bold ${detailFilter === "WRONG" ? "text-rose-100" : "text-rose-600"}`}>
-                    {isHi ? "❌ गलत ▾" : "❌ Wrong ▾"}
-                  </div>
-                  <div className="text-sm font-black">{activeRun.wrongCnt}</div>
-                </button>
+       
+        {activeRun && (
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="text-xs font-black text-slate-900">
+                {isHi
+                  ? `📌 Attempt #${activeRun.attemptNum} (किसी बॉक्स पर टैप करके प्रश्न व व्याख्या देखें)`
+                  : `📌 Attempt #${activeRun.attemptNum} (Tap any box to inspect questions & explanation)`}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenFullResult(activeRun)}
+                className="px-3 py-1 rounded-lg bg-slate-900 text-white font-black text-[11px]"
+              >
+                {isHi ? "पूरा रिज़ल्ट व रैंक देखें →" : "Open Full Result & Rank →"}
+              </button>
+            </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExpandedQIdx(null);
-                    setDetailFilter((p) => (p === "SKIPPED" ? "NONE" : "SKIPPED"));
-                  }}
-                  className={`p-2 rounded-lg border transition ${
-                    detailFilter === "SKIPPED"
-                      ? "bg-slate-800 text-white border-slate-900 shadow-xs"
-                      : "bg-white hover:bg-slate-100 border-slate-200 text-slate-900"
-                  }`}
-                >
-                  <div className={`text-[10px] font-bold ${detailFilter === "SKIPPED" ? "text-slate-200" : "text-slate-500"}`}>
-                    {isHi ? "⏭️ स्किप ▾" : "⏭️ Skipped ▾"}
-                  </div>
-                  <div className="text-sm font-black">
-                    {activeRun.skippedCnt ?? Math.max(0, activeRun.totalQ - (activeRun.rightCnt + activeRun.wrongCnt))}
-                  </div>
-                </button>
-
-                <div className="p-2 rounded-lg bg-white border border-slate-200">
-                  <div className="text-[10px] font-bold text-indigo-600">{isHi ? "⏱️ समय" : "⏱️ Timing"}</div>
-                  <div className="text-xs font-black text-indigo-700 mt-0.5">{formatDuration(activeRun.timeTakenSec)}</div>
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedQIdx(null);
+                  setDetailFilter((p) => (p === "RIGHT" ? "NONE" : "RIGHT"));
+                }}
+                className={`p-2 rounded-lg border transition ${
+                  detailFilter === "RIGHT"
+                    ? "bg-emerald-600 text-white border-emerald-700"
+                    : "bg-slate-50 hover:bg-emerald-50/60 border-slate-200 text-slate-900"
+                }`}
+              >
+                <div className={`text-[10px] font-bold ${detailFilter === "RIGHT" ? "text-emerald-100" : "text-emerald-700"}`}>
+                  {isHi ? "✅ सही ▾" : "✅ Right ▾"}
                 </div>
+                <div className="text-sm font-black">{activeRun.rightCnt}</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedQIdx(null);
+                  setDetailFilter((p) => (p === "WRONG" ? "NONE" : "WRONG"));
+                }}
+                className={`p-2 rounded-lg border transition ${
+                  detailFilter === "WRONG"
+                    ? "bg-rose-600 text-white border-rose-700"
+                    : "bg-slate-50 hover:bg-rose-50/60 border-slate-200 text-slate-900"
+                }`}
+              >
+                <div className={`text-[10px] font-bold ${detailFilter === "WRONG" ? "text-rose-100" : "text-rose-600"}`}>
+                  {isHi ? "❌ गलत ▾" : "❌ Wrong ▾"}
+                </div>
+                <div className="text-sm font-black">{activeRun.wrongCnt}</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedQIdx(null);
+                  setDetailFilter((p) => (p === "SKIPPED" ? "NONE" : "SKIPPED"));
+                }}
+                className={`p-2 rounded-lg border transition ${
+                  detailFilter === "SKIPPED"
+                    ? "bg-slate-800 text-white border-slate-900"
+                    : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-900"
+                }`}
+              >
+                <div className={`text-[10px] font-bold ${detailFilter === "SKIPPED" ? "text-slate-200" : "text-slate-500"}`}>
+                  {isHi ? "⏭️ स्किप ▾" : "⏭️ Skipped ▾"}
+                </div>
+                <div className="text-sm font-black">
+                  {activeRun.skippedCnt ?? Math.max(0, activeRun.totalQ - (activeRun.rightCnt + activeRun.wrongCnt))}
+                </div>
+              </button>
+
+              <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="text-[10px] font-bold text-indigo-600">{isHi ? "⏱️ समय" : "⏱️ Timing"}</div>
+                <div className="text-xs font-black text-indigo-700 mt-0.5">{formatDuration(activeRun.timeTakenSec)}</div>
               </div>
+            </div>
 
-              {/* Filtered Question List + Direct Question & Explanation Viewer */}
-              {detailFilter !== "NONE" && (
-                <div className="pt-1 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-black text-slate-700 px-0.5">
-                    <span>
-                      {detailFilter === "RIGHT"
-                        ? isHi ? "✅ सही हल किए गए प्रश्न (क्लिक करके व्याख्या देखें)" : "✅ Correctly Answered Questions (Tap to view explanation)"
-                        : detailFilter === "WRONG"
-                        ? isHi ? "❌ गलत हुए प्रश्न (क्लिक करके सही उत्तर व व्याख्या देखें)" : "❌ Incorrect Questions (Tap to view answer & explanation)"
-                        : isHi ? "⏭️ छोड़े गए (Skipped) प्रश्न व उनके टॉपिक" : "⏭️ Skipped Questions & Their Topics"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setDetailFilter("NONE")}
-                      className="text-slate-500 hover:text-slate-900 text-xs font-black px-1.5"
-                    >
-                      ✕
-                    </button>
-                  </div>
+            {detailFilter !== "NONE" && (
+              <div className="pt-1 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-black text-slate-700">
+                  <span>
+                    {detailFilter === "RIGHT"
+                      ? isHi ? "✅ सही प्रश्न (क्लिक करके व्याख्या देखें)" : "✅ Right Questions (Tap for explanation)"
+                      : detailFilter === "WRONG"
+                      ? isHi ? "❌ गलत प्रश्न (क्लिक करके सही उत्तर व व्याख्या देखें)" : "❌ Wrong Questions (Tap for answer & explanation)"
+                      : isHi ? "⏭️ छोड़े गए प्रश्न व उनके टॉपिक" : "⏭️ Skipped Questions & Topics"}
+                  </span>
+                  <button type="button" onClick={() => setDetailFilter("NONE")} className="text-xs font-black px-1.5">✕</button>
+                </div>
 
-                  {(() => {
-                    const qList = Array.isArray(activeRun.activeList) ? activeRun.activeList : [];
-                    const uAns = activeRun.ans || {};
-                    const filteredQs = qList
-                      .map((q, idx) => ({ q, idx, chosen: uAns[idx] }))
-                      .filter(({ q, chosen }) => {
-                        if (detailFilter === "RIGHT") return chosen !== undefined && chosen !== null && chosen === q.ans;
-                        if (detailFilter === "WRONG") return chosen !== undefined && chosen !== null && chosen !== q.ans;
-                        return chosen === undefined || chosen === null;
-                      });
-
-                    if (filteredQs.length === 0) {
-                      return (
-                        <div className="p-3 rounded-xl bg-white border border-slate-200 text-center text-xs font-semibold text-slate-500">
-                          {isHi ? "इस श्रेणी में कोई प्रश्न नहीं है।" : "No questions in this category."}
-                        </div>
-                      );
-                    }
-
+                {(Array.isArray(activeRun.activeList) ? activeRun.activeList : [])
+                  .map((q, idx) => ({ q, idx, chosen: (activeRun.ans || {})[idx] }))
+                  .filter(({ q, chosen }) => {
+                    if (detailFilter === "RIGHT") return chosen !== undefined && chosen !== null && chosen === q.ans;
+                    if (detailFilter === "WRONG") return chosen !== undefined && chosen !== null && chosen !== q.ans;
+                    return chosen === undefined || chosen === null;
+                  })
+                  .map(({ q, idx, chosen }) => {
+                    const isOpen = expandedQIdx === idx;
+                    const qTitle = isHi ? q.qHi || q.q : q.q || q.qHi;
+                    const opts = isHi ? q.optsHi || q.opts || [] : q.opts || q.optsHi || [];
+                    const expText = isHi ? q.expHi || q.exp || q.explanation : q.exp || q.expHi || q.explanation;
+                    const subLabel = q.sub || q.subject || "General Studies";
+                    const topicLabel = q.topic || q.chapter || subLabel;
                     return (
-                      <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
-                        {filteredQs.map(({ q, idx, chosen }) => {
-                          const isOpen = expandedQIdx === idx;
-                          const qTitle = isHi ? q.qHi || q.q : q.q || q.qHi;
-                          const opts = isHi ? q.optsHi || q.opts || [] : q.opts || q.optsHi || [];
-                          const expText = isHi ? q.expHi || q.exp || q.explanation : q.exp || q.expHi || q.explanation;
-                          const subLabel = q.sub || q.subject || "General Studies";
-                          const topicLabel = q.topic || q.chapter || subLabel;
-
-                          return (
-                            <div key={idx} className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-                              <button
-                                type="button"
-                                onClick={() => setExpandedQIdx(isOpen ? null : idx)}
-                                className="w-full p-2.5 text-left flex items-start justify-between gap-2 hover:bg-slate-50 transition"
-                              >
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[9px] font-black">
-                                      Q.{idx + 1}
-                                    </span>
-                                    <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[9px] font-extrabold">
-                                      📌 {subLabel} • {topicLabel}
-                                    </span>
+                      <div key={idx} className="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedQIdx(isOpen ? null : idx)}
+                          className="w-full p-2.5 text-left flex items-start justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                              <span className="px-1.5 py-0.5 rounded bg-white text-[9px] font-black">Q.{idx + 1}</span>
+                              <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[9px] font-extrabold">
+                                📌 {subLabel} • {topicLabel}
+                              </span>
+                            </div>
+                            <div className="text-xs font-bold text-slate-900">{qTitle}</div>
+                          </div>
+                          <span className="text-xs font-black text-slate-400">{isOpen ? "▲" : "▼"}</span>
+                        </button>
+                        {isOpen && (
+                          <div className="p-3 border-t border-slate-200 bg-white space-y-2">
+                            <div className="space-y-1">
+                              {opts.map((optStr: string, oIdx: number) => {
+                                const isCorrectOpt = oIdx === q.ans;
+                                const isWrongChosen = chosen === oIdx && !isCorrectOpt;
+                                return (
+                                  <div
+                                    key={oIdx}
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs border ${
+                                      isCorrectOpt
+                                        ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-black"
+                                        : isWrongChosen
+                                        ? "bg-rose-50 border-rose-400 text-rose-900 font-bold"
+                                        : "bg-slate-50 border-slate-200 text-slate-700"
+                                    }`}
+                                  >
+                                    {String.fromCharCode(65 + oIdx)}. {optStr}
+                                    {isCorrectOpt ? " ✅" : isWrongChosen ? " ❌" : ""}
                                   </div>
-                                  <div className="text-xs font-bold text-slate-900 leading-snug">{qTitle}</div>
-                                </div>
-                                <span className="text-xs font-black text-slate-400 shrink-0 mt-1">
-                                  {isOpen ? "▲" : "▼"}
-                                </span>
-                              </button>
+                                );
+                              })}
+                            </div>
+                            {expText && (
+                              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-slate-800">
+                                <strong>{isHi ? "💡 व्याख्या: " : "💡 Explanation: "}</strong>
+                                {expText}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        )}
 
-                              {isOpen && (
-                                <div className="p-3 border-t border-slate-100 bg-slate-50/70 space-y-2">
-                                  <div className="space-y-1">
-                                    {opts.map((optStr: string, oIdx: number) => {
-                                      const isCorrectOpt = oIdx === q.ans;
-                                      const isWrongChosen = chosen === oIdx && !isCorrectOpt;
-                                      return (
-                                        <div
-                                          key={oIdx}
-                                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
-                                            isCorrectOpt
-                                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-black"
-                                              : isWrongChosen
-                                              ? "bg-rose-50 border-rose-400 text-rose-900 font-bold"
-                                              : "bg-white border-slate-200 text-slate-700"
-                                          }`}
-                                        >
-                                          {String.fromCharCode(65 + oIdx)}. {optStr}{" "}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
+          <div className="text-xs font-black text-slate-900">
+            {isHi ? "🎯 बार-बार गलत होने वाले टॉपिक (Priority Revision)" : "🎯 Repeatedly Wrong Topics"}
+          </div>
+          {repeatedMistakes.length === 0 ? (
+            <div className="text-[11px] font-semibold text-slate-500">
+              {isHi ? "🎉 बहुत बढ़िया! अभी तक कोई प्रश्न गलत नहीं हुआ है।" : "🎉 No wrong questions yet."}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {repeatedMistakes.map((m, idx) => (
+                <div key={idx} className="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200 space-y-1">
+                  <div className="flex justify-between text-[10px] font-black text-rose-800">
+                    <span>{m.sub} • {m.topic}</span>
+                    <span>{`(${m.wrongCount}x)`}</span>
+                  </div>
+                  <div className="text-xs font-semibold text-slate-800">{m.qText}...</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-                                          
+
+            
