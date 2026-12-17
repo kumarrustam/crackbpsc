@@ -12,7 +12,6 @@ import { AdminBannerControlStudio } from "./AdminBannerControlStudio";
 import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions } from "./examPatterns";
 import { JobAlertsFullPage, JobAlertsAdminStudio } from "./JobAlertsStudio";
 import ProLeaderboardStudio from "./ProLeaderboardStudio";
-import AttemptAnalyticsStudio from "./AttemptAnalyticsStudio";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -378,52 +377,8 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     return ["72वीं BPSC CCE"];
   });
 
-const [activeTestSetId, setActiveTestSetId] = useState<string>(() => {
-  if (typeof window === "undefined") return "";
-  try { return sessionStorage.getItem("cb_active_testset_id") || ""; } catch { return ""; }
-});
-const [testAttemptHistory, setTestAttemptHistory] = useState<Record<string, any[]>>(() => {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = localStorage.getItem("cb_test_attempt_history_v1");
-    return raw ? JSON.parse(raw) : {};
-  } catch { return {}; }
-});
-const [viewHistoryTest, setViewHistoryTest] = useState<{ id: string; title: string; exam: string } | null>(null);
-
-useEffect(() => {
-  if (!inExam || !submitted || !activeTestSetId || !Array.isArray(activeList) || activeList.length === 0) return;
-  const snapKey = `cb_hist_saved_${activeTestSetId}_${qIdx}_${Object.keys(ans || {}).length}_${submitted}`;
-  if (sessionStorage.getItem(snapKey) === "1") return;
-  sessionStorage.setItem(snapKey, "1");
-
-  const rightCnt = activeList.reduce((acc, q, i) => (ans[i] === q.ans ? acc + 1 : acc), 0);
-  const wrongCnt = Object.keys(ans || {}).length - rightCnt;
-  const skippedCnt = Math.max(0, activeList.length - Object.keys(ans || {}).length);
-  const calcScore = Number((rightCnt - wrongCnt / 3).toFixed(2));
-  const accPct = Object.keys(ans || {}).length > 0 ? Math.round((rightCnt / Object.keys(ans || {}).length) * 100) : 0;
-
-  setTestAttemptHistory((prev) => {
-    const list = Array.isArray(prev[activeTestSetId]) ? [...prev[activeTestSetId]] : [];
-    list.push({
-      attemptNum: list.length + 1,
-      score: calcScore,
-      rightCnt,
-      wrongCnt,
-      skippedCnt,
-      totalQ: activeList.length,
-      accuracy: accPct,
-      ans: { ...ans },
-      activeList: [...activeList],
-      ts: Date.now(),
-    });
-    const updated = { ...prev, [activeTestSetId]: list };
-    try { localStorage.setItem("cb_test_attempt_history_v1", JSON.stringify(updated)); } catch {}
-    return updated;
-  });
-}, [inExam, submitted, activeTestSetId, activeList, ans, qIdx]);
-const [activeResumeId, setActiveResumeId] = useState<string>(() => {
-    
+  
+  const [activeResumeId, setActiveResumeId] = useState<string>(() => {
     if (typeof window === "undefined") return "";
     try { return sessionStorage.getItem("cb_active_resume_id") || ""; } catch { return ""; }
   });
@@ -3360,70 +3315,37 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                             <div className="font-extrabold text-sm text-slate-900 leading-snug">{t.title}</div>
                             <div className="text-[11px] font-semibold text-slate-500">{t.subtitle}</div>
                           </div>
-                          
-                        
-                   {canAttempt ? (
-                     <div className="flex flex-col gap-1.5 shrink-0">
-                       {(() => {
-                         const tHistKey = `${activeExamName}__${t.id}`;
-                         const pastRuns = testAttemptHistory[tHistKey] || [];
-                         const hasDone = pastRuns.length > 0;
-                         return (
-                           <>
-                             <button
-                               type="button"
-                               onClick={() => {
-                                 setActiveTestSetId(tHistKey);
-                                 try { sessionStorage.setItem("cb_active_testset_id", tHistKey); } catch {}
-                                 setSelSubExam(activeExamName);
-                                 setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Prelims Mock");
-                                 setQIdx(0);
-                                 setQSec(0);
-                                 setAns({});
-                                 setSubmitted(false);
-                                 setDrillStep(4);
-                                 setInExam(true);
-                                 setBottomTab("HOME");
-                               }}
-                               className={`px-3.5 py-2 rounded-xl text-white font-black text-xs shadow-xs transition ${
-                                 hasDone ? "bg-indigo-600 hover:bg-indigo-700" : "bg-emerald-600 hover:bg-emerald-700"
-                               }`}
-                             >
-                               {hasDone ? "↻ Re-attempt" : "Attempt →"}
-                             </button>
-                             {hasDone && (
-                               <button
-                                 type="button"
-                                 onClick={() =>
-                                   setViewHistoryTest({
-                                     id: tHistKey,
-                                     title: t.title || `${activeExamName} Mock`,
-                                     exam: activeExamName,
-                                   })
-                                 }
-                                 className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-black text-[11px] transition"
-                               >
-                                 View Result
-                               </button>
-                             )}
-                           </>
-                         );
-                       })()}
-                     </div>
-                   ) : (
-                     <div
-                       title="यह टेस्ट CrackBPSC Pass सदस्यों के लिए है"
-                       className="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs flex items-center gap-1 shrink-0"
-                     >
-                       <span>🔒</span>
-                       <span>Locked</span>
-                     </div>
-                   )}
+
+                          {canAttempt ? (
+                            <button
+                              type="button"                                            
+                    onClick={() => {
+                      setSelSubExam(activeExamName);
+                      setSelSection(t.sectionTag === "Current Affairs" ? "Current Affairs" : "Practice Test");
+                      setQIdx(0);
+                      setQSec(0);
+                      setSubmitted(false);
+                      setDrillStep(4);
+                      setInExam(true);
+                      setBottomTab("HOME");
+                    }}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 shadow-sm active:scale-95 transition"
+                            >
+                              Attempt →
+                            </button>
+                          ) : (
+                            <div
+                              title="यह टेस्ट CrackBPSC Pass सदस्यों के लिए है"
+                              className="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs shrink-0 flex items-center gap-1 cursor-not-allowed select-none"
+                            >
+                              <span>🔒</span>
+                              <span>Locked</span>
+                            </div>
+                          )}
                         </div>
-                      
                       );
-                      })}
-                  
+                    })}
+                  </div>
 
                   {showTopBanner && <SlimPassStrip />}
 
@@ -3466,9 +3388,9 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
 
                   {showBottomBanner && <SlimPassStrip />}
                 </div>
-              
-          
-            )} 
+              </div>
+            );
+          })()}           
             
         {bottomTab === "PASS" && (
           <PassStoreView
@@ -3589,31 +3511,6 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
     }}
   />
 )}
-                    
-   {viewHistoryTest && (
-     <AttemptAnalyticsStudio
-       testTitle={viewHistoryTest.title}
-       examName={viewHistoryTest.exam}
-       runs={testAttemptHistory[viewHistoryTest.id] || []}
-       onClose={() => setViewHistoryTest(null)}
-       onPracticeWeakSubject={(_subName, exName) => {
-         setViewHistoryTest(null);
-         setWeakExam(exName);
-         setBottomTab("WEAK");
-       }}
-       onOpenFullResult={(r) => {
-         setSelSubExam(viewHistoryTest.exam);
-         if (Array.isArray(r.activeList) && r.activeList.length > 0) setActiveList(r.activeList);
-         setAns(r.ans || {});
-         setQIdx(0);
-         setSubmitted(true);
-         setViewHistoryTest(null);
-         setInExam(true);
-       }}
-     />
-   )}
-
-                    
             {bottomTab === "CA" && (
               <div className="fixed inset-x-0 top-12 bottom-14 z-30 bg-slate-950 text-white flex flex-col overflow-hidden overscroll-contain">
                 <div className="shrink-0 p-2.5 bg-slate-900 border-b border-slate-800 space-y-2 shadow-lg">
@@ -4968,7 +4865,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
               </>
             )}
           </div>
-      
+        )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
         if (typeof window === "undefined") return false;
         const d = new window.Date();
