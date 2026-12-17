@@ -24,6 +24,7 @@ export interface JobAlertItem {
   applyLink?: string; 
   mockButtons?: { label: string; exam: string }[];
 }
+linkButtons?: { label: string; url: string }[];
 
 export interface ArticleAdsConfig {
   extEnabled: boolean;
@@ -268,8 +269,20 @@ export function JobAlertsFullPage({
                     >
                       🔗 आधिकारिक लिंक खोलें ↗
                     </a>
-                  )}
-                  
+                  )}                
+                {Array.isArray(selected.linkButtons) && selected.linkButtons.map((lBtn, lIdx) =>
+                  lBtn.url?.trim() ? (
+                    <a
+                      key={lIdx}
+                      href={lBtn.url.startsWith("http") ? lBtn.url : `https://${lBtn.url}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-200 transition text-center"
+                    >
+                      🔗 {lBtn.label || "आधिकारिक लिंक खोलें"} ↗
+                    </a>
+                  ) : null
+                )}    
                 {Array.isArray(selected.mockButtons) && selected.mockButtons.length > 0 ? (
                   selected.mockButtons.map((btn, bIdx) => (
                     <button
@@ -454,7 +467,8 @@ export function JobAlertsAdminStudio({
   const [title, setTitle] = useState<string>("");
   const [customRows, setCustomRows] = useState<CustomFieldRow[]>([
     { label: "कुल पद", value: "" },
-    { label: "प्रारंभिक तिथि", value: "" },
+    { label: "प्रारंभिक तिथि", value: "" },    
+{ label: "आवेदन शुल्क की अंतिम तिथि", value: "" },
     { label: "अंतिम तिथि", value: "" },
     { label: "योग्यता", value: "" },
   ]);
@@ -464,6 +478,7 @@ export function JobAlertsAdminStudio({
   const [editId, setEditId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState<boolean>(false);
   const [mockButtons, setMockButtons] = useState<{ label: string; exam: string }[]>([]);
+  const [linkButtons, setLinkButtons] = useState<{ label: string; url: string }[]>([]);
   const [adsCfg, setAdsCfg] = useState<ArticleAdsConfig>(() => {
     try {
       const saved = typeof window !== "undefined" ? localStorage.getItem("cb_article_ads_v1") : null;
@@ -507,13 +522,15 @@ export function JobAlertsAdminStudio({
     setTitle("");
     setCustomRows([
       { label: "कुल पद", value: "" },
-      { label: "प्रारंभिक तिथि", value: "" },
+      { label: "प्रारंभिक तिथि", value: "" },      
+      { label: "आवेदन शुल्क की अंतिम तिथि", value: "" },      
       { label: "अंतिम तिथि", value: "" },
       { label: "योग्यता", value: "" },
     ]);
     setArticleHeading("");
     setDetails("");
-    setApplyLink("");
+    setMockButtons([]);
+    setLinkButtons([]);
     setApplyLink("");
   };
 
@@ -535,7 +552,8 @@ export function JobAlertsAdminStudio({
       articleHeading: articleHeading.trim(),
       details: details.trim(),
       applyLink: applyLink.trim(),      
-mockButtons: mockButtons.filter((b) => b.label.trim() || b.exam.trim()),
+mockButtons: mockButtons.filter((b) => b.label.trim() || b.exam.trim()),  
+linkButtons: linkButtons.filter((b) => b.label.trim() || b.url.trim()),
     };
     const nextList = editId
       ? (Array.isArray(alerts) ? alerts : []).map((x) => (x.id === editId ? itemObj : x))
@@ -740,6 +758,50 @@ mockButtons: mockButtons.filter((b) => b.label.trim() || b.exam.trim()),
           </div>
         ))}
       </div>
+      <div className="p-2.5 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="font-bold text-emerald-300">🔗 रजिस्ट्रेशन, अप्लाई व आधिकारिक लिंक बटन (1, 2, 3... जितने चाहें जोड़ें)</span>
+          <button
+            type="button"
+            onClick={() => setLinkButtons([...linkButtons, { label: "", url: "" }])}
+            className="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px]"
+          >
+            + लिंक बटन जोड़ें
+          </button>
+        </div>
+        {linkButtons.map((lBtn, idx) => (
+          <div key={idx} className="flex items-center gap-1.5">
+            <input
+              value={lBtn.label}
+              onChange={(e) => {
+                const next = [...linkButtons];
+                next[idx] = { ...next[idx], label: e.target.value };
+                setLinkButtons(next);
+              }}
+              placeholder="बटन नाम (जैसे: Apply Online / Registration)"
+              className="w-1/2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-bold"
+            />
+            <input
+              value={lBtn.url}
+              onChange={(e) => {
+                const next = [...linkButtons];
+                next[idx] = { ...next[idx], url: e.target.value };
+                setLinkButtons(next);
+              }}
+              placeholder="https://... लिंक पेस्ट करें"
+              className="flex-1 p-2 rounded-lg bg-slate-900 border border-slate-700 text-white"
+            />
+            <button
+              type="button"
+              onClick={() => setLinkButtons(linkButtons.filter((_, i) => i !== idx))}
+              className="px-2 py-2 rounded-lg bg-rose-500/20 text-rose-300 font-black"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+
       <div className="p-2.5 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2">
         <div className="font-bold text-emerald-300">🔗 आधिकारिक लिंक (Official Website / Apply Link):</div>
         <div className="flex flex-col sm:flex-row gap-2">
