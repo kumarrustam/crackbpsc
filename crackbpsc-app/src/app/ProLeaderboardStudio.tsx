@@ -294,6 +294,7 @@ export default function ProLeaderboardStudio({
     [rankedEntries, currentUserId]
   );
 
+
   const pageEntries = useMemo(() => {
     if (!activeFullPage) return [];
     const q = searchQuery.trim().toLowerCase();
@@ -301,5 +302,204 @@ export default function ProLeaderboardStudio({
       const catOk = activeFullPage === "OVERALL" || item.cat === activeFullPage;
       const searchOk =
         !q ||
+        item.nameEn.toLowerCase().includes(q) ||
+        item.nameHi.toLowerCase().includes(q) ||
+        item.districtEn.toLowerCase().includes(q) ||
+        item.districtHi.toLowerCase().includes(q) ||
+        item.cat.toLowerCase().includes(q);
+      return catOk && searchOk;
+    });
+  }, [rankedEntries, activeFullPage, searchQuery]);
 
+  const topThree = pageEntries.slice(0, 3);
+  const restEntries = pageEntries.slice(3);
+
+  const pageTopperScore = pageEntries.length > 0 ? pageEntries[0].score : Number(numScore.toFixed(2));
+  const pageLowestScore = pageEntries.length > 0 ? pageEntries[pageEntries.length - 1].score : Number(numScore.toFixed(2));
+  const pageAvgScore = useMemo(() => {
+    if (pageEntries.length === 0) return Number(numScore.toFixed(2));
+    const sum = pageEntries.reduce((acc, x) => acc + x.score, 0);
+    return Number((sum / pageEntries.length).toFixed(2));
+  }, [pageEntries, numScore]);
+
+  const handleShareRank = () => {
+    const rankNum = myRankedEntry?.overallRank || 1;
+    const catRankNum = myRankedEntry?.catRank || 1;
+    const candName = myRankedEntry?.displayName || (isHi ? studentNames.hi : studentNames.en);
+    const candDist = myRankedEntry?.displayDistrict || (isHi ? studentDistricts.hi : studentDistricts.en);
+    const statusText = myRankedEntry?.isUrFight
+      ? "UR Fight (General Merit Qualified)"
+      : myRankedEntry?.isQualified
+      ? "Category Qualified"
+      : "Attempted";
+
+    const msg = isHi
+      ? `CRACK BPSC — आधिकारिक स्कोरकार्ड\nपरीक्षा: ${selSubExam}\nअभ्यर्थी: ${candName} (${candDist})\nप्राप्तांक: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nकुल रैंक: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} श्रेणी रैंक: #${catRankNum}\nस्थिति: ${statusText}`
+      : `CRACK BPSC — Official Scorecard\nExam: ${selSubExam}\nCandidate: ${candName} (${candDist})\nScore: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nOverall Rank: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} Category Rank: #${catRankNum}\nStatus: ${statusText}`;
+
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(msg).catch(() => {});
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2500);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 text-slate-900">
+        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <div className="text-xs font-black text-slate-900">
+              {isHi
+                ? `📊 श्रेणी-वार कट-ऑफ (${estSeats.toLocaleString()} सीटें)`
+                : `📊 Category-Wise Cut-Off (${estSeats.toLocaleString()} Seats)`}
+            </div>
+            <div className="text-[11px] font-semibold text-slate-500 mt-0.5">
+              {isHi
+                ? "किसी भी श्रेणी पर टैप करके उसका अलग रैंक पेज खोलें"
+                : "Tap any category box to open its dedicated rank page"}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setActiveFullPage("OVERALL");
+              }}
+              className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-sm transition"
+            >
+              {`🏆 Overall Rank (${rankedEntries.length}) →`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowRankCardModal(true)}
+              className="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-black text-xs transition"
+            >
+              {isHi ? "🪪 रैंक कार्ड" : "🪪 Rank Card"}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {categoryOptions.map((c) => {
+            const cMarks = Number(((c.pct / 100) * maxTotalMarks).toFixed(2));
+            const isMine = c.code === activeCategoryCode;
+            const passed = numScore >= cMarks;
+            const catCount = rankedEntries.filter((e) => e.cat === c.code).length;
+            const urFightCnt =
+              c.code !== "UR" && c.code !== "GEN"
+                ? rankedEntries.filter((e) => e.cat === c.code && e.isUrFight).length
+                : 0;
+
+            return (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveFullPage(c.code);
+                }}
+                className={`p-2.5 rounded-xl border text-left transition hover:shadow-sm ${
+                  isMine ? "bg-slate-50 border-slate-900" : "bg-white hover:bg-slate-50 border-slate-200"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-xs font-black text-slate-900">{c.code}</span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                    👥 {catCount} →
+                  </span>
+                </div>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="text-sm font-black text-slate-900">{cMarks}</span>
+                  {isCatEnabled && (
+                    <span className={`text-[10px] font-extrabold ${passed ? "text-emerald-700" : "text-rose-600"}`}>
+                      {passed ? "Pass ✓" : `-${(cMarks - numScore).toFixed(2)}`}
+                    </span>
+                  )}
+                </div>
+                {urFightCnt > 0 && (
+                  <div className="mt-1 text-[9px] font-extrabold text-amber-700">
+                    🔥 UR Fight: {urFightCnt}
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeFullPage && (
+        <div className="fixed inset-0 z-50 bg-white flex flex-col text-slate-900">
+          <div className="px-4 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2 shadow-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setActiveFullPage(null)}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-black text-xs shrink-0 transition"
+              >
+                {isHi ? "← वापस" : "← Back"}
+              </button>
+              <div className="min-w-0">
+                <div className="text-sm font-black text-slate-900 truncate">
+                  {activeFullPage === "OVERALL"
+                    ? isHi
+                      ? "🏆 Overall Rank List (सभी श्रेणियां)"
+                      : "🏆 Overall Rank List (All Categories)"
+                    : isHi
+                    ? `🏅 ${activeFullPage} श्रेणी रैंक सूची`
+                    : `🏅 ${activeFullPage} Category Rank List`}
+                </div>
+                <div className="text-[10px] font-bold text-slate-500 truncate">
+                  {selSubExam} • {isHi ? `कुल ${pageEntries.length} परीक्षार्थी` : `Total ${pageEntries.length} Candidates`}
+                  {activeFullPage !== "OVERALL" ? ` • Cut-off: ${getCatCutoff(activeFullPage)}` : ""}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowRankCardModal(true)}
+              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shrink-0 transition"
+            >
+              {isHi ? "🪪 रैंक कार्ड" : "🪪 Rank Card"}
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 max-w-2xl w-full mx-auto space-y-4">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => setActiveFullPage("OVERALL")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black border shrink-0 transition ${
+                  activeFullPage === "OVERALL"
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {`Overall (${rankedEntries.length})`}
+              </button>
+              {categoryOptions.map((c) => {
+                const cnt = rankedEntries.filter((e) => e.cat === c.code).length;
+                return (
+                  <button
+                    key={c.code}
+                    type="button"
+                    onClick={() => setActiveFullPage(c.code)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-black border shrink-0 transition ${
+                      activeFullPage === c.code
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    {`${c.code} (${cnt})`}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-4 gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+              <div>
+                <div className="text-[10px] font-bold text-slate-500">{isHi ? "🏆 टॉपर" : "🏆 Topper"}</div>
+
+                
         
