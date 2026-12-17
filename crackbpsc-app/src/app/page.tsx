@@ -3467,7 +3467,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                 </div>
               </div>
             );
-          })()}           
+          )}           
             
         {bottomTab === "PASS" && (
           <PassStoreView
