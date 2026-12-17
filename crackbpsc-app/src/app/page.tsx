@@ -3465,7 +3465,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
 
                   {showBottomBanner && <SlimPassStrip />}
                 </div>
-              </div>
+              
           
             )} 
             
@@ -4967,7 +4967,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
               </>
             )}
           </div>
-        )}
+        
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
         if (typeof window === "undefined") return false;
         const d = new window.Date();
