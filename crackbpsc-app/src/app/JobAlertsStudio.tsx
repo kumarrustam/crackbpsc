@@ -23,9 +23,8 @@ export interface JobAlertItem {
   details?: string;
   applyLink?: string; 
   mockButtons?: { label: string; exam: string }[];
-}
 linkButtons?: { label: string; url: string }[];
-
+}
 export interface ArticleAdsConfig {
   extEnabled: boolean;
   extBadge: string;
