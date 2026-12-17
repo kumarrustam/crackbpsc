@@ -3321,7 +3321,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                           {canAttempt ? (
                             
 
-{(() => {
+(() => {
   const prevRuns = (getVault()?.tests || []).filter(
     (vt: any) => vt.examId === activeExamName && (vt.title === t.title || vt.subject === t.title)
   );
@@ -3364,7 +3364,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
       </button>
     </div>
   );
-})()}
+})()
                           
                           ) : (
                             <div
