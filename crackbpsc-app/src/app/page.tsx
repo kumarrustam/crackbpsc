@@ -3371,7 +3371,6 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
     setSubmitted(false);
     setDrillStep(4);
     setInExam(true);
-    setBottomTab("HOME");
   };
   if (prevRuns.length === 0) {
     return (
@@ -4975,7 +4974,6 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
         setSubmitted(true);
         setDrillStep(4);
         setInExam(true);
-        setBottomTab("HOME");
       }}
       onPracticeWeakSubject={(subjectName, examName) => {
         setAnalyticsTarget(null);
@@ -4986,7 +4984,6 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
         setSubmitted(false);
         setDrillStep(4);
         setInExam(true);
-        setBottomTab("HOME");
       }}
     />
   );
