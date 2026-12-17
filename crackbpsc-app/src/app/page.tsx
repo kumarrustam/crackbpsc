@@ -4445,7 +4445,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
     <button
       type="button"
       onClick={() => { setSelectedJobAlert(null); setShowJobAlertsPage(true); }}
-      }
+      
       className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black transition"
     >
       सभी देखें →
