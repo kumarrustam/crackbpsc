@@ -301,32 +301,7 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
       }
     } catch {}
   }, [inExam, qIdx, ans, submitted, activeList]);
-  useEffect(() => {
-    if (!inExam || !Array.isArray(activeList) || activeList.length === 0) return;
-    const answeredCount = Object.keys(ans || {}).length;
-    const testKey = `${selSubExam || "Mock Test"}__${activeList[0]?.id || activeList.length}`;
-    if (submitted) {
-      setPausedTestsList((prev) => prev.filter((t) => t.id !== testKey));
-      return;
-    }
-    if (answeredCount > 0 || qIdx > 0) {
-      const entry = {
-        id: testKey,
-        title: `${selSubExam || "BPSC"} — ${activeList[0]?.sub || "Practice Set"}`,
-        exam: selSubExam || "72वीं BPSC CCE",
-        currentQ: qIdx + 1,
-        qIdx,
-        totalQ: activeList.length,
-        answeredCount,
-        ans,
-        activeList,
-        updatedAt: Date.now(),
-      };
-      setPausedTestsList((prev) => [entry, ...prev.filter((t) => t.id !== testKey)].slice(0, 100));
-    }
-  }, [inExam, qIdx, ans, submitted, activeList, selSubExam]);
-
-
+   
   const [showBms, setShowBms] = useState<boolean>(false);
   const [catOrder, setCatOrder] = useState<string[]>([]);
   const [hiddenCats, setHiddenCats] = useState<string[]>([]);
@@ -401,6 +376,32 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     return ["72वीं BPSC CCE"];
   });
 
+  useEffect(() => {
+    if (!inExam || !Array.isArray(activeList) || activeList.length === 0) return;
+    const answeredCount = Object.keys(ans || {}).length;
+    const testKey = `${selSubExam || "Mock Test"}__${activeList[0]?.id || activeList.length}`;
+    if (submitted) {
+      setPausedTestsList((prev) => prev.filter((t) => t.id !== testKey));
+      return;
+    }
+    if (answeredCount > 0 || qIdx > 0) {
+      const entry = {
+        id: testKey,
+        title: `${selSubExam || "BPSC"} — ${activeList[0]?.sub || "Practice Set"}`,
+        exam: selSubExam || "72वीं BPSC CCE",
+        currentQ: qIdx + 1,
+        qIdx,
+        totalQ: activeList.length,
+        answeredCount,
+        ans,
+        activeList,
+        updatedAt: Date.now(),
+      };
+      setPausedTestsList((prev) => [entry, ...prev.filter((t) => t.id !== testKey)].slice(0, 100));
+    }
+  }, [inExam, qIdx, ans, submitted, activeList, selSubExam]);
+
+  
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -4306,41 +4307,42 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                   <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); }} className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shrink-0 transition active:scale-95">Join Free ➔</button>
                 </div>
-                
+                               
             {pausedTestsList.length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-black text-amber-400">⏸️ अधूरे टेस्ट जारी रखें ({pausedTestsList.length})</span>
-                  <span className="text-[10px] text-slate-400">बाएं-दाएं स्क्रॉल करें →</span>
+              <div className="p-3 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50 border border-pink-200/90 shadow-sm space-y-2.5">
+                <div className="flex items-center justify-between px-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                    <span className="text-xs font-black text-rose-900">
+                      ⏸️ अधूरे टेस्ट जारी रखें ({pausedTestsList.length})
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold text-pink-600 bg-white/80 px-2 py-0.5 rounded-full border border-pink-200">
+                    बाएं-दाएं स्क्रॉल करें →
+                  </span>
                 </div>
-                <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 snap-x">
+                <div className="flex items-center gap-2.5 overflow-x-auto pb-1 snap-x">
                   {pausedTestsList.map((pt) => (
                     <div
                       key={pt.id}
-                      className="min-w-[235px] max-w-[250px] shrink-0 snap-start p-3 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-amber-500/40 space-y-2 shadow-sm"
+                      className="min-w-[235px] max-w-[255px] shrink-0 snap-start p-3 rounded-2xl bg-white/95 hover:bg-white border border-pink-200 shadow-sm space-y-2 transition"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="px-2 py-0.5 bg-amber-400 text-slate-950 rounded text-[9px] font-black uppercase">
+                        <span className="px-2 py-0.5 bg-pink-100 text-rose-800 border border-pink-200 rounded-md text-[9px] font-black uppercase">
                           PAUSE • {pt.answeredCount}/{pt.totalQ} हल
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setPausedTestsList((prev) => prev.filter((item) => item.id !== pt.id))}
-                          title="हटाएं"
-                          className="text-slate-400 hover:text-rose-400 text-xs font-black px-1"
-                        >
-                          ✕
-                        </button>
+                        <span className="text-[10px] text-rose-700 font-extrabold">
+                          प्रश्न #{pt.currentQ}
+                        </span>
                       </div>
-                      <div className="font-black text-xs text-white truncate">{pt.title}</div>
-                      <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div className="font-black text-xs text-slate-900 truncate">{pt.title}</div>
+                      <div className="w-full h-1.5 bg-pink-100 rounded-full overflow-hidden">
                         <div
                           style={{ width: `${Math.min(100, Math.round((pt.answeredCount / Math.max(1, pt.totalQ)) * 100))}%` }}
-                          className="h-full bg-amber-400 rounded-full"
+                          className="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full"
                         />
                       </div>
-                      <div className="flex items-center justify-between pt-0.5">
-                        <span className="text-[10px] text-amber-300 font-bold">प्रश्न #{pt.currentQ} पर रुके</span>
+                      <div className="flex items-center justify-end pt-0.5">
                         <button
                           type="button"
                           onClick={() => {
@@ -4351,9 +4353,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                             setSubmitted(false);
                             setInExam(true);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] transition"
+                          className="w-full py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-[11px] shadow-sm shadow-pink-200 transition text-center"
                         >
-                          ▶ जारी रखें
+                          ▶ जारी रखें (Resume Test)
                         </button>
                       </div>
                     </div>
@@ -4361,7 +4363,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </div>
               </div>
             )}
-                
+                                        
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
           {[
             {
