@@ -36,6 +36,24 @@ main {
 }
 
 
+/* Full-Screen Modal & Overlay Global Lock (Prevents bottom bleed across all pages) */
+html, body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+.fixed.inset-0 {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  z-index: 9999 !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body:has(.fixed.inset-0) {
+  overflow: hidden !important;
+}
+
+
 
 
 
