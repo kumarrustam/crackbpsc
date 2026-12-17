@@ -336,28 +336,148 @@ export default function ProLeaderboardStudio({
     return Number((sum / pageEntries.length).toFixed(2));
   }, [pageEntries, numScore]);
 
-  const handleShareRank = () => {
-    const rankNum = myRankedEntry?.overallRank || 1;
-    const catRankNum = myRankedEntry?.catRank || 1;
-    const candName = myRankedEntry?.displayName || (isHi ? studentNames.hi : studentNames.en);
-    const candDist = myRankedEntry?.displayDistrict || (isHi ? studentDistricts.hi : studentDistricts.en);
-    const statusText = myRankedEntry?.isUrFight
-      ? "UR Fight (General Merit Qualified)"
-      : myRankedEntry?.isQualified
-      ? "Category Qualified"
-      : "Attempted";
 
-    const msg = isHi
-      ? `CRACK BPSC —  स्कोरकार्ड\nपरीक्षा: ${selSubExam}\nअभ्यर्थी: ${candName} (${candDist})\nप्राप्तांक: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nकुल रैंक: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} श्रेणी रैंक: #${catRankNum}\nस्थिति: ${statusText}`
-      : `CRACK BPSC — Scorecard\nExam: ${selSubExam}\nCandidate: ${candName} (${candDist})\nScore: ${Number(numScore.toFixed(2))} / ${maxTotalMarks}\nOverall Rank: #${rankNum} / ${rankedEntries.length}\n${activeCategoryCode} Category Rank: #${catRankNum}\nStatus: ${statusText}`;
+  const PLAY_STORE_URL = "https://google.com";
+  const [ratingStars, setRatingStars] = useState<number>(0);
+  const [hoverStars, setHoverStars] = useState<number>(0);
+  const [ratingComment, setRatingComment] = useState<string>("");
+  const [ratingSubmitted, setRatingSubmitted] = useState<boolean>(false);
 
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(msg).catch(() => {});
-      setCopiedShare(true);
-      setTimeout(() => setCopiedShare(false), 2500);
-    }
+  const handleSubmitRating = () => {
+    if (ratingStars <= 0) return;
+    setRatingSubmitted(true);
+    try {
+      const key = "cb_test_ratings_v1";
+      const prev = JSON.parse(localStorage.getItem(key) || "[]");
+      prev.unshift({
+        exam: selSubExam,
+        user: myRankedEntry?.displayName || studentNames.en,
+        stars: ratingStars,
+        comment: ratingComment.trim(),
+        ts: Date.now(),
+      });
+      localStorage.setItem(key, JSON.stringify(prev.slice(0, 200)));
+    } catch {}
   };
 
+  const buildScorecardCanvas = async (): Promise<HTMLCanvasElement | null> => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    const candName = myRankedEntry?.displayName || (isHi ? studentNames.hi : studentNames.en);
+    const candDist = myRankedEntry?.displayDistrict || (isHi ? studentDistricts.hi : studentDistricts.en);
+    const catCode = myRankedEntry?.cat || activeCategoryCode;
+    const statusLabel = myRankedEntry?.isUrFight
+      ? "UR FIGHT QUALIFIED"
+      : myRankedEntry?.isQualified
+      ? "CATEGORY QUALIFIED"
+      : "ATTEMPTED";
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(36, 36, 1008, 1008);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(42, 42, 996, 175);
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("CRACK BPSC • OFFICIAL PERFORMANCE SCORECARD", 84, 105);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 44px sans-serif";
+    ctx.fillText(String(selSubExam || "BPSC Mock Test").slice(0, 34), 84, 168);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(144, 325, 60, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 38px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(getInitials(candName), 144, 338);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 46px sans-serif";
+    ctx.fillText(candName.slice(0, 26), 235, 315);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(`District: ${candDist}  •  Category: ${catCode}`, 235, 362);
+
+    ctx.fillStyle = myRankedEntry?.isQualified ? "#ecfdf5" : "#fff1f2";
+    ctx.fillRect(84, 420, 912, 64);
+    ctx.fillStyle = myRankedEntry?.isQualified ? "#047857" : "#be123c";
+    ctx.font = "900 28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`STATUS: ${statusLabel}`, 540, 462);
+    ctx.textAlign = "left";
+
+    const boxes = [
+      { label: "TOTAL SCORE", val: `${myRankedEntry?.score ?? numScore} / ${maxTotalMarks}`, x: 84, y: 525 },
+      { label: "OVERALL RANK", val: `#${myRankedEntry?.overallRank || 1} / ${rankedEntries.length}`, x: 564, y: 525 },
+      { label: `${catCode} CATEGORY RANK`, val: `#${myRankedEntry?.catRank || 1}`, x: 84, y: 745 },
+      { label: "ACCURACY", val: `${myRankedEntry?.accuracy ?? currentAccuracy}%`, x: 564, y: 745 },
+    ];
+    boxes.forEach((b) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(b.x, b.y, 432, 185);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(b.x, b.y, 432, 185);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText(b.label, b.x + 32, b.y + 58);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 54px sans-serif";
+      ctx.fillText(b.val, b.x + 32, b.y + 135);
+    });
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Download CRACK BPSC App: ${PLAY_STORE_URL}`, 540, 995);
+    ctx.textAlign = "left";
+    return canvas;
+  };
+
+  const handleShareRank = async () => {
+    const shareCaption = isHi
+      ? `🏆 मेरा ${selSubExam} स्कोरकार्ड (रैंक #${myRankedEntry?.overallRank || 1})! आप भी CRACK BPSC ऐप पर फ्री मॉक टेस्ट दें 👇\n${PLAY_STORE_URL}`
+      : `🏆 My ${selSubExam} Official Scorecard (Rank #${myRankedEntry?.overallRank || 1})! Attempt free mock tests on CRACK BPSC 👇\n${PLAY_STORE_URL}`;
+
+    const canvas = await buildScorecardCanvas();
+    if (!canvas) return;
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], "CRACK_BPSC_Scorecard.png", { type: "image/png" });
+      if (typeof navigator !== "undefined" && (navigator as any).canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `${selSubExam} Scorecard`,
+            text: shareCaption,
+          });
+          return;
+        } catch {}
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CRACK_BPSC_Scorecard.png";
+      a.click();
+      URL.revokeObjectURL(url);
+      if (navigator.clipboard) navigator.clipboard.writeText(shareCaption).catch(() => {});
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 3000);
+    }, "image/png");
+  };
+
+  
 
   return (
     <div className="space-y-4">
@@ -754,29 +874,121 @@ export default function ProLeaderboardStudio({
                   <div className="text-lg font-black">{myRankedEntry.accuracy}%</div>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={handleShareRank}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-black text-xs"
+                  className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-sm transition flex items-center justify-center gap-2"
                 >
-                  {copiedShare ? (isHi ? "✅ कॉपी हो गया!" : "✅ Copied!") : isHi ? "📋 शेयर / कॉपी करें" : "📋 Copy / Share"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-4 py-2.5 rounded-xl bg-white text-slate-900 border border-slate-300 font-black text-xs"
-                >
-                  🖨️ PDF
+                  {copiedShare
+                    ? isHi
+                      ? "✅ स्कोरकार्ड फ़ोटो और Play Store लिंक सेव/कॉपी हो गया!"
+                      : "✅ Scorecard Photo & Play Store Link Saved!"
+                    : isHi
+                    ? "📤 स्कोरकार्ड फ़ोटो + ऐप लिंक शेयर करें"
+                    : "📤 Share Scorecard Photo + App Link"}
                 </button>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* Clean White 5-Star Test Rating & Optional Feedback Card */}
+      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 text-slate-900">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <div className="text-xs font-black text-slate-900">
+              {isHi ? "⭐ इस टेस्ट को रेटिंग दें (Rate This Test)" : "⭐ Rate This Mock Test"}
+            </div>
+            <div className="text-[11px] font-semibold text-slate-500">
+              {isHi
+                ? "प्रश्नों के स्तर पर अपनी राय दें (फीडबैक लिखना वैकल्पिक है)"
+                : "Share your experience on question quality (feedback is optional)"}
+            </div>
+          </div>
+          {ratingSubmitted && (
+            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black">
+              {isHi ? "✅ रेटिंग सबमिट हो गई" : "✅ Rating Submitted"}
+            </span>
+          )}
+        </div>
+
+        {/* 5 Interactive Gold Stars */}
+        <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <div className="flex items-center gap-1.5">
+            {[1, 2, 3, 4, 5].map((star) => {
+              const active = (hoverStars || ratingStars) >= star;
+              return (
+                <button
+                  key={star}
+                  type="button"
+                  disabled={ratingSubmitted}
+                  onMouseEnter={() => setHoverStars(star)}
+                  onMouseLeave={() => setHoverStars(0)}
+                  onClick={() => setRatingStars(star)}
+                  className={`text-2xl leading-none transition-transform ${
+                    !ratingSubmitted ? "hover:scale-125 active:scale-95" : ""
+                  } ${active ? "text-amber-400 drop-shadow-2xs" : "text-slate-300"}`}
+                >
+                  ★
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-xs font-black text-slate-700">
+            {(hoverStars || ratingStars) === 5
+              ? isHi ? "5/5 • शानदार (Excellent)" : "5/5 • Excellent"
+              : (hoverStars || ratingStars) === 4
+              ? isHi ? "4/5 • बहुत अच्छा (Very Good)" : "4/5 • Very Good"
+              : (hoverStars || ratingStars) === 3
+              ? isHi ? "3/5 • अच्छा (Good)" : "3/5 • Good"
+              : (hoverStars || ratingStars) === 2
+              ? isHi ? "2/5 • सामान्य (Average)" : "2/5 • Average"
+              : (hoverStars || ratingStars) === 1
+              ? isHi ? "1/5 • सुधार ज़रूरी (Needs Work)" : "1/5 • Needs Work"
+              : isHi ? "स्टार चुनें" : "Tap a star"}
+          </span>
+        </div>
+
+        {/* Optional Feedback Input & Submit */}
+        {ratingStars > 0 && !ratingSubmitted && (
+          <div className="space-y-2">
+            <textarea
+              rows={2}
+              value={ratingComment}
+              onChange={(e) => setRatingComment(e.target.value)}
+              placeholder={
+                isHi
+                  ? "✍️ अपना सुझाव या फीडबैक लिखें (वैकल्पिक)..."
+                  : "✍️ Write your feedback or suggestion (optional)..."
+              }
+              className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900"
+            />
+            <button
+              type="button"
+              onClick={handleSubmitRating}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition"
+            >
+              {isHi ? "🚀 रेटिंग सबमिट करें" : "🚀 Submit Rating"}
+            </button>
+          </div>
+        )}
+
+        {ratingSubmitted && (
+          <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs font-bold text-emerald-900">
+            {isHi
+              ? `🙏 धन्यवाद! आपने इस टेस्ट को ${ratingStars}/5 स्टार दिए हैं।`
+              : `🙏 Thank you! You rated this test ${ratingStars}/5 stars.`}
+            {ratingComment.trim() ? ` — "${ratingComment.trim()}"` : ""}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
+
 
 
           
