@@ -61,7 +61,7 @@ export default function AttemptAnalyticsStudio({
 
         const chosen = userAns[idx];
         if (chosen !== undefined && chosen !== null) {
-          if (chosen === q.ans) {
+          if (chosen === q.correct) {
             subStats[subName].right += 1;
           } else {
             subStats[subName].wrong += 1;
