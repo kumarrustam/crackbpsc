@@ -3421,7 +3421,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                    )}
                     </div>    
                       );
-                    ))}
+                      })}
                   
 
                   {showTopBanner && <SlimPassStrip />}
