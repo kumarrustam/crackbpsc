@@ -13,6 +13,8 @@ import { buildExamGeminiPrompt, getExamPatternRule, parseUniversalExamQuestions 
 import { JobAlertsFullPage, JobAlertsAdminStudio } from "./JobAlertsStudio";
 import ProLeaderboardStudio from "./ProLeaderboardStudio";
 import AttemptAnalyticsStudio, { AttemptSnapshot } from "./AttemptAnalyticsStudio";
+import GeminiBulkStudio from "./GeminiBulkStudio";
+import ExplanationReactionBar from "./ExplanationReactionBar";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
