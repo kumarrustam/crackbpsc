@@ -537,9 +537,46 @@ Explanation:
             );
           })}
         </div>
+        {/* Custom & Merged Combo Prompt Buttons */}
+        <div className="space-y-1.5 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (selectedCount === 0) {
+                  alert("⚠️ पहले ऊपर कम से कम 1 पैटर्न पर टिक करें!");
+                  return;
+                }
+                const descs = QUESTION_PATTERNS.filter((p) => selectedPatterns.includes(p.id))
+                  .map((p) => p.promptDesc)
+                  .join(" + ");
+                copyText(
+                  buildMasterPromptText(descs, 40),
+                  `चुने हुए ${selectedCount} पैटर्न का Custom Prompt`
+                );
+              }}
+              className="w-full py-2 px-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-black text-xs shadow-sm"
+            >
+              💥 चुने हुए ({selectedCount}) पैटर्न का Custom Prompt कॉपी करें
+            </button>
 
-        {/* Custom Merged Combo Prompt Button */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+            <button
+              type="button"
+              onClick={() =>
+                copyText(
+                  `${masterPrompt}\n\n${buildMasterPromptText(
+                    "All Mixed Patterns matching official exam blueprint",
+                    50
+                  )}`,
+                  `${patternLabel} Master Blueprint Prompt`
+                )
+              }
+              className="w-full py-2 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-black text-xs shadow-sm"
+            >
+              🎯 {patternLabel} का Master Pattern Prompt ({optionCount} Opts)
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => {
@@ -550,30 +587,18 @@ Explanation:
               const descs = QUESTION_PATTERNS.filter((p) => selectedPatterns.includes(p.id))
                 .map((p) => p.promptDesc)
                 .join(" + ");
+              const mergedPrompt = `OFFICIAL EXAM BLUEPRINT (${patternLabel} - ${optionCount} Options):\n${masterPrompt}\n\nSELECTED QUESTION PATTERNS (${selectedCount} Types):\n${buildMasterPromptText(
+                descs,
+                50
+              )}`;
               copyText(
-                buildMasterPromptText(descs, 40),
-                `चुने हुए ${selectedCount} पैटर्न का Custom Combo Prompt`
+                mergedPrompt,
+                `चुने हुए (${selectedCount}) पैटर्न + ${patternLabel} संयुक्त Prompt`
               );
             }}
-            className="w-full py-2 px-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-black text-xs shadow-sm"
+            className="w-full py-2.5 px-3 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 rounded-lg font-black text-xs shadow-md"
           >
-            💥 चुने हुए ({selectedCount}) पैटर्न का Custom Prompt कॉपी करें
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              copyText(
-                `${masterPrompt}\n\n${buildMasterPromptText(
-                  "All Mixed Patterns matching official exam blueprint",
-                  50
-                )}`,
-                `${patternLabel} Master Blueprint Prompt`
-              )
-            }
-            className="w-full py-2 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-black text-xs shadow-sm"
-          >
-            🎯 {patternLabel} का Master Pattern Prompt ({optionCount} Opts)
+            🔗 चुने हुए ({selectedCount}) पैटर्न + {patternLabel} जोड़कर संयुक्त Prompt कॉपी करें
           </button>
         </div>
       </div>
