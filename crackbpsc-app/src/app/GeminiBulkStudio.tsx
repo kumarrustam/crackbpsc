@@ -441,3 +441,190 @@ Explanation:
   };
 
 
+  const selectedCount = selectedPatterns.length;
+
+  return (
+    <div className="p-3 bg-emerald-950 text-white border-2 border-emerald-400 rounded-xl space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="font-black text-amber-300 text-xs sm:text-sm">
+          🤖 AI Studio &amp; 📥 Smart Gemini Bulk Importer (All 15 Types + 4-Section Encyclopedia)
+        </div>
+        <span className="px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-200 text-[10px] font-extrabold shrink-0">
+          {optionCount} Opts • Infinite
+        </span>
+      </div>
+
+      {/* Direct AI Topic Box */}
+      <div className="space-y-1.5">
+        <input
+          value={aiTopic}
+          onChange={(e) => setAiTopic(e.target.value)}
+          placeholder="विषय लिखें (जैसे: अजातशत्रु, बिहार का इतिहास, त्रिकोणमिति, H₂SO₄, संविधान...)"
+          className="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-emerald-600 text-white text-xs font-bold"
+        />
+        <button
+          type="button"
+          disabled={aiLoading}
+          onClick={handleAiGenerate}
+          className="w-full py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg font-black text-xs shadow-sm"
+        >
+          {aiLoading
+            ? "⏳ AI से महा-व्याख्या सहित प्रश्न बन रहे हैं..."
+            : `✨ चुने हुए (${selectedCount}) पैटर्न से सीधे AI प्रश्न बनाएं`}
+        </button>
+      </div>
+
+      {/* Multi-Select Pattern Builder (Tick 3-4 patterns for your exam + Individual Copy buttons) */}
+      <div className="p-2.5 bg-slate-900/90 border border-emerald-700 rounded-xl space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-black text-emerald-300">
+            🎛️ परीक्षा पैटर्न चुनें (टिक करें या अलग से कॉपी करें):
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setSelectedPatterns(QUESTION_PATTERNS.map((p) => p.id))}
+              className="px-2 py-0.5 bg-emerald-800 text-emerald-100 rounded text-[10px] font-bold"
+            >
+              सभी चुनें
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedPatterns([])}
+              className="px-2 py-0.5 bg-slate-800 text-slate-300 rounded text-[10px] font-bold"
+            >
+              हटाएं
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+          {QUESTION_PATTERNS.map((pat) => {
+            const checked = selectedPatterns.includes(pat.id);
+            return (
+              <div
+                key={pat.id}
+                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border transition ${
+                  checked
+                    ? "bg-emerald-900/80 border-amber-400"
+                    : "bg-slate-950/70 border-slate-800"
+                }`}
+              >
+                <label className="flex items-center gap-2 flex-1 cursor-pointer text-xs font-bold">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => togglePattern(pat.id)}
+                    className="w-4 h-4 accent-amber-400 rounded shrink-0"
+                  />
+                  <span>
+                    {pat.icon} {pat.label}
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(
+                      buildMasterPromptText(pat.promptDesc, 25),
+                      `${pat.label} Prompt`
+                    )
+                  }
+                  className={`px-2 py-1 ${pat.color} text-white rounded text-[10px] font-black shrink-0`}
+                >
+                  📋 कॉपी
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Custom Merged Combo Prompt Button */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              if (selectedCount === 0) {
+                alert("⚠️ पहले ऊपर कम से कम 1 पैटर्न पर टिक करें!");
+                return;
+              }
+              const descs = QUESTION_PATTERNS.filter((p) => selectedPatterns.includes(p.id))
+                .map((p) => p.promptDesc)
+                .join(" + ");
+              copyText(
+                buildMasterPromptText(descs, 40),
+                `चुने हुए ${selectedCount} पैटर्न का Custom Combo Prompt`
+              );
+            }}
+            className="w-full py-2 px-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-black text-xs shadow-sm"
+          >
+            💥 चुने हुए ({selectedCount}) पैटर्न का Custom Prompt कॉपी करें
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              copyText(
+                `${masterPrompt}\n\n${buildMasterPromptText(
+                  "All Mixed Patterns matching official exam blueprint",
+                  50
+                )}`,
+                `${patternLabel} Master Blueprint Prompt`
+              )
+            }
+            className="w-full py-2 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-black text-xs shadow-sm"
+          >
+            🎯 {patternLabel} का Master Pattern Prompt ({optionCount} Opts)
+          </button>
+        </div>
+      </div>
+
+      {/* Resizable Draggable Infinite Paste Box (500+ line Passage & 200-line Explanation support) */}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-[10px] font-bold text-emerald-300 px-1">
+          <span>📥 असीमित पेस्ट बॉक्स (500+ लाइन गद्यांश व 4-खंडीय महा-व्याख्या)</span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setBoxHeight((h) => Math.max(140, h - 100))}
+              className="px-2 py-0.5 rounded bg-emerald-800 hover:bg-emerald-700 text-white"
+            >
+              ▲ छोटा करें
+            </button>
+            <button
+              type="button"
+              onClick={() => setBoxHeight((h) => Math.min(950, h + 140))}
+              className="px-2 py-0.5 rounded bg-emerald-800 hover:bg-emerald-700 text-white"
+            >
+              ▼ बड़ा करें
+            </button>
+          </div>
+        </div>
+        <textarea
+          style={{ height: `${boxHeight}px` }}
+          value={bulkText}
+          onChange={(e) => setBulkText(e.target.value)}
+          placeholder="📥 किसी भी प्रारूप (1., Q1, (1), प्रश्न 1, १२३, A), (A), क., ख.) में लिखे 1 से लेकर 1,000+ प्रश्न यहाँ पेस्ट करें—नीचे से खींचकर बॉक्स बड़ा या छोटा करें..."
+          className="w-full p-2.5 rounded-lg bg-slate-900 border border-emerald-500 text-white text-xs font-medium leading-relaxed resize-y"
+        />
+        <div className="text-center text-[10px] text-emerald-300/90 font-bold select-none">
+          ⇕ बॉक्स के निचले कोने या ऊपर दिए बटन से इसे ऊपर-नीचे खींचकर बड़ा/छोटा करें
+        </div>
+      </div>
+
+      {lastSummary && (
+        <div className="px-2.5 py-1.5 rounded-lg bg-emerald-900/90 border border-emerald-400 text-emerald-200 text-xs font-extrabold">
+          {lastSummary}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={handleBulkImport}
+        className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl font-black text-xs shadow-md transition active:scale-98"
+      >
+        ⚡ सभी प्रकार के प्रश्न एक साथ ऑटो-इम्पोर्ट करें (Infinite Bilingual Catch-All)
+      </button>
+    </div>
+  );
+}
+
