@@ -6503,7 +6503,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
                   </div>
                 </div>
               ))}
-            </div>
+            
           </div>
           <div className="p-3 bg-emerald-50 border-2 border-emerald-400 rounded-xl space-y-2">
             <div className="font-extrabold text-sm text-emerald-950 border-b border-emerald-200 pb-1.5">🏦 Master Question Bank (किसी भी परीक्षा में प्रश्न भेजें)</div>
