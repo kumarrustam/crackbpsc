@@ -5995,38 +5995,122 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
       return newSub;
     };
 
-    const parsedItems = parseUniversalExamQuestions(cleanRaw, selSubExam, newOpts.length >= 5);
-    if (parsedItems.length === 0) {
-      alert("⚠️ कोई मान्य प्रश्न नहीं मिला। कृपया प्रश्न, विकल्प (A-D/E) और उत्तर का प्रारूप जाँचें।");
-      return;
+
+const rawBlocks = cleanRaw
+  .split(/\n(?=(?:Q\.?\s*\d+|\d+[\.\)]\s+|\*\*Q?\d+|\bप्रश्न\s*\d+))/i)
+  .map((b) => b.trim())
+  .filter((b) => b.length > 8);
+
+const parsedItems: any[] = [];
+for (const blk of rawBlocks) {
+  const lines = blk.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 3) continue;
+
+  let qHiLines: string[] = [];
+  let qEnLines: string[] = [];
+  const optsHi: string[] = [];
+  const optsEn: string[] = [];
+  let ansLetter = "A";
+  let expHi = "";
+  let expEn = "";
+  let mode: "Q" | "OPT" | "EXP" = "Q";
+
+  for (const rawLine of lines) {
+    const l = rawLine.replace(/^\*+|\*+$/g, "").trim();
+    const ansMatch = l.match(/^(?:Ans(?:wer)?|Correct(?:\s*Answer)?|उत्तर|सही\s*उत्तर)\s*[:\-–=]\s*\(?([A-Ea-e1-5])\)?/i);
+    if (ansMatch) {
+      const ch = ansMatch[1].toUpperCase();
+      ansLetter = ch === "1" ? "A" : ch === "2" ? "B" : ch === "3" ? "C" : ch === "4" ? "D" : ch === "5" ? "E" : ch;
+      mode = "EXP";
+      continue;
     }
+    const expMatch = l.match(/^(?:Exp(?:lanation)?|Solution|व्याख्या|हल)\s*[:\-–=]\s*(.*)/i);
+    if (expMatch) {
+      mode = "EXP";
+      const body = expMatch[1].trim();
+      if (body) {
+        const parts = body.split(/\s*\/\s*/);
+        expHi = parts[0] || body;
+        expEn = parts[1] || parts[0] || body;
+      }
+      continue;
+    }
+    const optMatch = l.match(/^\(?([A-Ea-e])[\)\.\:\-]\s+(.*)/);
+    if (optMatch) {
+      mode = "OPT";
+      const optBody = optMatch[2].trim();
+      const parts = optBody.split(/\s*\/\s*/);
+      optsHi.push((parts[0] || optBody).trim());
+      optsEn.push((parts[1] || parts[0] || optBody).trim());
+      continue;
+    }
+    if (mode === "Q") {
+      const cleanedQ = l.replace(/^(?:Q\.?\s*\d+|\d+[\.\)]|प्रश्न\s*\d+)\s*[:\.\-\)]?\s*/i, "").trim();
+      if (cleanedQ) {
+        const parts = cleanedQ.split(/\s*\/\s*/);
+        qHiLines.push(parts[0] || cleanedQ);
+        if (parts[1]) qEnLines.push(parts[1]);
+      }
+    } else if (mode === "EXP") {
+      expHi = (expHi ? expHi + " " : "") + l;
+      expEn = (expEn ? expEn + " " : "") + l;
+    }
+  }
 
-    const added = parsedItems.map((item, i) => ({
-      id: Date.now() + i,
-      cat: selCat,
-      subEx: selSubExam,
-      sec: selSection,
-      sub: getAutoSub(item.q + " " + item.q_en),
-      type: item.type,
-      q: item.q,
-      q_en: item.q_en,
-      opts: item.opts,
-      opts_en: item.opts_en,
-      correct: item.correct,
-      exp: item.exp,
-      exp_en: item.exp_en,
-      seriesNum: targetSeriesNum,
-      tier: selTier,
-      tierSub: selTierSub,
-      caMode: selCaMode,
-      shareScope: shareScope,
-      targetExams: multiExamTargets,
-    }));
+  if (qHiLines.length > 0 && optsHi.length >= 2) {
+    const cIdx = Math.min(optsHi.length - 1, Math.max(0, ansLetter.charCodeAt(0) - 65));
+    const qFinal = qHiLines.join("\n");
+    const qEnFinal = qEnLines.length > 0 ? qEnLines.join("\n") : qFinal;
+    parsedItems.push({
+      type: "STD",
+      q: qFinal,
+      q_en: qEnFinal,
+      opts: optsHi,
+      opts_en: optsEn,
+      correct: cIdx,
+      exp: expHi || "सही उत्तर: " + ansLetter,
+      exp_en: expEn || expHi || "Correct Answer: " + ansLetter,
+    });
+  }
+}
 
-    setQuestions([...added, ...questions]);
-    setBulkText("");
-    alert("✅ कुल " + added.length + " प्रश्न (" + getExamPatternRule(selSubExam).label + " पैटर्न पर) ऑटो-इम्पोर्ट हो गए!");
-  }}
+if (parsedItems.length === 0) {
+  alert("⚠️ कोई मान्य प्रश्न नहीं मिला। कृपया प्रश्न, विकल्प (A-D/E) और उत्तर (Answer: A) का प्रारूप जाँचें।");
+  return;
+}
+
+const baseTs = Date.now();
+const added = parsedItems.map((item, i) => {
+  const autoSub = getAutoSub(item.q + " " + item.q_en);
+  return {
+    id: baseTs + i,
+    cat: selCat,
+    subEx: selSubExam,
+    sec: selSection,
+    sub: autoSub,
+    text: item.q,
+    type: item.type,
+    q: item.q,
+    q_en: item.q_en,
+    opts: item.opts,
+    opts_en: item.opts_en,
+    correct: item.correct,
+    exp: item.exp,
+    exp_en: item.exp_en,
+    seriesNum: targetSeriesNum,
+    tier: selTier,
+    tierSub: selTierSub,
+    caMode: selCaMode,
+    shareScope: shareScope,
+    targetExams: multiExamTargets,
+  };
+});
+
+setQuestions((prev: any[]) => [...added, ...prev]);
+setBulkText("");
+alert("✅ कुल " + added.length + " प्रश्न बिना किसी सीमा के सफलतापूर्वक जुड़ गए!");
+
+
   className="w-full py-2.5 bg-emerald-600 text-white rounded-xl font-black shadow"
 >
   ⚡ सभी प्रश्न एक साथ ऑटो-इम्पोर्ट करें (Universal Exam Pattern Parser)
