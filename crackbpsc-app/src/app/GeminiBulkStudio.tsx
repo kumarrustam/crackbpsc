@@ -61,3 +61,56 @@ function cleanMathChemSymbols(raw: string): string {
     .replace(/([A-Za-z\)])_([0-9]+)/g, (_, el, num) => el + num.split("").map((c: string) => subDigits[c] || c).join(""));
 }
 
+function normalizeDigitsAndSymbols(txt: string): string {
+  const devDigits: Record<string, string> = {
+    "०": "0", "१": "1", "२": "2", "३": "3", "४": "4",
+    "५": "5", "६": "6", "७": "7", "८": "8", "९": "9",
+  };
+  return cleanMathChemSymbols(txt)
+    .replace(/\r/g, "")
+    .replace(/[०-९]/g, (d) => devDigits[d] || d)
+    .replace(/🅰️?/g, "A.")
+    .replace(/🅱️?/g, "B.")
+    .replace(/🅲️?/g, "C.")
+    .replace(/🅳️?/g, "D.")
+    .replace(/🅴️?/g, "E.");
+}
+
+// Flexible Language Rule: Hindi with 1-5 English words stays Hindi; 100% Full English goes to English
+function splitBilingualFlexible(raw: string): { hi: string; en: string } {
+  const clean = raw.replace(/^\*+|\*+$/g, "").trim();
+  if (!clean) return { hi: "", en: "" };
+
+  const sepMatch = clean.match(/\s*(?:\/|\|\|?|—\s*EN:|EN:)\s*/);
+  if (sepMatch && sepMatch.index !== undefined) {
+    const p0 = clean.slice(0, sepMatch.index).trim();
+    const p1 = clean.slice(sepMatch.index + sepMatch[0].length).trim();
+    const p0HasHindi = /[\u0900-\u097F]/.test(p0);
+    const p1HasHindi = /[\u0900-\u097F]/.test(p1);
+    if (p0HasHindi && !p1HasHindi) return { hi: p0, en: p1 };
+    if (!p0HasHindi && p1HasHindi) return { hi: p1, en: p0 };
+    return { hi: p0, en: p1 };
+  }
+
+  return { hi: clean, en: clean };
+}
+
+function detectAutoSubject(txt: string, fallbackSec: string): string {
+  const s = txt.toLowerCase();
+  if (/bihar|बिहार|पटना|मगध|मिथिला|चंपारण|नालंदा|वैशाली|पाटलिपुत्र/.test(s)) return "बिहार विशेष";
+  if (/उत्तर प्रदेश|uttar pradesh|झारखंड|jharkhand|मध्य प्रदेश|राजस्थान|महाराष्ट्र|बंगाल/.test(s)) return "राज्य स्पेशल";
+  if (/करेंट अफेयर्स|current affairs|2025|2026|सूचकांक|पुरस्कार|नियुक्ति|सम्मेलन/.test(s)) return "करेंट अफेयर्स";
+  if (/पियाजे|वाइगोत्सकी|कोहलबर्ग|pedagogy|शिक्षण|बाल विकास|nep 2020|ncf|समावेशी/.test(s)) return "शिक्षण शास्त्र (Pedagogy)";
+  if (/संविधान|अनुच्छेद|संसद|राष्ट्रपति|polity|constitution|पंचायती|मौलिक अधिकार|अनुसूची/.test(s)) return "राजव्यवस्था (Polity)";
+  if (/इतिहास|history|मुगल|मौर्य|गांधी|1857|हड़प्पा|गुप्त|अशोक|अजातशत्रु|बिंबिसार/.test(s)) return "इतिहास (History)";
+  if (/भूगोल|geography|नदी|पर्वत|जलवायु|मिट्टी|अक्षांश|देशांतर|खनिज/.test(s)) return "भूगोल (Geography)";
+  if (/अर्थव्यवस्था|economy|बजट|gdp|rbi|मुद्रास्फीति|नीति आयोग|बैंकिंग/.test(s)) return "अर्थव्यवस्था (Economy)";
+  if (/पर्यावरण|environment|पारिस्थितिकी|ओजोन|प्रदूषण|उद्यान|जैव विविधता/.test(s)) return "पर्यावरण (Environment)";
+  if (/भौतिकी|रसायन|जीवविज्ञान|विटामिन|कोशिका|physics|biology|chemistry|h₂so₄|ω/.test(s)) return "सामान्य विज्ञान (Science)";
+  if (/प्रतिशत|औसत|अनुपात|त्रिकोणमिति|गणित|profit|ratio|क्षेत्रमिति|sin|cos|∫|∑/.test(s)) return "गणित (Maths)";
+  if (/कोडिंग|रक्त संबंध|श्रृंखला|reasoning|syllogism|दिशा/.test(s)) return "रीजनिंग (Reasoning)";
+  if (/संधि|समास|अलंकार|पर्यायवाची|विलोम|मुहावरा|तत्सम/.test(s)) return "हिंदी";
+  if (/synonym|antonym|preposition|idiom|tense|narration|voice/.test(s)) return "English";
+  return fallbackSec || "सामान्य अध्ययन";
+}
+
