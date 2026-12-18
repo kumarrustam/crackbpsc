@@ -296,3 +296,148 @@ function parseAllExamQuestions(rawInput: string) {
   return parsedItems;
 }
 
+export default function GeminiBulkStudio({
+  geminiKey,
+  selCat,
+  selSubExam,
+  selSection,
+  targetSeriesNum,
+  selTier,
+  selTierSub,
+  selCaMode,
+  shareScope,
+  multiExamTargets,
+  optionCount,
+  patternLabel,
+  masterPrompt,
+  onAddQuestions,
+}: GeminiBulkStudioProps) {
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [bulkText, setBulkText] = useState("");
+  const [boxHeight, setBoxHeight] = useState(210);
+  const [selectedPatterns, setSelectedPatterns] = useState<string[]>(["simple", "code", "horiz_match"]);
+  const [lastSummary, setLastSummary] = useState("");
+
+  const togglePattern = (id: string) => {
+    setSelectedPatterns((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const buildMasterPromptText = (patternInstructions: string, count: number) => {
+    const optLine =
+      optionCount >= 5
+        ? `\nE. अनुत्तरित प्रश्न / Question not attempted`
+        : "";
+    return `Generate ${count} High-Level Bilingual (Hindi + English) MCQs for ${selSubExam} (${selSection}) covering: ${patternInstructions}.
+
+STRICT LANGUAGE & FORMAT RULES:
+1. Keep Hindi (even if 1–4 English terms like UNESCO, GDP, RBI, DNA, H₂SO₄ appear inside) cleanly separated from 100% pure English using " / " on question & option lines, and separate Hindi & English explanation blocks.
+2. Format every question strictly as:
+1. हिंदी प्रश्न / English Question
+A. हिंदी विकल्प 1 / English Option 1
+B. हिंदी विकल्प 2 / English Option 2
+C. हिंदी विकल्प 3 / English Option 3
+D. हिंदी विकल्प 4 / English Option 4${optLine}
+उत्तर: B
+विस्तृत व्याख्या:
+1️⃣ सही उत्तर की मूल व्याख्या एवं संपूर्ण गहराई: (सही विकल्प का संपूर्ण परिचय, इतिहास/भूगोल/विज्ञान/गणित का बेसिक + 10-सेकंड शॉर्ट ट्रिक, विजय, नीतियाँ, शहर, समकालीन तथ्य)
+2️⃣ अन्य सभी विकल्पों (शेष तीनों/चारों विकल्पों) की भी समान संपूर्ण गहराई वाली व्याख्या: (प्रत्येक अन्य विकल्प A, B, C, D का अलग उप-शीर्षक बनाकर ठीक खंड 1 जैसी ही पूरी गहराई दें)
+3️⃣ 📌 सभी परीक्षाओं में पूछे गए महत्वपूर्ण PYQ पॉइंट्स (UPSC • BPSC • BSSC • बिहार दरोगा • SSC • RPSC • JPSC • UPPSC):
+(ऊपर से बिना एक भी बात दोहराए, चारों विकल्पों A, B, C, D से जुड़े कम से कम 20 से 25 ठोस व अनछुए PYQ बुलेट पॉइंट्स दें)
+4️⃣ 🔮 आगामी परीक्षाओं के लिए संभावित महत्वपूर्ण बिंदु (Next Exam High-Yield Points):
+(ऊपर के तीनों खंडों का एक भी बिंदु दोहराए बिना, चारों विकल्पों के दायरे से आने वाली परीक्षाओं के लिए न्यूनतम 25 से 30 उच्च-स्तरीय रिवीजन बुलेट पॉइंट्स दें — केवल बुलेट पॉइंट्स, प्रश्न रूप में नहीं)
+
+Explanation:
+(Now write the EXACT SAME 4-Section Zero-Repetition Encyclopedic Explanation in 100% pure English:
+1️⃣ Core Explanation & Complete Depth of Correct Option
+2️⃣ Equal Full-Depth Analysis of All Other Options (A, B, C, D)
+3️⃣ 📌 Important PYQ Points Asked Across All Exams (UPSC • BPSC • BSSC • Bihar SI • SSC • RPSC • JPSC • UPPSC) — Minimum 20–25 unique non-repeating PYQ bullets across all 4 options
+4️⃣ 🔮 Next Exam High-Yield Expected Points (Must-Revise Capsules) — Minimum 25–30 unique non-repeating revision bullets across all 4 options)`;
+  };
+
+  const handleBulkImport = () => {
+    if (!bulkText.trim()) {
+      alert("⚠️ पहले बॉक्स में प्रश्न पेस्ट करें!");
+      return;
+    }
+    const parsedItems = parseAllExamQuestions(bulkText);
+    if (parsedItems.length === 0) {
+      alert("⚠️ कोई मान्य प्रश्न नहीं मिला। कृपया प्रश्न, विकल्प (A-D/E) और उत्तर (उत्तर: A) का प्रारूप जाँचें।");
+      return;
+    }
+
+    const baseTs = Date.now();
+    const added = parsedItems.map((item, i) => ({
+      id: baseTs + i,
+      cat: selCat,
+      subEx: selSubExam,
+      sec: selSection,
+      sub: detectAutoSubject(item.q + " " + item.q_en, selSection),
+      text: item.q,
+      type: item.type,
+      q: item.q,
+      q_en: item.q_en,
+      opts: item.opts,
+      opts_en: item.opts_en,
+      correct: item.correct,
+      exp: item.exp,
+      exp_en: item.exp_en,
+      seriesNum: targetSeriesNum,
+      tier: selTier,
+      tierSub: selTierSub,
+      caMode: selCaMode,
+      shareScope: shareScope,
+      targetExams: multiExamTargets,
+    }));
+
+    onAddQuestions(added);
+    setBulkText("");
+    const msg = `✅ कुल ${added.length} प्रश्न (शुद्ध हिंदी + English अलग-अलग, साफ़ चिह्न व 4-खंडीय महा-व्याख्या सहित) जुड़ गए!`;
+    setLastSummary(msg);
+    alert(msg);
+  };
+
+  const handleAiGenerate = async () => {
+    if (!geminiKey) {
+      alert("⚠️ पहले Head Admin पैनल में अपनी Gemini API Key सेव करें!");
+      return;
+    }
+    const chosenDescs = QUESTION_PATTERNS.filter((p) => selectedPatterns.includes(p.id))
+      .map((p) => p.promptDesc)
+      .join("; ");
+    const topicPart = aiTopic.trim() ? ` on topic "${aiTopic.trim()}"` : "";
+    const prompt = buildMasterPromptText(
+      `${chosenDescs || "Mixed High-Level Exam MCQs"}${topicPart}`,
+      10
+    );
+
+    setAiLoading(true);
+    try {
+      const res = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: geminiKey, prompt }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert("❌ Google AI त्रुटि: " + (data.error ? data.error.message : "Key जाँचें"));
+        setAiLoading(false);
+        return;
+      }
+      const rawTxt = String(data.candidates?.[0]?.content?.parts?.[0]?.text || "");
+      setBulkText((prev) => (prev ? prev + "\n\n" + rawTxt : rawTxt));
+      alert("✨ चुने हुए पैटर्न के प्रश्न महा-व्याख्या सहित बॉक्स में आ गए हैं! अब नीचे हरे बटन से इम्पोर्ट करें।");
+    } catch (e: any) {
+      alert("❌ AI त्रुटि: " + (e.message || "पुनः प्रयास करें"));
+    }
+    setAiLoading(false);
+  };
+
+  const copyText = (txt: string, label: string) => {
+    navigator.clipboard.writeText(txt);
+    alert(`📋 ${label} कॉपी हो गया! अब Gemini में पेस्ट करें।`);
+  };
+
+
