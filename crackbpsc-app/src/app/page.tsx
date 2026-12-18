@@ -120,7 +120,9 @@ export default function CrackBPSC() {
   const [role, setRole] = useState("STUDENT");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 const [syncTick, setSyncTick] = useState(0);
-const [analyticsTarget, setAnalyticsTarget] = useState<{ testTitle: string; examName: string; sectionTag: string } | null>(null);
+const [analyticsTarget, setAnalyticsTarget] = useState<{ testTitle: string; examName: string; sectionTag: string } | null>(null); 
+const [showAddStaffForm, setShowAddStaffForm] = useState(false);
+const [newStaffForm, setNewStaffForm] = useState({ name: "", email: "", phone: "", role: "WRITER", pin: "4444" });
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
@@ -6358,19 +6360,86 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
             </div>
           </div>
           <div className="p-3 bg-indigo-50 border-2 border-indigo-400 rounded-xl space-y-2.5">
-            <div className="font-extrabold text-sm text-indigo-950 border-b border-indigo-200 pb-1.5">👥 Staff Registry, Gmail/Phone Verification & Custom Access</div>
-            <button onClick={() => {
-              const nm = prompt("1. सदस्य का नाम लिखें (जैसे: राहुल वर्मा):");
-              if (!nm || !nm.trim()) return;
-              const em = prompt("2. सदस्य की Gmail ID लिखें:") || "";
-              const ph = prompt("3. 10-अंक का मोबाइल नंबर लिखें:") || "";
-              const rl = (prompt("4. Role लिखें (WRITER / MOD / AD):", "WRITER") || "WRITER").toUpperCase();
-              const pn = prompt("5. लॉगिन PIN बनाएं (जैसे: 4444):", "4444") || "4444";
-              setStaffList([...staffList, { id: Date.now(), name: nm.trim(), email: em.trim(), phone: ph.trim(), role: rl, pin: pn.trim(), verified: true, cats: ["BPSC"], subs: ["बिहार विशेष"], canCreate: false, canDelete: false }]);
-              alert("✅ नया सदस्य जोड़ा गया! अब नीचे से उसकी Exam Category और Subject चुनें।");
-            }} className="w-full py-2 bg-indigo-700 text-white font-extrabold rounded-lg text-xs">➕ नया टीम सदस्य जोड़ें (Gmail + Mobile Verification)</button>
-          <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-              {staffList.map((st) => (
+          <div className="font-extrabold text-sm text-indigo-950 border-b border-indigo-200 pb-1.5">👥 Staff Registry, Gmail/Phone Verification & Custom Access</div>
+           
+            
+<button
+  type="button"
+  onClick={() => setShowAddStaffForm(!showAddStaffForm)}
+  className="w-full py-2 bg-indigo-700 text-white font-extrabold rounded-lg text-xs"
+>
+  {showAddStaffForm ? "✕ फ़ॉर्म बंद करें" : "➕ नया टीम सदस्य जोड़ें (Gmail + Mobile Verification)"}
+</button>
+
+{showAddStaffForm && (
+  <div className="p-2.5 bg-white border-2 border-indigo-300 rounded-xl space-y-2">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <input
+        value={newStaffForm.name}
+        onChange={(e) => setNewStaffForm({ ...newStaffForm, name: e.target.value })}
+        placeholder="1. सदस्य का नाम (जैसे: कुमार रुस्तम)"
+        className="border rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900"
+      />
+      <input
+        value={newStaffForm.email}
+        onChange={(e) => setNewStaffForm({ ...newStaffForm, email: e.target.value })}
+        placeholder="2. Gmail ID (जैसे: kumarrustam9661@gmail.com)"
+        className="border rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900"
+      />
+      <input
+        value={newStaffForm.phone}
+        onChange={(e) => setNewStaffForm({ ...newStaffForm, phone: e.target.value })}
+        placeholder="3. 10-अंक मोबाइल नंबर"
+        className="border rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900"
+      />
+      <div className="grid grid-cols-2 gap-1.5">
+        <select
+          value={newStaffForm.role}
+          onChange={(e) => setNewStaffForm({ ...newStaffForm, role: e.target.value })}
+          className="border rounded-lg px-2 py-1.5 text-xs font-extrabold text-indigo-900 bg-indigo-50"
+        >
+          <option value="WRITER">WRITER</option>
+          <option value="MOD">MODERATOR</option>
+          <option value="AD">AD TEAM</option>
+        </select>
+        <input
+          value={newStaffForm.pin}
+          onChange={(e) => setNewStaffForm({ ...newStaffForm, pin: e.target.value })}
+          placeholder="PIN (4444)"
+          className="border rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900"
+        />
+      </div>
+    </div>
+    <button
+      type="button"
+      onClick={() => {
+        if (!newStaffForm.name.trim()) { alert("कृपया सदस्य का नाम लिखें"); return; }
+        setStaffList([
+          ...staffList,
+          {
+            id: Date.now(),
+            name: newStaffForm.name.trim(),
+            email: newStaffForm.email.trim(),
+            phone: newStaffForm.phone.trim(),
+            role: newStaffForm.role,
+            pin: newStaffForm.pin.trim() || "4444",
+            verified: true,
+            cats: ["BPSC"],
+            subs: ["बिहार विशेष"],
+          },
+        ]);
+        setNewStaffForm({ name: "", email: "", phone: "", role: "WRITER", pin: "4444" });
+        setShowAddStaffForm(false);
+      }}
+      className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-xs shadow-sm"
+    >
+      ✅ टीम सदस्य सेव करें
+    </button>
+  </div>
+)}
+
+
+            {staffList.map((st) => (
                 <div key={st.id} className="p-2.5 bg-white border border-indigo-200 rounded-lg space-y-1.5">
                   <div className="flex flex-wrap justify-between items-center gap-1">
                     <div>
