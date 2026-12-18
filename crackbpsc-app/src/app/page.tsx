@@ -6110,7 +6110,7 @@ setQuestions((prev: any[]) => [...added, ...prev]);
 setBulkText("");
 alert("✅ कुल " + added.length + " प्रश्न बिना किसी सीमा के सफलतापूर्वक जुड़ गए!");
 
-
+  }}
   className="w-full py-2.5 bg-emerald-600 text-white rounded-xl font-black shadow"
 >
   ⚡ सभी प्रश्न एक साथ ऑटो-इम्पोर्ट करें (Universal Exam Pattern Parser)
