@@ -114,3 +114,185 @@ function detectAutoSubject(txt: string, fallbackSec: string): string {
   return fallbackSec || "सामान्य अध्ययन";
 }
 
+function parseAllExamQuestions(rawInput: string) {
+  const cleanRaw = normalizeDigitsAndSymbols(rawInput).trim();
+  const parsedItems: any[] = [];
+
+  const qStartPattern =
+    /(?:#+\s*)?(?:\*\*|__)?(?:[\(\[]?(?:Question\s*No\.?|Ques\.?\s*No\.?|Q\.?\s*No\.?|S\.?\s*No\.?|Question|Ques|Q|प्रश्न\s*संख्या|प्रश्न|प्र|सवाल)[\.\s\-–:=]*\d+[\)\]]?|[\(\[]?\d{1,4}[\)\]]\s*|[\(\[]?\d{1,4}[\.\:\-–]\s+)(?:\*\*|__)?/i;
+
+  const passageSections = cleanRaw.split(
+    /\n\s*(?=(?:#+\s*)?(?:\*\*|__)?(?:गद्यांश|अपठित\s*गद्यांश|निर्देश|अनुच्छेद|अवतरण|Passage|Comprehension|Direction|Read\s+the\s+following)\s*[:\-–\d\(])/i
+  );
+
+  for (const section of passageSections) {
+    let sharedPassageHi = "";
+    let sharedPassageEn = "";
+    let questionsText = section;
+
+    const splitRegex = new RegExp(`\\n\\s*(?=${qStartPattern.source})`, "i");
+    const firstQIdx = section.search(splitRegex);
+
+    if (
+      firstQIdx > 40 &&
+      /^(?:#+\s*)?(?:\*\*|__)?(?:गद्यांश|अपठित\s*गद्यांश|निर्देश|अनुच्छेद|अवतरण|Passage|Comprehension|Direction|Read\s+the\s+following)/i.test(
+        section.trim()
+      )
+    ) {
+      const rawPassage = section.slice(0, firstQIdx).trim();
+      const pSplit = rawPassage.split(/\n\s*(?:English\s*Passage|Passage\s*\(English\)|English)\s*[:\-–]?\s*/i);
+      sharedPassageHi = pSplit[0].trim();
+      sharedPassageEn = (pSplit[1] || pSplit[0]).trim();
+      questionsText = section.slice(firstQIdx).trim();
+    }
+
+    const rawBlocks = questionsText
+      .split(splitRegex)
+      .map((b) => b.trim())
+      .filter((b) => b.length > 6);
+
+    for (const blk of rawBlocks) {
+      const lines = blk.split("\n").map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 3) continue;
+
+      const qHiLines: string[] = [];
+      const qEnLines: string[] = [];
+      const optsHi: string[] = [];
+      const optsEn: string[] = [];
+      let ansLetter = "A";
+      const expHiLines: string[] = [];
+      const expEnLines: string[] = [];
+      let detectedType: "STD" | "REASON" | "MATCH" = "STD";
+      let mode: "Q" | "OPT" | "EXP" = "Q";
+      let expLang: "BOTH" | "HI" | "EN" = "BOTH";
+
+      if (/सूची\s*[-–]?\s*(?:I|1)|List\s*[-–]?\s*(?:I|1)/i.test(blk)) detectedType = "MATCH";
+      else if (/कथन\s*\(?A\)?|Assertion\s*\(?A\)?|कारण\s*\(?R\)?|Reason\s*\(?R\)?/i.test(blk)) detectedType = "REASON";
+
+      for (const rawLine of lines) {
+        const l = rawLine.replace(/^\*+|\*+$/g, "").trim();
+
+        const ansMatch = l.match(
+          /^(?:\*\*|__)?(?:👉|✅|✓)?\s*(?:Ans(?:wer)?|Correct(?:\s*Answer|\s*Option)?|Key|Sol(?:ution)?|उत्तर|सही\s*उत्तर|सही\s*विकल्प)(?:\*\*|__)?\s*(?:[:\-–=]|->|=>)\s*[\(\[]?([A-Ea-e1-5कखगघङ])[\)\]]?/i
+        );
+        if (ansMatch) {
+          const ch = ansMatch[1].toUpperCase();
+          if (ch === "1" || ch === "क") ansLetter = "A";
+          else if (ch === "2" || ch === "ख") ansLetter = "B";
+          else if (ch === "3" || ch === "ग") ansLetter = "C";
+          else if (ch === "4" || ch === "घ") ansLetter = "D";
+          else if (ch === "5" || ch === "ङ") ansLetter = "E";
+          else ansLetter = ch;
+          mode = "EXP";
+          expLang = "BOTH";
+          continue;
+        }
+
+        const enExpHeader = l.match(/^(?:\*\*|__)?(?:English\s*Explanation|Detailed\s*Explanation\s*\(English\)|Explanation)(?:\*\*|__)?\s*[:\-–=]\s*(.*)/i);
+        if (enExpHeader && mode === "EXP") {
+          expLang = "EN";
+          if (enExpHeader[1].trim()) expEnLines.push(enExpHeader[1].trim());
+          continue;
+        }
+
+        const expMatch = l.match(
+          /^(?:\*\*|__)?(?:💡|📝|👉|🔍|📖)?\s*(?:विस्तृत\s*व्याख्या|व्याख्या|हल|स्पष्टीकरण|विशेष\s*तथ्य|महत्वपूर्ण\s*बिंदु|Exp(?:lanation)?|Solution|Note|Key\s*Facts)(?:\*\*|__)?\s*(?:[:\-–=]|->|=>)\s*(.*)/i
+        );
+        if (expMatch) {
+          mode = "EXP";
+          expLang = /विस्तृत\s*व्याख्या|व्याख्या|हल|स्पष्टीकरण|विशेष\s*तथ्य|महत्वपूर्ण\s*बिंदु/.test(l) ? "HI" : "BOTH";
+          const body = expMatch[1].trim();
+          if (body) {
+            const sp = splitBilingualFlexible(body);
+            expHiLines.push(sp.hi);
+            if (sp.en !== sp.hi) expEnLines.push(sp.en);
+            else if (!/[\u0900-\u097F]/.test(body)) expEnLines.push(body);
+          }
+          continue;
+        }
+
+        const isListHeader = /^(?:सूची|List)\s*[-–]?\s*(?:I|II|1|2)/i.test(l);
+        const hasList1 = /सूची\s*[-–]?\s*(?:I|1)|List\s*[-–]?\s*(?:I|1)/i.test(qHiLines.join("\n"));
+        const hasList2 = /सूची\s*[-–]?\s*(?:II|2)|List\s*[-–]?\s*(?:II|2)/i.test(qHiLines.join("\n"));
+        const isInsideVerticalList1 = hasList1 && !hasList2 && /^[\(\[]?[a-dक-घ][\)\.\:\-]\s+/i.test(l);
+
+        const optMatch =
+          mode !== "EXP" && !isListHeader && !isInsideVerticalList1
+            ? l.match(/^(?:\*\*|__)?[\(\[]?([A-Ea-eकखगघङ])[\)\]\.\:\-]\s+(.*)/)
+            : null;
+
+        if (optMatch) {
+          mode = "OPT";
+          const sp = splitBilingualFlexible(optMatch[2]);
+          optsHi.push(sp.hi);
+          optsEn.push(sp.en);
+          continue;
+        }
+
+        if (mode === "Q") {
+          const stripPrefix = new RegExp(`^${qStartPattern.source}`, "i");
+          const cleanedQ = l.replace(stripPrefix, "").replace(/^\*+|\*+$/g, "").trim();
+          if (cleanedQ) {
+            const sp = splitBilingualFlexible(cleanedQ);
+            if (sp.hi !== sp.en) {
+              qHiLines.push(sp.hi);
+              qEnLines.push(sp.en);
+            } else if (/[\u0900-\u097F]/.test(cleanedQ)) {
+              qHiLines.push(cleanedQ);
+            } else {
+              qEnLines.push(cleanedQ);
+            }
+          }
+        } else if (mode === "EXP") {
+          const sp = splitBilingualFlexible(l);
+          if (expLang === "EN") {
+            expEnLines.push(l);
+          } else if (sp.hi !== sp.en) {
+            expHiLines.push(sp.hi);
+            expEnLines.push(sp.en);
+          } else if (/[\u0900-\u097F]/.test(l)) {
+            expHiLines.push(l);
+          } else {
+            expEnLines.push(l);
+          }
+        }
+      }
+
+      if ((qHiLines.length > 0 || qEnLines.length > 0) && optsHi.length >= 2) {
+        const cIdx = Math.min(optsHi.length - 1, Math.max(0, ansLetter.charCodeAt(0) - 65));
+        const baseQHi = (qHiLines.length > 0 ? qHiLines : qEnLines).join("\n");
+        const baseQEn = (qEnLines.length > 0 ? qEnLines : qHiLines).join("\n");
+        const qFinal = sharedPassageHi ? `📖 ${sharedPassageHi}\n\n❓ प्रश्न: ${baseQHi}` : baseQHi;
+        const qEnFinal = sharedPassageEn ? `📖 ${sharedPassageEn}\n\n❓ Question: ${baseQEn}` : baseQEn;
+
+        const correctOptHi = optsHi[cIdx] || "";
+        const correctOptEn = optsEn[cIdx] || correctOptHi;
+        const rawExpHi = expHiLines.join("\n").trim();
+        const rawExpEn = expEnLines.join("\n").trim();
+
+        const finalExpHi = rawExpHi
+          ? `✅ सही उत्तर: (${ansLetter}) ${correctOptHi}\n\n${rawExpHi}`
+          : `✅ सही उत्तर: (${ansLetter}) ${correctOptHi}`;
+        const finalExpEn = rawExpEn
+          ? `✅ Correct Answer: (${ansLetter}) ${correctOptEn}\n\n${rawExpEn}`
+          : rawExpHi
+          ? `✅ Correct Answer: (${ansLetter}) ${correctOptEn}\n\n${rawExpHi}`
+          : `✅ Correct Answer: (${ansLetter}) ${correctOptEn}`;
+
+        parsedItems.push({
+          type: detectedType,
+          q: qFinal,
+          q_en: qEnFinal,
+          opts: optsHi,
+          opts_en: optsEn,
+          correct: cIdx,
+          exp: finalExpHi,
+          exp_en: finalExpEn,
+        });
+      }
+    }
+  }
+
+  return parsedItems;
+}
+
