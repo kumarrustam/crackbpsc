@@ -258,34 +258,51 @@ function parseAllExamQuestions(rawInput: string) {
         }
       }
 
-      if ((qHiLines.length > 0 || qEnLines.length > 0) && optsHi.length >= 2) {
+      if ((qHiLines.length > 0 || qEnLines.length > 0) && optsHi.length >= 2) {        
         const cIdx = Math.min(optsHi.length - 1, Math.max(0, ansLetter.charCodeAt(0) - 65));
+        // True Dynamic Answer Position Randomizer: A (26%), B (27%), C (25%), D (22%)
+        const finalOptsHi = [...optsHi];
+        const finalOptsEn = [...optsEn];
+        let finalCIdx = cIdx;
+        let finalAnsLetter = ansLetter;
+
+        if (finalOptsHi.length >= 4 && finalCIdx < 4) {
+          const lastD = (finalOptsHi[3] || "").toLowerCase();
+          const hasFixedD = /उपर्युक्त|सभी|कोई नहीं|all of the above|none of the above/.test(lastD);
+          if (!hasFixedD) {
+            const roll = Math.random() * 100;
+            const targetIdx = roll < 26 ? 0 : roll < 53 ? 1 : roll < 78 ? 2 : 3;
+            if (targetIdx !== finalCIdx) {
+              [finalOptsHi[finalCIdx], finalOptsHi[targetIdx]] = [finalOptsHi[targetIdx], finalOptsHi[finalCIdx]];
+              [finalOptsEn[finalCIdx], finalOptsEn[targetIdx]] = [finalOptsEn[targetIdx], finalOptsEn[finalCIdx]];
+              finalCIdx = targetIdx;
+              finalAnsLetter = String.fromCharCode(65 + finalCIdx);
+            }
+          }
+        }
         const baseQHi = (qHiLines.length > 0 ? qHiLines : qEnLines).join("\n");
         const baseQEn = (qEnLines.length > 0 ? qEnLines : qHiLines).join("\n");
         const qFinal = sharedPassageHi ? `📖 ${sharedPassageHi}\n\n❓ प्रश्न: ${baseQHi}` : baseQHi;
         const qEnFinal = sharedPassageEn ? `📖 ${sharedPassageEn}\n\n❓ Question: ${baseQEn}` : baseQEn;
-
-        const correctOptHi = optsHi[cIdx] || "";
-        const correctOptEn = optsEn[cIdx] || correctOptHi;
+        const correctOptHi = finalOptsHi[finalCIdx] || "";
+        const correctOptEn = finalOptsEn[finalCIdx] || correctOptHi;
         const rawExpHi = expHiLines.join("\n").trim();
         const rawExpEn = expEnLines.join("\n").trim();
-
         const finalExpHi = rawExpHi
-          ? `✅ सही उत्तर: (${ansLetter}) ${correctOptHi}\n\n${rawExpHi}`
-          : `✅ सही उत्तर: (${ansLetter}) ${correctOptHi}`;
+          ? `✅ सही उत्तर: (${finalAnsLetter}) ${correctOptHi}\n\n${rawExpHi}`
+          : `✅ सही उत्तर: (${finalAnsLetter}) ${correctOptHi}`;
         const finalExpEn = rawExpEn
-          ? `✅ Correct Answer: (${ansLetter}) ${correctOptEn}\n\n${rawExpEn}`
+          ? `✅ Correct Answer: (${finalAnsLetter}) ${correctOptEn}\n\n${rawExpEn}`
           : rawExpHi
-          ? `✅ Correct Answer: (${ansLetter}) ${correctOptEn}\n\n${rawExpHi}`
-          : `✅ Correct Answer: (${ansLetter}) ${correctOptEn}`;
-
+          ? `✅ Correct Answer: (${finalAnsLetter}) ${correctOptEn}\n\n${rawExpHi}`
+          : `✅ Correct Answer: (${finalAnsLetter}) ${correctOptEn}`;
         parsedItems.push({
           type: detectedType,
           q: qFinal,
           q_en: qEnFinal,
-          opts: optsHi,
-          opts_en: optsEn,
-          correct: cIdx,
+          opts: finalOptsHi,
+          opts_en: finalOptsEn,
+          correct: finalCIdx,
           exp: finalExpHi,
           exp_en: finalExpEn,
         });
@@ -325,37 +342,58 @@ export default function GeminiBulkStudio({
     );
   };
 
+
   const buildMasterPromptText = (patternInstructions: string, count: number) => {
+    const safeBatch = Math.min(count, 10);
     const optLine =
       optionCount >= 5
         ? `\nE. अनुत्तरित प्रश्न / Question not attempted`
         : "";
-    return `Generate ${count} High-Level Bilingual (Hindi + English) MCQs for ${selSubExam} (${selSection}) covering: ${patternInstructions}.
+    return `Generate ${safeBatch} Ultra-High-Level Bilingual (Hindi + English) MCQs for ${selSubExam} (${selSection}) covering: ${patternInstructions}.
 
-STRICT LANGUAGE & FORMAT RULES:
-1. Keep Hindi (even if 1–4 English terms like UNESCO, GDP, RBI, DNA, H₂SO₄ appear inside) cleanly separated from 100% pure English using " / " on question & option lines, and separate Hindi & English explanation blocks.
-2. Format every question strictly as:
+MANDATORY RULES (STRICTLY ENFORCED ON EVERY SINGLE QUESTION):
+1. TRUE SHUFFLED ANSWER DISTRIBUTION (NO CLUSTERS):
+   - Keep option labels strictly in fixed order (A, B, C, D${optionCount >= 5 ? ", E" : ""}), while placing the correct answer in a completely shuffled, non-repeating mix across the batch (e.g. A, C, B, A, D, B, A, C, D, B) matching this exact target ratio: Option A = 26%, Option B = 27%, Option C = 25%, Option D = 22% (Total = 100%).
+   - NEVER group all A's together, NEVER all B's together, NEVER repeat the same answer letter more than twice consecutively, and generate a brand-new random sequence for every new set!
+   - ${optionCount >= 5 ? 'Option E MUST always remain "अनुत्तरित प्रश्न / Question not attempted" and must NOT be the correct answer.' : 'Use 4 options A, B, C, and D.'}
+
+2. ZERO DRY 5-WORD ONE-LINERS (STORY + CAUSE + EVENT + IMPACT RULE):
+   - STRICTLY FORBIDDEN to write short, dry, disconnected 5–10 word stubs (NEVER write fragmented stubs like "अमर सिंह कुँवर सिंह के भाई थे" or "रोहतास में विद्रोह का प्रभाव रहा").
+   - EVERY single point across ALL 4 sections MUST be a rich, self-contained, engaging 2–3 sentence narrative connecting WHO, WHEN (exact date/year), WHERE, WHY (cause), and HOW (result/impact), written like a gold-standard Civil Services textbook.
+
+3. STRICT DUAL-LANGUAGE SEPARATION:
+   - Separate Hindi and 100% pure English with " / " on question & option lines (keeping 1–4 English terms like UNESCO, GDP, RBI, DNA, H₂SO₄ inside Hindi as Hindi).
+   - Write the complete 4-Section Explanation first in pure Hindi under "विस्तृत व्याख्या:" and then the exact same 4-Section Explanation in pure English under "Explanation:".
+
+4. EXACT OUTPUT STRUCTURE FOR EVERY QUESTION:
 1. हिंदी प्रश्न / English Question
 A. हिंदी विकल्प 1 / English Option 1
 B. हिंदी विकल्प 2 / English Option 2
 C. हिंदी विकल्प 3 / English Option 3
 D. हिंदी विकल्प 4 / English Option 4${optLine}
-उत्तर: B
+उत्तर: (Truly shuffled: A 26%, B 27%, C 25%, D 22% — unique order every set!)
 विस्तृत व्याख्या:
-1️⃣ सही उत्तर की मूल व्याख्या एवं संपूर्ण गहराई: (सही विकल्प का संपूर्ण परिचय, इतिहास/भूगोल/विज्ञान/गणित का बेसिक + 10-सेकंड शॉर्ट ट्रिक, विजय, नीतियाँ, शहर, समकालीन तथ्य)
-2️⃣ अन्य सभी विकल्पों (शेष तीनों/चारों विकल्पों) की भी समान संपूर्ण गहराई वाली व्याख्या: (प्रत्येक अन्य विकल्प A, B, C, D का अलग उप-शीर्षक बनाकर ठीक खंड 1 जैसी ही पूरी गहराई दें)
-3️⃣ 📌 सभी परीक्षाओं में पूछे गए महत्वपूर्ण PYQ पॉइंट्स (UPSC • BPSC • BSSC • बिहार दरोगा • SSC • RPSC • JPSC • UPPSC):
-(ऊपर से बिना एक भी बात दोहराए, चारों विकल्पों A, B, C, D से जुड़े कम से कम 20 से 25 ठोस व अनछुए PYQ बुलेट पॉइंट्स दें)
+1️⃣ सही उत्तर एवं प्रत्येक कथन की संपूर्ण ऐतिहासिक/विषयगत व्याख्या (कारण और परिणाम सहित):
+(सही विकल्प क्यों सत्य है, इसके पीछे का पूरा घटनाक्रम, कारण, सटीक तिथि/वर्ष, स्थान, प्रमुख शासक/अधिकारी/वैज्ञानिक व उनके प्रभाव को 3–4 सुसंगत, रोचक अनुच्छेदों में समझाएं; यदि प्रश्न कूट/कथन या सूची मिलान वाला है तो प्रत्येक कथन की सत्यता या असत्यता का ठोस कारण स्पष्ट करें; यदि गणित/रीजनिंग है तो बेसिक चरणबद्ध विधि + 10-सेकंड शॉर्ट ट्रिक दोनों दें)
+(Exam Trap, तिथियों का कालानुक्रम, अधिकारियों के जोड़े, व समकालीन जुड़ाव) को स्पष्ट करे।
+
+2️⃣ अन्य सभी विकल्पों (शेष तीनों विकल्पों) का समान मज़बूत एवं तुलनात्मक विश्लेषण:
+(बाक़ी बचे प्रत्येक विकल्प का अलग उप-शीर्षक बनाकर उसका पूरा ऐतिहासिक/भौगोलिक/वैज्ञानिक परिचय, प्रमुख योगदान और 
+(Exam Trap, तिथियों का कालानुक्रम, अधिकारियों के जोड़े, व समकालीन जुड़ाव) को स्पष्ट करे।
+यह स्पष्ट करें कि वह इस प्रश्न का सही उत्तर क्यों नहीं है — प्रत्येक विकल्प के लिए 2–3 पूर्ण और मज़बूत वाक्य लिखें)
+
+3️⃣ 📌 सभी परीक्षाओं में पूछे गए महत्वपूर्ण PYQ बिंदु (UPSC • BPSC • BSSC • बिहार दरोगा • SSC • RPSC • JPSC • UPPSC):
+(ऊपर के दोनों खंडों की कोई भी बात दोहराए बिना, चारों विकल्पों से जुड़े 12 से 15 वास्तविक परीक्षा-स्तरीय PYQ बिंदु दें — प्रत्येक बिंदु के आगे परीक्षा का नाम जैसे [UPSC IAS], [BPSC], [BSSC], [बिहार दरोगा], [SSC CGL], [RPSC], [JPSC], [UPPSC] लिखकर 2–3 पूर्ण वाक्यों में बताएं कि उस परीक्षा में यह तथ्य किस घटना, तिथि और परिणाम के साथ पूछा गया था)
+ (Exam Trap, तिथियों का कालानुक्रम, अधिकारियों के जोड़े, व समकालीन जुड़ाव) को स्पष्ट करे।
 4️⃣ 🔮 आगामी परीक्षाओं के लिए संभावित महत्वपूर्ण बिंदु (Next Exam High-Yield Points):
-(ऊपर के तीनों खंडों का एक भी बिंदु दोहराए बिना, चारों विकल्पों के दायरे से आने वाली परीक्षाओं के लिए न्यूनतम 25 से 30 उच्च-स्तरीय रिवीजन बुलेट पॉइंट्स दें — केवल बुलेट पॉइंट्स, प्रश्न रूप में नहीं)
+(ऊपर के तीनों खंडों का एक भी बिंदु दोहराए बिना, चारों विकल्पों के दायरे से आने वाली परीक्षाओं के लिए 10 से 15 गहरे व संबंध-युक्त रिवीजन बिंदु दें — केवल साफ़-सुथरे बुलेट पॉइंट्स में, बिना प्रश्न रूप के, जहाँ प्रत्येक बिंदु एक घटना/तथ्य को दूसरे से जोड़ते हुए परीक्षा के संभावित मोड़,(Exam Trap, तिथियों का कालानुक्रम, अधिकारियों के जोड़े, व समकालीन जुड़ाव) को स्पष्ट करे।
+
 
 Explanation:
-(Now write the EXACT SAME 4-Section Zero-Repetition Encyclopedic Explanation in 100% pure English:
-1️⃣ Core Explanation & Complete Depth of Correct Option
-2️⃣ Equal Full-Depth Analysis of All Other Options (A, B, C, D)
-3️⃣ 📌 Important PYQ Points Asked Across All Exams (UPSC • BPSC • BSSC • Bihar SI • SSC • RPSC • JPSC • UPPSC) — Minimum 20–25 unique non-repeating PYQ bullets across all 4 options
-4️⃣ 🔮 Next Exam High-Yield Expected Points (Must-Revise Capsules) — Minimum 25–30 unique non-repeating revision bullets across all 4 options)`;
+(Now write the EXACT SAME 4-Section Context-Rich, Zero-Repetition Encyclopedic Explanation in 100% pure English following the exact same 2–3 sentence narrative depth per point — zero short stubs!)`;
   };
+
+
 
   const handleBulkImport = () => {
     if (!bulkText.trim()) {
