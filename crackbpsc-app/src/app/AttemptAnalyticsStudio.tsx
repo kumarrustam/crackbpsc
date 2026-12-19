@@ -599,9 +599,9 @@ export default function AttemptAnalyticsStudio({
                       );
                     })()}
                   
-                
-                    </div>
-                  
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
