@@ -15,7 +15,6 @@ import ProLeaderboardStudio from "./ProLeaderboardStudio";
 import AttemptAnalyticsStudio, { AttemptSnapshot } from "./AttemptAnalyticsStudio";
 import GeminiBulkStudio from "./GeminiBulkStudio";
 import ExplanationReactionBar from "./ExplanationReactionBar";
-import { StudentMahaMockCard, AdminMahaMockLauncher } from "./LiveMahaMockWidget";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -4681,36 +4680,18 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                 </div>
 
-                
-   <StudentMahaMockCard
-     lang={lang}
-     onStartLiveTest={(cfg) => {
-       const targetExam = cfg.subExam || selSubExam;
-       const targetSec = cfg.section || "Full Mock";
-       let liveList = questions.filter((qItem: any) =>
-         String(qItem.exam || "").toLowerCase().includes(targetExam.toLowerCase())
-       );
-       if (liveList.length === 0) liveList = [...questions];
-       liveList = liveList.slice(0, cfg.questionCount || 150);
-       if (liveList.length === 0) {
-         alert(lang === "HI" ? "⚠️ इस परीक्षा के प्रश्न अभी अपडेट हो रहे हैं!" : "⚠️ Questions for this exam are updating soon!");
-         return;
-       }
-       try {
-         sessionStorage.setItem("cb_active_test_title", cfg.title);
-       } catch {}
-       setSelSubExam(targetExam);
-       setSelSection(targetSec);
-       setActiveList(liveList);
-       setQIdx(0);
-       setQSec(0);
-       setAns({});
-       setSubmitted(false);
-       setInExam(true);
-     }}
-   />
-
-                                           
+                <div className="px-3.5 py-2 bg-gradient-to-r from-slate-900 via-indigo-950/90 to-slate-900 text-white rounded-2xl border border-indigo-500/30 flex items-center justify-between gap-2 shadow-sm">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-black tracking-wide shrink-0 animate-pulse">{liveTicker.badge}</span>
+                    <div className="truncate">
+                      <span className="font-black text-xs sm:text-sm text-white">{liveTicker.title}</span>
+                      <span className="text-[11px] text-slate-400 ml-2 hidden sm:inline">({liveTicker.meta})</span>
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); }} className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shrink-0 transition active:scale-95">Join Free ➔</button>
+                </div>
+                               
+            
          {pausedTestsList.length > 0 && (
            <div className="p-3 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50 border border-pink-200/90 shadow-sm space-y-2.5">
              <div className="flex items-center justify-between px-0.5">
@@ -6273,13 +6254,17 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   masterPrompt={buildExamGeminiPrompt(selSubExam)}
   onAddQuestions={(newQs) => setQuestions((prev: any[]) => [...newQs, ...prev])}
 />                                            
-                      
-   <AdminMahaMockLauncher lang={lang} />
-
-
+                      <button onClick={() => {
+                        const t = prompt("Live Test का नाम लिखें (जैसे: 72वीं BPSC Maha-Mock #2):"); if (!t || !t.trim()) return;
+                        const stIn = prompt("कितने दिन/समय बाद आएगा? (जैसे: 3 दिन बाद, बुधवार शाम 7 बजे):", "3 दिन बाद") || "जल्द आ रहा है";
+                        const dur = Number(prompt("टेस्ट का समय (मिनट में):", "120")) || 120;
+                        setLiveTests([{ id: Date.now(), title: t.trim(), cat: selCat, subEx: selSubExam, startsIn: stIn, duration: dur, isLive: false }, ...liveTests]);
+                        alert("✅ Live Test शेड्यूल हो गया! अब नीचे से प्रश्न बनाकर इस Live Test में जोड़ें।");
+                      }} className="px-2 py-1 bg-rose-600 text-white font-bold rounded text-[10px]">➕ नया Live Test</button>
+                    </div>
                   </div>
-               </div> 
-              
+                </div>
+              )}
                 <div className="flex flex-wrap gap-1">
                 {[{ id: "STD", name: "📝 सामान्य प्रश्न" }, { id: "MATCH", name: "🔗 कूट और मिलान डिब्बा" }, { id: "REASON", name: "⚖️ कथन और कारण डिब्बा" }].map((t) => (
                   <button key={t.id} onClick={() => setQType(t.id)} className={"px-2.5 py-1 rounded-lg font-extrabold border " + (qType === t.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-800")}>{t.name}</button>
@@ -6448,7 +6433,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
       </div>
     ))}
   </div>
-           
+                
             </div>
               </div>
           )}
@@ -7099,6 +7084,5 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
         </div>
       )}
     </div>
-  
   );
 }
