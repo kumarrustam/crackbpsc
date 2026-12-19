@@ -667,6 +667,7 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                 if (raw) savedObj = JSON.parse(raw);
               } catch {}
 
+              
               const handleRate = (starVal: number) => {
                 const next = { ...savedObj, stars: starVal };
                 try {
@@ -675,14 +676,14 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                   const filtered = allFb.filter((x: any) => x.attemptNum !== activeRun?.attemptNum);
                   filtered.unshift({
                     attemptNum: activeRun?.attemptNum,
-                    title: activeRun?.title || "Mock Test",
+                    title: activeRun?.exam || "Mock Test",
                     stars: starVal,
                     text: next.text,
                     date: new Date().toLocaleDateString("en-IN"),
                   });
                   localStorage.setItem("cb_all_student_feedbacks", JSON.stringify(filtered.slice(0, 100)));
                 } catch {}
-                setSelectedAttemptIdx((v) => v); // trigger refresh
+                setSelectedPointIdx((v) => v);
                 const el = document.getElementById(`fb_status_${fbKey}`);
                 if (el) el.textContent = `✨ Thank you for rating ${starVal}/5 Stars!`;
               };
@@ -697,7 +698,7 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                   const filtered = allFb.filter((x: any) => x.attemptNum !== activeRun?.attemptNum);
                   filtered.unshift({
                     attemptNum: activeRun?.attemptNum,
-                    title: activeRun?.title || "Mock Test",
+                    title: activeRun?.exam || "Mock Test",
                     stars: next.stars || 5,
                     text: val,
                     date: new Date().toLocaleDateString("en-IN"),
@@ -707,6 +708,7 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                 const el = document.getElementById(`fb_status_${fbKey}`);
                 if (el) el.textContent = isHi ? "✅ धन्यवाद! आपका फीडबैक सुरक्षित हो गया है।" : "✅ Thank you! Your feedback has been saved.";
               };
+
 
               return (
                 <div className="space-y-2.5">
