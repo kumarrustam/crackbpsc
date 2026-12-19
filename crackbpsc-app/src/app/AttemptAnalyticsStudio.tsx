@@ -597,44 +597,38 @@ export default function AttemptAnalyticsStudio({
   );
 })()}
 
-                              
-                            
-                          </div>
-                        
-                      </div>
-                    );
-                  })}
+
               </div>
-            )}
+            );
+          })}
+        </div>
+      )}
+
+      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
+        <div className="text-xs font-black text-slate-900">
+          {isHi ? "🔴 बार-बार गलत होने वाले टॉपिक (Priority Revision)" : "🔴 Repeatedly Wrong Topics (Priority Revision)"}
+        </div>
+        {repeatedMistakes.length === 0 ? (
+          <div className="text-[11px] font-semibold text-slate-500">
+            {isHi ? "🎉 बहुत बढ़िया! अभी तक कोई प्रश्न गलत नहीं हुआ है।" : "🎉 No wrong questions yet."}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {repeatedMistakes.map((m, idx) => (
+              <div key={idx} className="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200 space-y-1">
+                <div className="flex justify-between text-[10px] font-black text-rose-800">
+                  <span>{m.sub} • {m.topic}</span>
+                  <span>{`${m.wrongCount}x`}</span>
+                </div>
+                <div className="text-xs font-semibold text-slate-800">{m.qText}...</div>
+              </div>
+            ))}
           </div>
         )}
-
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
-          <div className="text-xs font-black text-slate-900">
-            {isHi ? "🎯 बार-बार गलत होने वाले टॉपिक (Priority Revision)" : "🎯 Repeatedly Wrong Topics"}
-          </div>
-          {repeatedMistakes.length === 0 ? (
-            <div className="text-[11px] font-semibold text-slate-500">
-              {isHi ? "🎉 बहुत बढ़िया! अभी तक कोई प्रश्न गलत नहीं हुआ है।" : "🎉 No wrong questions yet."}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {repeatedMistakes.map((m, idx) => (
-                <div key={idx} className="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200 space-y-1">
-                  <div className="flex justify-between text-[10px] font-black text-rose-800">
-                    <span>{m.sub} • {m.topic}</span>
-                    <span>{`(${m.wrongCount}x)`}</span>
-                  </div>
-                  <div className="text-xs font-semibold text-slate-800">{m.qText}...</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
 }
 
-
-            
+                       
+                            
