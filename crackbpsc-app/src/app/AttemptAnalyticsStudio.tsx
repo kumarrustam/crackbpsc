@@ -675,8 +675,8 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                   const allFb = JSON.parse(localStorage.getItem("cb_all_student_feedbacks") || "[]");
                   const filtered = allFb.filter((x: any) => x.attemptNum !== activeRun?.attemptNum);
                   filtered.unshift({
-                    attemptNum: activeRun?.attemptNum,
-                    title: activeRun?.exam || "Mock Test",
+                    attemptNum: activeRun?.attemptNum,                    
+             title: (activeRun as any)?.exam || "Mock Test",
                     stars: starVal,
                     text: next.text,
                     date: new Date().toLocaleDateString("en-IN"),
@@ -697,8 +697,8 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                   const allFb = JSON.parse(localStorage.getItem("cb_all_student_feedbacks") || "[]");
                   const filtered = allFb.filter((x: any) => x.attemptNum !== activeRun?.attemptNum);
                   filtered.unshift({
-                    attemptNum: activeRun?.attemptNum,
-                    title: activeRun?.exam || "Mock Test",
+                    attemptNum: activeRun?.attemptNum,                   
+title: (activeRun as any)?.exam || "Mock Test",
                     stars: next.stars || 5,
                     text: val,
                     date: new Date().toLocaleDateString("en-IN"),
