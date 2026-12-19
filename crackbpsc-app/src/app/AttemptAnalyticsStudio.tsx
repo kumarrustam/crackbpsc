@@ -590,10 +590,9 @@ export default function AttemptAnalyticsStudio({
                                 )}
                               </div>
                             );
-                          })}
-                          
-                          <ExplanationReactionBar
-                            questionId={q?.id || `${activeRun?.id || "run"}_${idx}`}
+                          })}                         
+                          <ExplanationReactionBar                            
+questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
                             lang={isHi ? "HI" : "EN"}
                           />
                         </div>
