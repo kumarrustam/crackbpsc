@@ -1,7 +1,7 @@
 
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-
+import ExplanationReactionBar from "./ExplanationReactionBar";
 export interface AttemptSnapshot {
   attemptNum: number;
   score: number;
@@ -540,12 +540,64 @@ export default function AttemptAnalyticsStudio({
                                   </div>
                                 );
                               })}
-                            </div>
-                            {expText && (
-                              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-slate-800">
-                                <strong>{isHi ? "💡 व्याख्या: " : "💡 Explanation: "}</strong>
-                                {expText}
-                              </div>
+                            
+{expText && (() => {
+  const sections = String(expText)
+    .split(/(?=(?:1️⃣|2️⃣|3️⃣|4️⃣))/g)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="space-y-2.5 pt-1">
+      {sections.map((secBlock, sIdx) => {
+        const lines = secBlock
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const heading = lines[0] || "";
+        const bodyLines = lines.slice(1);
+
+        const cardStyle =
+          sIdx === 0
+            ? "bg-amber-50/90 border-amber-300 text-slate-900"
+            : sIdx === 1
+            ? "bg-sky-50/90 border-sky-300 text-slate-900"
+            : sIdx === 2
+            ? "bg-indigo-50/90 border-indigo-300 text-slate-900"
+            : "bg-emerald-50/90 border-emerald-300 text-slate-900";
+
+        return (
+          <div
+            key={sIdx}
+            className={`p-3 rounded-xl border ${cardStyle} shadow-xs space-y-1.5 text-xs leading-relaxed`}
+          >
+            <div className="font-black text-slate-950 whitespace-pre-line">
+              {heading}
+            </div>
+            {bodyLines.length > 0 && (
+              <div className="space-y-1.5 pl-1">
+                {bodyLines.map((bLine, bIdx) => (
+                  <div
+                    key={bIdx}
+                    className="whitespace-pre-line text-slate-800 border-l-2 border-slate-400/60 pl-2"
+                  >
+                    {bLine}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <ExplanationReactionBar
+        questionId={qItem?.id || `${activeRun?.id || "run"}_${idx}`}
+        lang={isHi ? "HI" : "EN"}
+      />
+    </div>
+  );
+})()}
+
+
                             )}
                           </div>
                         )}
