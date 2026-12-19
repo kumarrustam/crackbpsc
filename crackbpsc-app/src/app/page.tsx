@@ -3829,6 +3829,242 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
 <SmartFlashcardsBox/>
               </div>
             )}
+            
+      {bottomTab === "CUSTOM_QUIZ" && (
+        <div className="space-y-4 pb-6">
+          <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 text-white p-4 rounded-2xl shadow-md flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-black tracking-tight">🎯 Custom Quiz Builder (अपनी पसंद का टेस्ट)</h2>
+              <p className="text-[11px] text-purple-100 mt-0.5">विषय, प्रश्नों की संख्या (5–50), और कठिनाई स्तर चुनकर तुरंत टेस्ट दें</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBottomTab("HOME")}
+              className="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-bold"
+            >
+              ← वापस
+            </button>
+          </div>
+
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="space-y-2">
+              <div className="text-xs font-black text-slate-900">1️⃣ विषय चुनें (Select Subject)</div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "ALL", label: "🌐 सभी विषय (All Mix)" },
+                  { id: "Bihar Special", label: "🏛️ Bihar Special" },
+                  { id: "History", label: "📜 History" },
+                  { id: "Polity", label: "⚖️ Polity" },
+                  { id: "Geography", label: "🌍 Geography" },
+                  { id: "Economy", label: "💹 Economy" },
+                  { id: "General Science", label: "🔬 Science" },
+                  { id: "Current Affairs", label: "📰 Current Affairs" },
+                  { id: "Maths", label: "📐 Maths" },
+                  { id: "Reasoning", label: "🧠 Reasoning" },
+                ].map((subItem) => {
+                  const active = customSub.split("::")[0] === subItem.id;
+                  return (
+                    <button
+                      key={subItem.id}
+                      type="button"
+                      onClick={() => {
+                        const diffPart = customSub.includes("::") ? `::${customSub.split("::")[1]}` : "";
+                        setCustomSub(`${subItem.id}${diffPart}`);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        active
+                          ? "bg-purple-600 text-white border-purple-600 shadow-xs"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50"
+                      }`}
+                    >
+                      {subItem.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-slate-100">
+              <div className="text-xs font-black text-slate-900">2️⃣ प्रश्नों की संख्या चुनें (Number of Questions)</div>
+              <div className="grid grid-cols-6 gap-1.5">
+                {[5, 10, 15, 20, 30, 50].map((cnt) => {
+                  const active = customCount === cnt;
+                  return (
+                    <button
+                      key={cnt}
+                      type="button"
+                      onClick={() => setCustomCount(cnt)}
+                      className={`py-2 rounded-xl text-xs font-black border transition-all ${
+                        active
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                          : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50"
+                      }`}
+                    >
+                      {cnt} Qs
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-slate-100">
+              <div className="text-xs font-black text-slate-900">3️⃣ कठिनाई का स्तर चुनें (Difficulty Level)</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  { id: "ALL", label: "⚡ सभी स्तर (Mixed)", desc: "संतुलित मिश्रण" },
+                  { id: "EASY", label: "🟢 आसान (Easy)", desc: "बेसिक व तथ्यात्मक" },
+                  { id: "MODERATE", label: "🟡 मध्यम (Moderate)", desc: "BPSC / BSSC स्तर" },
+                  { id: "TOUGH", label: "🔴 कठिन (Tough)", desc: "कूट, कथन व मिलान" },
+                ].map((lvl) => {
+                  const active = (customSub.includes(`::${lvl.id}`) || (!customSub.includes("::") && lvl.id === "ALL"));
+                  return (
+                    <button
+                      key={lvl.id}
+                      type="button"
+                      onClick={() => {
+                        const baseSub = customSub.split("::")[0];
+                        setCustomSub(lvl.id === "ALL" ? baseSub : `${baseSub}::${lvl.id}`);
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition-all ${
+                        active
+                          ? "bg-amber-50 border-amber-500 ring-1 ring-amber-400"
+                          : "bg-slate-50 border-slate-200 hover:bg-amber-50/40"
+                      }`}
+                    >
+                      <div className="text-xs font-black text-slate-900">{lvl.label}</div>
+                      <div className="text-[10px] text-slate-500 font-semibold">{lvl.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const [rawSub, rawDiff] = customSub.split("::");
+                const diff = rawDiff || "ALL";
+                let pool = [...questions];
+
+                if (rawSub && rawSub !== "ALL") {
+                  pool = pool.filter((qItem: any) =>
+                    String(qItem.sub || qItem.subject || qItem.section || "")
+                      .toLowerCase()
+                      .includes(rawSub.toLowerCase())
+                  );
+                }
+
+                if (diff === "TOUGH") {
+                  const toughPool = pool.filter((qItem: any) =>
+                    /कथन|कूट|सुमेलित|मिलान|statement|match|assertion|reason/i.test(String(qItem.q || qItem.text || ""))
+                  );
+                  if (toughPool.length > 0) pool = toughPool;
+                } else if (diff === "EASY") {
+                  const easyPool = pool.filter((qItem: any) =>
+                    !/कथन|कूट|सुमेलित|मिलान|statement|match|assertion|reason/i.test(String(qItem.q || qItem.text || ""))
+                  );
+                  if (easyPool.length > 0) pool = easyPool;
+                }
+
+                if (pool.length === 0) {
+                  alert(`⏳ "${rawSub}" विषय के प्रश्न अभी अपडेट हो रहे हैं! जल्द ही उपलब्ध होंगे।`);
+                  return;
+                }
+
+                const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, customCount);
+                const labelTitle = `${rawSub === "ALL" ? "All Subjects Mix" : rawSub} • ${customCount} Qs (${diff})`;
+                try {
+                  sessionStorage.setItem("cb_active_test_title", labelTitle);
+                } catch {}
+                setSelSubExam("Custom Mini Test");
+                setSelSection(rawSub === "ALL" ? "Practice Test" : rawSub);
+                setActiveList(shuffled);
+                setQIdx(0);
+                setQSec(0);
+                setAns({});
+                setSubmitted(false);
+                setInExam(true);
+              }}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-black text-sm shadow-md"
+            >
+              🚀 कस्टम क्विज़ शुरू करें ({customCount} प्रश्न) →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bottomTab === "MISTAKES" && (
+        <div className="space-y-3 pb-6">
+          <div className="bg-gradient-to-r from-rose-600 to-red-600 text-white p-4 rounded-2xl shadow-md flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-black">❌ My Mistakes रिवीजन हब ({mistakesList.length} प्रश्न)</h2>
+              <p className="text-[11px] text-rose-100 mt-0.5">परीक्षा में गलत हुए सभी प्रश्नों का अभ्यास और 4-खंडीय व्याख्या</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBottomTab("HOME")}
+              className="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-bold"
+            >
+              ← वापस
+            </button>
+          </div>
+
+          {mistakesList.length === 0 ? (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-2">
+              <div className="text-2xl">🎉</div>
+              <div className="text-sm font-black text-slate-900">अभी तक आपकी गलती सूची खाली है!</div>
+              <p className="text-xs text-slate-500">जब भी किसी मॉक टेस्ट में कोई प्रश्न गलत होगा, वह यहाँ अपने-आप रिवीजन के लिए जुड़ जाएगा।</p>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem("cb_active_test_title", `My Mistakes Practice (${mistakesList.length} Qs)`);
+                  } catch {}
+                  setSelSubExam("Custom Mini Test");
+                  setSelSection("Mistakes Revision");
+                  setActiveList(mistakesList);
+                  setQIdx(0);
+                  setQSec(0);
+                  setAns({});
+                  setSubmitted(false);
+                  setInExam(true);
+                }}
+                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm"
+              >
+                🔁 इन सभी {mistakesList.length} गलत प्रश्नों का तुरंत री-टेस्ट दें →
+              </button>
+
+              <div className="space-y-2.5">
+                {mistakesList.map((mItem: any, mIdx: number) => {
+                  const mOpts = Array.isArray(mItem.opts) ? mItem.opts : [];
+                  const corrOpt = mOpts[mItem.correct] || "";
+                  return (
+                    <div key={mIdx} className="bg-white p-3.5 rounded-2xl border border-rose-200 shadow-xs space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-black text-rose-700">
+                        <span>प्रश्न #{mIdx + 1} • {mItem.sub || mItem.subject || "General"}</span>
+                        <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200">
+                          ✅ सही: ({String.fromCharCode(65 + (mItem.correct || 0))}) {corrOpt}
+                        </span>
+                      </div>
+                      <div className="text-xs font-bold text-slate-900 whitespace-pre-line">{mItem.q || mItem.text}</div>
+                      {mItem.exp && (
+                        <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-slate-800 whitespace-pre-line leading-relaxed">
+                          {mItem.exp}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+            
             {bottomTab === "ATTEMPTED" && (
               <div className="min-h-[85vh] pb-24 overscroll-contain space-y-3">
                 <div className="sticky top-0 z-20 p-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl text-slate-900 flex items-center justify-between shadow-xs">
@@ -4548,29 +4784,33 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </svg>
               ),
             },
-            {
-              label: "Custom Quiz",
-              bg: "from-purple-500 to-pink-600 shadow-purple-500/20",
-              action: () => setSelSection("Practice Test"),
-              svg: (
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                </svg>
-              ),
-            },
-            {
-              label: "Mistakes (" + mistakesList.length + ")",
-              bg: "from-rose-500 to-red-600 shadow-rose-500/20",
-              action: () => {
-                setRevTab("mistakes");
-                openPage("REVISION");
-              },
-              svg: (
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              ),
-            },
+            
+    {
+      label: "Custom Quiz",
+      bg: "from-purple-500 to-pink-600 shadow-purple-500/20",
+      action: () => {
+        openPage("CUSTOM_QUIZ");
+      },
+      svg: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+      ),
+    },
+    {
+      label: "Mistakes (" + mistakesList.length + ")",
+      bg: "from-rose-500 to-red-600 shadow-rose-500/20",
+      action: () => {
+        openPage("MISTAKES");
+      },
+      svg: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      ),
+    },
+
+
             {
               label: "Free Zone",
               bg: "from-emerald-500 to-teal-600 shadow-emerald-500/20",
