@@ -6279,7 +6279,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
 
                   </div>
                </div> 
-              )}
+              
                 <div className="flex flex-wrap gap-1">
                 {[{ id: "STD", name: "📝 सामान्य प्रश्न" }, { id: "MATCH", name: "🔗 कूट और मिलान डिब्बा" }, { id: "REASON", name: "⚖️ कथन और कारण डिब्बा" }].map((t) => (
                   <button key={t.id} onClick={() => setQType(t.id)} className={"px-2.5 py-1 rounded-lg font-extrabold border " + (qType === t.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-800")}>{t.name}</button>
