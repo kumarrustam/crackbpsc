@@ -6270,7 +6270,11 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   patternLabel={getExamPatternRule(selSubExam).label}
   masterPrompt={buildExamGeminiPrompt(selSubExam)}
   onAddQuestions={(newQs) => setQuestions((prev: any[]) => [...newQs, ...prev])}
-/>                                            
+/>    
+                      
+<AdminMahaMockLauncher lang="EN" />
+
+                      
                       <button onClick={() => {
                         const t = prompt("Live Test का नाम लिखें (जैसे: 72वीं BPSC Maha-Mock #2):"); if (!t || !t.trim()) return;
                         const stIn = prompt("कितने दिन/समय बाद आएगा? (जैसे: 3 दिन बाद, बुधवार शाम 7 बजे):", "3 दिन बाद") || "जल्द आ रहा है";
