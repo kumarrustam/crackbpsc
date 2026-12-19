@@ -3913,7 +3913,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 {[
                   { id: "ALL", label: "⚡ सभी स्तर (Mixed)", desc: "संतुलित मिश्रण" },
                   { id: "EASY", label: "🟢 आसान (Easy)", desc: "बेसिक व तथ्यात्मक" },
-                  { id: "MODERATE", label: "🟡 मध्यम (Moderate)", desc: "BPSC / BSSC स्तर" },
+                  { id: "MODERATE", label: "🟡 मध्यम (Moderate)", desc: "मानक परीक्षा स्तर" },
                   { id: "TOUGH", label: "🔴 कठिन (Tough)", desc: "कूट, कथन व मिलान" },
                 ].map((lvl) => {
                   const active = (customSub.includes(`::${lvl.id}`) || (!customSub.includes("::") && lvl.id === "ALL"));
