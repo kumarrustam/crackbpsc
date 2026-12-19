@@ -3783,7 +3783,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               try { sessionStorage.setItem("cb_active_test_title", targetTitle); } catch {}
               setSelSection(targetSub);
               setActiveList(listToRun);
-              setCurrIdx(0);
+              setQIdx(0);
               setAns({});
               setSubmitted(false);
               setBottomTab("HOME");
