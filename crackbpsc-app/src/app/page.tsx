@@ -77,33 +77,103 @@ function InPlaceMistakes({ examId }: { examId?: string }) {
   );
 }
 
-function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
+
+function AttemptedSection({ examId, allSubjects = [], onStartTest, onReviewAttempt }: any) {
   const { attempted } = getSyncData(examId);
-  const doneNames = attempted.map((t: any) => t.subject || t.title);
-  const pending = allSubjects.filter((s: string) => !doneNames.includes(s));
+  const [selectedPillMap, setSelectedPillMap] = useState<Record<string, number>>({});
+
+  // Group all attempts by test title + subject so each test appears ONLY ONCE
+  const uniqueMap = new Map<string, { key: string; title: string; subject: string; runs: any[] }>();
+  attempted.forEach((t: any) => {
+    const key = `${String(t.title || "").trim()}__${String(t.subject || "").trim()}`;
+    if (!uniqueMap.has(key)) {
+      uniqueMap.set(key, {
+        key,
+        title: t.title || t.subject || "Practice Test",
+        subject: t.subject || "Practice",
+        runs: [t],
+      });
+    } else {
+      uniqueMap.get(key)!.runs.push(t);
+    }
+  });
+  const uniqueAttempted = Array.from(uniqueMap.values());
+
+  const doneNames = uniqueAttempted.map((g) => String(g.subject || g.title || "").toLowerCase());
+  const pending = allSubjects.filter((s: string) => !doneNames.includes(s.toLowerCase()));
+
   return (
     <div className="space-y-4 bg-white p-4 border border-gray-200 rounded-xl shadow-sm">
-      <div className="space-y-2">
-        {attempted.length ? attempted.map((t: any, i: number) => {
+      <div className="flex items-center justify-between text-xs font-bold text-slate-600 border-b border-slate-100 pb-2">
+        <span>✅ हल किए गए यूनिक टेस्ट</span>
+        <span>कुल: {uniqueAttempted.length}</span>
+      </div>
+      <div className="space-y-3">
+        {uniqueAttempted.length ? uniqueAttempted.map((group) => {
+          // runs[0] is latest; reverse so index 0 = 1st Attempt, last = Nth Attempt
+          const chronologicalRuns = [...group.runs].reverse();
+          const activePillIdx = selectedPillMap[group.key] ?? (chronologicalRuns.length - 1);
+          const t = chronologicalRuns[activePillIdx] || chronologicalRuns[chronologicalRuns.length - 1];
+
           const total = t.totalQ || t.totalQuestions || (Array.isArray(t.activeList) ? t.activeList.length : 0);
           const sc = Number(t.score ?? t.rightCnt ?? 0);
           const acc = total > 0 ? Math.round((sc / total) * 100) : (t.accuracy ?? 0);
+
           return (
-            <div key={i} className="p-3 bg-white border border-gray-200 rounded-xl flex justify-between items-center gap-2">
-              <div>
-                <span className="text-xs font-bold text-blue-600">{t.subject || "Practice"} • {t.date}</span>
-                <p className="font-bold text-gray-900 text-sm">{t.title || t.subject}</p>
-                <p className="text-xs text-gray-500">
-                  स्कोर: {sc}/{total || "?"} • एक्यूरेसी: {acc}%
-                </p>
+            <div key={group.key} className="p-3 bg-white border border-gray-200 rounded-xl space-y-2.5 shadow-2xs">
+              <div className="flex justify-between items-start gap-2">
+                <div>
+                  <span className="text-xs font-bold text-blue-600">
+                    {group.subject} • {t.date} • कुल {chronologicalRuns.length} बार हल
+                  </span>
+                  <p className="font-bold text-gray-900 text-sm">{group.title}</p>
+                  <p className="text-xs font-semibold text-slate-700 mt-0.5">
+                    अटेम्प्ट #{activePillIdx + 1} स्कोर: <span className="text-emerald-700 font-black">{sc}/{total || "?"}</span> • एक्यूरेसी: <span className="text-blue-700 font-black">{acc}%</span>
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onStartTest?.(t, true)}
+                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg"
+                  >
+                    Re-Attempt →
+                  </button>
+                  {Array.isArray(t.activeList) && t.activeList.length > 0 && onReviewAttempt && (
+                    <button
+                      type="button"
+                      onClick={() => onReviewAttempt(t, activePillIdx + 1)}
+                      className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold rounded-lg"
+                    >
+                      📊 रिज़ल्ट देखें (#{activePillIdx + 1})
+                    </button>
+                  )}
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onStartTest?.(t)}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shrink-0"
-              >
-                Re-Attempt →
-              </button>
+
+              {/* Horizontal Scrollable Attempt Pill Bar (1st, 2nd, 3rd ... 50th) */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-slate-100">
+                {chronologicalRuns.map((runItem, rIdx) => {
+                  const rTotal = runItem.totalQ || runItem.totalQuestions || (Array.isArray(runItem.activeList) ? runItem.activeList.length : 0);
+                  const rSc = Number(runItem.score ?? runItem.rightCnt ?? 0);
+                  const rAcc = rTotal > 0 ? Math.round((rSc / rTotal) * 100) : (runItem.accuracy ?? 0);
+                  const isSel = rIdx === activePillIdx;
+                  return (
+                    <button
+                      key={rIdx}
+                      type="button"
+                      onClick={() => setSelectedPillMap((prev) => ({ ...prev, [group.key]: rIdx }))}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-black whitespace-nowrap border transition-all ${
+                        isSel
+                          ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50"
+                      }`}
+                    >
+                      #{rIdx + 1} • {rAcc}%
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           );
         }) : (
@@ -116,7 +186,11 @@ function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
         <h3 className="text-sm font-bold text-gray-800 mb-2">अन्य विषय व टेस्ट भी मौजूद हैं, इन्हें भी आप देखें:</h3>
         <div className="grid grid-cols-2 gap-2">
           {pending.map((sub: string, i: number) => (
-            <div key={i} onClick={() => onStartTest?.({ subject: sub, title: sub })} className="p-2.5 bg-gray-50 hover:bg-blue-50 border border-gray-200 rounded-lg flex justify-between items-center cursor-pointer">
+            <div
+              key={i}
+              onClick={() => onStartTest?.({ subject: sub, title: `${sub} — Practice Test` }, false)}
+              className="p-2.5 bg-gray-50 hover:bg-blue-50 border border-gray-200 rounded-lg flex justify-between items-center cursor-pointer"
+            >
               <span className="text-xs font-medium text-gray-800">{sub}</span>
               <span className="text-[11px] font-bold text-blue-600">Start →</span>
             </div>
@@ -126,6 +200,8 @@ function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
     </div>
   );
 }
+
+
 
 function SmartFlashcardsBox({ examId }: { examId?: string }) {
   const [flipped, setFlipped] = useState(false);
@@ -3764,29 +3840,50 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                   </div>
                   <span className="text-xs text-slate-500 font-bold">कुल: {attemptedList.length}</span>
                 </div>                    
+          
           <AttemptedSection
             allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science", "Maths", "Reasoning"]}
-            onStartTest={(t: any) => {
-              const targetSub = t?.subject || "Bihar Special";
-              const targetTitle = t?.title || `${targetSub} — Re-Attempt`;
-              let listToRun = Array.isArray(t?.activeList) && t.activeList.length > 0
-                ? t.activeList
-                : questions.filter((q: any) =>
-                    String(q.section || q.subject || "").toLowerCase().includes(targetSub.toLowerCase()) ||
-                    String(q.exam || "").toLowerCase().includes(String(t?.examId || selSubExam).toLowerCase())
-                  );
-              if (!listToRun || listToRun.length === 0) listToRun = questions.slice(0, 15);
-              if (listToRun.length === 0) {
-                alert("⚠️ इस विषय के प्रश्न उपलब्ध नहीं हैं!");
+            onStartTest={(t: any, isReAttempt?: boolean) => {
+              const targetSub = String(t?.subject || "").trim();
+              const targetTitle = t?.title || `${targetSub} — Practice Test`;
+
+              let listToRun: any[] = [];
+              if (isReAttempt && Array.isArray(t?.activeList) && t.activeList.length > 0) {
+                listToRun = t.activeList;
+              } else if (targetSub) {
+                listToRun = questions.filter((q: any) => {
+                  const sec = String(q.section || q.subject || "").toLowerCase();
+                  return sec === targetSub.toLowerCase() || sec.includes(targetSub.toLowerCase());
+                });
+              }
+
+              if (!listToRun || listToRun.length === 0) {
+                alert(`⏳ "${targetSub || targetTitle}" विषय के प्रश्न अभी अपडेट हो रहे हैं! जल्द ही उपलब्ध होंगे।`);
                 return;
               }
-              try { sessionStorage.setItem("cb_active_test_title", targetTitle); } catch {}
-              setSelSection(targetSub);
+
+              try {
+                sessionStorage.setItem("cb_active_test_title", targetTitle);
+                sessionStorage.setItem("cb_return_to_attempted", "1");
+              } catch {}
+              setSelSection(targetSub || selSection);
               setActiveList(listToRun);
               setQIdx(0);
               setAns({});
               setSubmitted(false);
-              setBottomTab("HOME");
+              setInExam(true);
+            }}
+            onReviewAttempt={(t: any) => {
+              if (!Array.isArray(t?.activeList) || t.activeList.length === 0) return;
+              try {
+                sessionStorage.setItem("cb_active_test_title", t.title || t.subject || "Review");
+                sessionStorage.setItem("cb_return_to_attempted", "1");
+              } catch {}
+              setSelSection(t.subject || selSection);
+              setActiveList(t.activeList);
+              setAns(t.ans || {});
+              setQIdx(0);
+              setSubmitted(true);
               setInExam(true);
             }}
           />
