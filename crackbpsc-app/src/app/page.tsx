@@ -6278,7 +6278,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
 
 
                   </div>
-                </div>
+                
               )}
                 <div className="flex flex-wrap gap-1">
                 {[{ id: "STD", name: "📝 सामान्य प्रश्न" }, { id: "MATCH", name: "🔗 कूट और मिलान डिब्बा" }, { id: "REASON", name: "⚖️ कथन और कारण डिब्बा" }].map((t) => (
