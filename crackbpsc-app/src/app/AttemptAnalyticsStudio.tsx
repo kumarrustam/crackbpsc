@@ -599,7 +599,7 @@ export default function AttemptAnalyticsStudio({
                       );
                     })()}                  
                       </div>
-                    )}
+                    
                   </div>
                 );
               })}
