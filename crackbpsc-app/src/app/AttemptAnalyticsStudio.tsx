@@ -542,4 +542,105 @@ export default function AttemptAnalyticsStudio({
                               })}
                             
 
-          
+     
+                    {expText && (() => {
+                      const sections = String(expText)
+                        .split(/(?=(?:1️⃣|2️⃣|3️⃣|4️⃣))/g)
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+
+                      return (
+                        <div className="space-y-2.5 pt-1">
+                          {sections.map((secBlock, sIdx) => {
+                            const lines = secBlock
+                              .split("\n")
+                              .map((l) => l.trim())
+                              .filter(Boolean);
+                            const heading = lines[0] || "";
+                            const bodyLines = lines.slice(1);
+
+                            const cardStyle =
+                              sIdx === 0
+                                ? "bg-amber-50/90 border-amber-300 text-slate-900"
+                                : sIdx === 1
+                                ? "bg-sky-50/90 border-sky-300 text-slate-900"
+                                : sIdx === 2
+                                ? "bg-indigo-50/90 border-indigo-300 text-slate-900"
+                                : "bg-emerald-50/90 border-emerald-300 text-slate-900";
+
+                            return (
+                              <div
+                                key={sIdx}
+                                className={`p-3 rounded-xl border ${cardStyle} shadow-xs space-y-1.5 text-xs leading-relaxed`}
+                              >
+                                <div className="font-black text-slate-950 whitespace-pre-line">
+                                  {heading}
+                                </div>
+                                {bodyLines.length > 0 && (
+                                  <div className="space-y-1.5 pl-1">
+                                    {bodyLines.map((bLine, bIdx) => (
+                                      <div
+                                        key={bIdx}
+                                        className="whitespace-pre-line text-slate-800 border-l-2 border-slate-400/60 pl-2"
+                                      >
+                                        {bLine}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                          <ExplanationReactionBar
+                            questionId={qItem?.id || `${activeRun?.id || "run"}_${idx}`}
+                            lang={isHi ? "HI" : "EN"}
+                          />
+                        </div>
+                      );
+                    })()}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
+            <div className="text-xs font-black text-slate-900">
+              {isHi
+                ? "🔴 बार-बार गलत होने वाले टॉपिक (Priority Revision)"
+                : "🔴 Repeatedly Wrong Topics (Priority Revision)"}
+            </div>
+            {repeatedMistakes.length === 0 ? (
+              <div className="text-[11px] font-semibold text-slate-500">
+                {isHi
+                  ? "🎉 बहुत बढ़िया! अभी तक कोई प्रश्न गलत नहीं हुआ है।"
+                  : "🎉 No wrong questions yet."}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {repeatedMistakes.map((m, idx) => (
+                  <div
+                    key={idx}
+                    className="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200 space-y-1"
+                  >
+                    <div className="flex justify-between text-[10px] font-black text-rose-800">
+                      <span>
+                        {m.sub} • {m.topic}
+                      </span>
+                      <span>{`${m.wrongCount}x`}</span>
+                    </div>
+                    <div className="text-xs font-semibold text-slate-800">
+                      {m.qText}...
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+                
