@@ -608,8 +608,6 @@ export default function AttemptAnalyticsStudio({
       </div>
     )}
 
-
-
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
             <div className="text-xs font-black text-slate-900">
               {isHi
@@ -646,6 +644,7 @@ export default function AttemptAnalyticsStudio({
         </div>
       )}
     </div>
+   </div>   
   );
 }
 
