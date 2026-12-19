@@ -591,18 +591,24 @@ export default function AttemptAnalyticsStudio({
                               </div>
                             );
                           })}
+                          
                           <ExplanationReactionBar
-                            questionId={qItem?.id || `${activeRun?.id || "run"}_${idx}`}
+                            questionId={q?.id || `${activeRun?.id || "run"}_${idx}`}
                             lang={isHi ? "HI" : "EN"}
                           />
                         </div>
                       );
                     })()}
                   </div>
-                );
-              })}
+                </div>
+              )}
             </div>
-          )}
+          );
+        })}
+      </div>
+    )}
+
+
 
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
             <div className="text-xs font-black text-slate-900">
