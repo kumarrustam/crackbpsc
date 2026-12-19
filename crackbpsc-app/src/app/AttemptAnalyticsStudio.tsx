@@ -640,6 +640,122 @@ questionId={q?.id || `${activeRun?.attemptNum || "run"}_${idx}`}
               </div>
             )}
           </div>
+           
+          {/* Stylish 5-Star Rating & Optional Feedback Section */}
+          <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 border border-amber-400/40 shadow-md space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-black tracking-wide text-amber-300">
+                  ⭐ Your Ratings &amp; Feedback Matters
+                </h3>
+                <p className="text-[11px] text-slate-300 mt-0.5">
+                  {isHi
+                    ? "आपकी रेटिंग और सुझाव हमारे लिए अमूल्य हैं (पूर्णतः वैकल्पिक)"
+                    : "Rate this test experience & share optional suggestions"}
+                </p>
+              </div>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200">
+                Optional
+              </span>
+            </div>
+
+            {(() => {
+              const fbKey = `cb_test_feedback_${activeRun?.attemptNum || "run"}`;
+              let savedObj = { stars: 0, text: "", sent: false };
+              try {
+                const raw = localStorage.getItem(fbKey);
+                if (raw) savedObj = JSON.parse(raw);
+              } catch {}
+
+              const handleRate = (starVal: number) => {
+                const next = { ...savedObj, stars: starVal };
+                try {
+                  localStorage.setItem(fbKey, JSON.stringify(next));
+                  const allFb = JSON.parse(localStorage.getItem("cb_all_student_feedbacks") || "[]");
+                  const filtered = allFb.filter((x: any) => x.attemptNum !== activeRun?.attemptNum);
+                  filtered.unshift({
+                    attemptNum: activeRun?.attemptNum,
+                    title: activeRun?.title || "Mock Test",
+                    stars: starVal,
+                    text: next.text,
+                    date: new Date().toLocaleDateString("en-IN"),
+                  });
+                  localStorage.setItem("cb_all_student_feedbacks", JSON.stringify(filtered.slice(0, 100)));
+                } catch {}
+                setSelectedAttemptIdx((v) => v); // trigger refresh
+                const el = document.getElementById(`fb_status_${fbKey}`);
+                if (el) el.textContent = `✨ Thank you for rating ${starVal}/5 Stars!`;
+              };
+
+              const handleSendFeedback = () => {
+                const inp = document.getElementById(`fb_input_${fbKey}`) as HTMLTextAreaElement | null;
+                const val = inp ? inp.value.trim() : "";
+                const next = { ...savedObj, text: val, sent: true };
+                try {
+                  localStorage.setItem(fbKey, JSON.stringify(next));
+                  const allFb = JSON.parse(localStorage.getItem("cb_all_student_feedbacks") || "[]");
+                  const filtered = allFb.filter((x: any) => x.attemptNum !== activeRun?.attemptNum);
+                  filtered.unshift({
+                    attemptNum: activeRun?.attemptNum,
+                    title: activeRun?.title || "Mock Test",
+                    stars: next.stars || 5,
+                    text: val,
+                    date: new Date().toLocaleDateString("en-IN"),
+                  });
+                  localStorage.setItem("cb_all_student_feedbacks", JSON.stringify(filtered.slice(0, 100)));
+                } catch {}
+                const el = document.getElementById(`fb_status_${fbKey}`);
+                if (el) el.textContent = isHi ? "✅ धन्यवाद! आपका फीडबैक सुरक्षित हो गया है।" : "✅ Thank you! Your feedback has been saved.";
+              };
+
+              return (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-center gap-2 py-1">
+                    {[1, 2, 3, 4, 5].map((starNum) => (
+                      <button
+                        key={starNum}
+                        type="button"
+                        onClick={() => handleRate(starNum)}
+                        className="w-10 h-10 rounded-xl bg-white/10 hover:bg-amber-400/20 border border-white/15 hover:border-amber-400 flex items-center justify-center text-xl transition-transform active:scale-95"
+                        title={`${starNum} Star`}
+                      >
+                        <span className={starNum <= savedObj.stars ? "text-amber-400" : "text-slate-400"}>
+                          ★
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <textarea
+                    id={`fb_input_${fbKey}`}
+                    rows={2}
+                    defaultValue={savedObj.text}
+                    placeholder={
+                      isHi
+                        ? "यहाँ अपना सुझाव या अनुभव लिखें (वैकल्पिक — अनिवार्य नहीं)..."
+                        : "Write your feedback or suggestion here (Optional)..."
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+                  />
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span id={`fb_status_${fbKey}`} className="text-[11px] font-bold text-emerald-300">
+                      {savedObj.stars > 0 ? `⭐ Rated ${savedObj.stars}/5` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSendFeedback}
+                      className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-950 font-black text-xs shadow-xs"
+                    >
+                      {isHi ? "सबमिट करें (Submit)" : "Submit Feedback"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+            
         </div>
       )}
     </div>
