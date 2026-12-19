@@ -4682,7 +4682,7 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                 </div>
                 
       <StudentMahaMockCard
-        lang={lang}
+        lang="EN"
         onStartLiveTest={(cfg) => {
           const targetExam = cfg.subExam || selSubExam;
           const targetSec = cfg.section || "Full Mock";
@@ -4691,9 +4691,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           );
           if (liveList.length === 0) liveList = [...questions];
           liveList = liveList.slice(0, cfg.questionCount || 150);
-          if (liveList.length === 0) {
-            alert(lang === "HI" ? "⚠️ इस परीक्षा के प्रश्न अभी अपडेट हो रहे हैं!" : "⚠️ Questions for this exam are updating soon!");
-            return;
+          if (liveList.length === 0) {      
+alert("⚠️ Questions for this exam are updating soon! (इस परीक्षा के प्रश्न अभी अपडेट हो रहे हैं!)");
+return;
           }
           try {
             sessionStorage.setItem("cb_active_test_title", cfg.title);
