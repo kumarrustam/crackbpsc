@@ -76,28 +76,57 @@ function InPlaceMistakes({ examId }: { examId?: string }) {
     </div>
   );
 }
+
 function AttemptedSection({ examId, allSubjects = [], onStartTest }: any) {
   const { attempted } = getSyncData(examId);
-  const doneNames = attempted.map((t: any) => t.subject);
+  const doneNames = attempted.map((t: any) => t.subject || t.title);
   const pending = allSubjects.filter((s: string) => !doneNames.includes(s));
   return (
     <div className="space-y-4 bg-white p-4 border border-gray-200 rounded-xl shadow-sm">
-      <div className="space-y-2">{attempted.length ? attempted.map((t: any, i: number) => (
-        <div key={i} className="p-3 bg-white border border-gray-200 rounded-xl flex justify-between items-center">
-          <div><span className="text-xs text-blue-600 font-bold">{t.subject} • {t.date}</span><h4 className="font-semibold text-gray-900 text-sm">{t.title}</h4><p className="text-xs text-gray-500">स्कोर: {t.score}/{t.total} • एक्यूरेसी: {t.accuracy}%</p></div>
-          <button onClick={() => onStartTest(t)} className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg">Re-Attempt →</button>
-        </div>)) : <p className="text-sm text-gray-500 p-3 bg-gray-50 rounded-xl">अभी तक कोई टेस्ट अटेम्प्ट नहीं किया गया है।</p>}
+      <div className="space-y-2">
+        {attempted.length ? attempted.map((t: any, i: number) => {
+          const total = t.totalQ || t.totalQuestions || (Array.isArray(t.activeList) ? t.activeList.length : 0);
+          const sc = Number(t.score ?? t.rightCnt ?? 0);
+          const acc = total > 0 ? Math.round((sc / total) * 100) : (t.accuracy ?? 0);
+          return (
+            <div key={i} className="p-3 bg-white border border-gray-200 rounded-xl flex justify-between items-center gap-2">
+              <div>
+                <span className="text-xs font-bold text-blue-600">{t.subject || "Practice"} • {t.date}</span>
+                <p className="font-bold text-gray-900 text-sm">{t.title || t.subject}</p>
+                <p className="text-xs text-gray-500">
+                  स्कोर: {sc}/{total || "?"} • एक्यूरेसी: {acc}%
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onStartTest?.(t)}
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shrink-0"
+              >
+                Re-Attempt →
+              </button>
+            </div>
+          );
+        }) : (
+          <p className="text-sm text-gray-500 p-3 bg-gray-50 rounded-xl">
+            अभी तक कोई टेस्ट हल नहीं किया गया है।
+          </p>
+        )}
       </div>
-      <div className="pt-3 border-t border-gray-100"><h3 className="text-sm font-bold text-gray-800 mb-2">अन्य विषय व टेस्ट भी मौजूद हैं, इन्हें भी आप देखें:</h3>
-        <div className="grid grid-cols-2 gap-2">{pending.map((sub: string, i: number) => (
-          <div key={i} onClick={() => onStartTest({ subject: sub })} className="p-2.5 bg-white border border-gray-200 rounded-lg flex justify-between items-center cursor-pointer hover:border-blue-500">
-            <span className="text-xs font-medium text-gray-800">{sub}</span><span className="text-xs text-blue-600 font-bold">Start →</span>
-          </div>))}
+      <div className="pt-3 border-t border-gray-100">
+        <h3 className="text-sm font-bold text-gray-800 mb-2">अन्य विषय व टेस्ट भी मौजूद हैं, इन्हें भी आप देखें:</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {pending.map((sub: string, i: number) => (
+            <div key={i} onClick={() => onStartTest?.({ subject: sub, title: sub })} className="p-2.5 bg-gray-50 hover:bg-blue-50 border border-gray-200 rounded-lg flex justify-between items-center cursor-pointer">
+              <span className="text-xs font-medium text-gray-800">{sub}</span>
+              <span className="text-[11px] font-bold text-blue-600">Start →</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 }
+
 function SmartFlashcardsBox({ examId }: { examId?: string }) {
   const [flipped, setFlipped] = useState(false);
   const { flashcards } = getSyncData(examId);
@@ -3734,8 +3763,34 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="font-extrabold text-sm text-slate-900">✅ Attempted Tests & Quizzes</span>
                   </div>
                   <span className="text-xs text-slate-500 font-bold">कुल: {attemptedList.length}</span>
-                </div>               
-<AttemptedSection allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science"]} onStartTest={(t: any) => setActiveWeakModalSub(t.subject || "History")} />
+                </div>                    
+          <AttemptedSection
+            allSubjects={["Current Affairs", "Bihar Special", "History", "Polity", "Economy", "Geography", "Science", "Maths", "Reasoning"]}
+            onStartTest={(t: any) => {
+              const targetSub = t?.subject || "Bihar Special";
+              const targetTitle = t?.title || `${targetSub} — Re-Attempt`;
+              let listToRun = Array.isArray(t?.activeList) && t.activeList.length > 0
+                ? t.activeList
+                : questions.filter((q: any) =>
+                    String(q.section || q.subject || "").toLowerCase().includes(targetSub.toLowerCase()) ||
+                    String(q.exam || "").toLowerCase().includes(String(t?.examId || selSubExam).toLowerCase())
+                  );
+              if (!listToRun || listToRun.length === 0) listToRun = questions.slice(0, 15);
+              if (listToRun.length === 0) {
+                alert("⚠️ इस विषय के प्रश्न उपलब्ध नहीं हैं!");
+                return;
+              }
+              try { sessionStorage.setItem("cb_active_test_title", targetTitle); } catch {}
+              setSelSection(targetSub);
+              setActiveList(listToRun);
+              setCurrIdx(0);
+              setAns({});
+              setSubmitted(false);
+              setBottomTab("HOME");
+              setInExam(true);
+            }}
+          />
+                
               </div>
             )}             
             {bottomTab === "WEAK" && (() => {
