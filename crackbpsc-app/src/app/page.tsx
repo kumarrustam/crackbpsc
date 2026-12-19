@@ -15,6 +15,7 @@ import ProLeaderboardStudio from "./ProLeaderboardStudio";
 import AttemptAnalyticsStudio, { AttemptSnapshot } from "./AttemptAnalyticsStudio";
 import GeminiBulkStudio from "./GeminiBulkStudio";
 import ExplanationReactionBar from "./ExplanationReactionBar";
+import { StudentMahaMockCard, AdminMahaMockLauncher } from "./LiveMahaMockWidget";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -4679,19 +4680,35 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
                     <span className="px-2.5 py-1.5 bg-emerald-500/10 text-emerald-300 border border-emerald-400/25 rounded-xl">🎯 लक्ष्य: 20 Qs</span>
                   </div>
                 </div>
-
-                <div className="px-3.5 py-2 bg-gradient-to-r from-slate-900 via-indigo-950/90 to-slate-900 text-white rounded-2xl border border-indigo-500/30 flex items-center justify-between gap-2 shadow-sm">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-black tracking-wide shrink-0 animate-pulse">{liveTicker.badge}</span>
-                    <div className="truncate">
-                      <span className="font-black text-xs sm:text-sm text-white">{liveTicker.title}</span>
-                      <span className="text-[11px] text-slate-400 ml-2 hidden sm:inline">({liveTicker.meta})</span>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => { setSelSection("Practice Test"); setDrillStep(3); }} className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shrink-0 transition active:scale-95">Join Free ➔</button>
-                </div>
-                               
-            
+                
+      <StudentMahaMockCard
+        lang={lang}
+        onStartLiveTest={(cfg) => {
+          const targetExam = cfg.subExam || selSubExam;
+          const targetSec = cfg.section || "Full Mock";
+          let liveList = questions.filter((qItem: any) =>
+            String(qItem.exam || "").toLowerCase().includes(targetExam.toLowerCase())
+          );
+          if (liveList.length === 0) liveList = [...questions];
+          liveList = liveList.slice(0, cfg.questionCount || 150);
+          if (liveList.length === 0) {
+            alert(lang === "HI" ? "⚠️ इस परीक्षा के प्रश्न अभी अपडेट हो रहे हैं!" : "⚠️ Questions for this exam are updating soon!");
+            return;
+          }
+          try {
+            sessionStorage.setItem("cb_active_test_title", cfg.title);
+          } catch {}
+          setSelSubExam(targetExam);
+          setSelSection(targetSec);
+          setActiveList(liveList);
+          setQIdx(0);
+          setQSec(0);
+          setAns({});
+          setSubmitted(false);
+          setInExam(true);
+        }}
+      />
+                                          
          {pausedTestsList.length > 0 && (
            <div className="p-3 rounded-2xl bg-gradient-to-r from-pink-50 via-rose-50 to-pink-50 border border-pink-200/90 shadow-sm space-y-2.5">
              <div className="flex items-center justify-between px-0.5">
