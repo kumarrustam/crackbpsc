@@ -6940,7 +6940,6 @@ const subs = getExamSyllabusSubjects(exName);
             <button onClick={() => { if (!contact) return; setUser(contact); setLoginOpen(false); setPopupOpen(true); setAdHideToday(false); }} className="w-full bg-blue-600 text-white font-bold py-2 rounded-lg text-sm">Login करें →</button>
           </div>
         </div>
-      )}
     )}                                  
   );
 }
