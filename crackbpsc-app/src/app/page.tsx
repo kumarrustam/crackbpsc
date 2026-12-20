@@ -5166,12 +5166,12 @@ const subs = getExamSyllabusSubjects(exName);
   }}
   sbUrl={SB_URL}
   sbKey={SB_KEY}
-/>                                        
-                                                                                          
-  <footer className="pt-4 pb-6 px-3 border-t border-slate-200 text-slate-500 text-[10px] leading-relaxed space-y-2 text-center">
-</div>
-   );
-  })()}            
+/>                
+
+              </div>
+                );
+                })()}                                                                                       
+  <footer className="pt-4 pb-6 px-3 border-t border-slate-200 text-slate-500 text-[10px] leading-relaxed space-y-2 text-center">          
   <div className="font-bold text-slate-800 text-xs">Terms &amp; Conditions (नियम एवं शर्तें)</div>
   <p className="text-left sm:text-center max-w-3xl mx-auto">
     <strong>1. स्वीकृति:</strong> प्लेटफ़ॉर्म के उपयोग से आप सभी शर्तों से सहमत हैं। <strong>2. शैक्षणिक उद्देश्य:</strong> सामग्री केवल तैयारी हेतु है; अंतिम पुष्टि हेतु आयोग की आधिकारिक सूचना देखें। <strong>3. कॉपीराइट:</strong> प्रश्न, PDF व डिज़ाइन की कॉपी या शेयरिंग सख्त वर्जित है। <strong>4. अकाउंट सुरक्षा:</strong> Account Sharing पर अकाउंट बंद किया जा सकता है। <strong>5. रिफंड नीति:</strong> डिजिटल कोर्स/टेस्ट सक्रिय होने के बाद No Refund (केवल Double Payment पर वापसी)। <strong>6. गोपनीयता:</strong> आपका डेटा सुरक्षित है व किसी थर्ड-पार्टी को नहीं बेचा जाता। <strong>7. आचार संहिता:</strong> तकनीकी दुरुपयोग या स्पैम वर्जित है। <strong>8. संशोधन:</strong> नियमों/कीमतों में बदलाव का अधिकार सुरक्षित (न्यायक्षेत्र: पटना, बिहार)।
