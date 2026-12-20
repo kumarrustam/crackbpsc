@@ -17,6 +17,7 @@ import GeminiBulkStudio from "./GeminiBulkStudio";
 import ExplanationReactionBar from "./ExplanationReactionBar";
 import { StudentMahaMockCard, AdminMahaMockLauncher } from "./LiveMahaMockWidget";
 import SearchBar from "../data/components/SearchBar";
+import ExamCatalogSection from "../components/ExamCatalogSection";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -3536,42 +3537,19 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
 
                   {showTopBanner && <SlimPassStrip />}
 
-                  <div className="pt-2 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-4 bg-indigo-600 rounded-full" />
-                        <h3 className="font-black text-sm text-slate-900">Explore Exams</h3>
-                      </div>
-                      <span className="text-[11px] font-semibold text-slate-400">टेस्ट देखने के लिए चुनें</span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      
-          {Object.entries(CENTRAL_EXAM_CATALOG).filter(([, exList]) => exList.some((ex) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ex.trim().toLowerCase()))).map(([catName, exList]) => (
-            <div key={catName} className="p-3 bg-white rounded-2xl border border-slate-200 space-y-2">
-              <div className="text-xs font-black text-slate-800">{catName}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {exList.filter((exItem) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === exItem.trim().toLowerCase())).map((exItem) => (
-
-
-                              <button
-                                key={exItem}
-                                type="button"
-                                onClick={() => setSelSubExam(exItem)}
-                                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
-                                  activeExamName === exItem
-                                    ? "bg-indigo-600 text-white border-indigo-600"
-                                    : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300"
-                                }`}
-                              >
-                                {exItem}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                </div>
+<ExamCatalogSection
+  catalog={CENTRAL_EXAM_CATALOG}
+  hiddenExams={hiddenCatalogExams}
+  myExams={myExams}
+  onToggleMyExam={(exName) =>
+    setMyExams((prev) =>
+      prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
+    )
+  }
+  onSelectExam={(exName) => setSelSubExam(exName)}
+  sbUrl={SB_URL}
+  sbKey={SB_KEY}
+/>
 
                   {showBottomBanner && <SlimPassStrip />}
                 </div>
