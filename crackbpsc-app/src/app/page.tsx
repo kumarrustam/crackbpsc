@@ -5167,9 +5167,7 @@ const subs = getExamSyllabusSubjects(exName);
   sbUrl={SB_URL}
   sbKey={SB_KEY}
 />                                        
-                
-            );
-          })()}          
+                     
                                                        
 <footer className="pt-4 pb-6 px-3 border-t border-slate-200 text-slate-500 text-[10px] leading-relaxed space-y-2 text-center">
   <div className="font-bold text-slate-800 text-xs">Terms &amp; Conditions (नियम एवं शर्तें)</div>
