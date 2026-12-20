@@ -1,7 +1,7 @@
 
 "use client";
 import React, { useEffect, useState } from "react";
-
+import { pushGlobalData, pullGlobalData, subscribeGlobalData } from "./cloudSync";
 export interface MahaMockConfig {
   title: string;
   subExam: string;
@@ -95,10 +95,7 @@ export function loadMahaMockConfig(): MahaMockConfig {
 }
 
 export function saveMahaMockConfig(cfg: MahaMockConfig) {
-  try {
-    localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
-    window.dispatchEvent(new Event("cb_mahamock_updated"));
-  } catch {}
+  pushGlobalData("live_maha_mock_v1", cfg);
 }
 
 function getTargetTimestamp(cfg: MahaMockConfig): number {
@@ -315,9 +312,9 @@ export function AdminMahaMockLauncher({ lang = "EN" }: { lang?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [cfg, setCfg] = useState<MahaMockConfig>(DEFAULT_CFG);
   const [savedFlag, setSavedFlag] = useState(false);
-
+  
   useEffect(() => {
-    setCfg(loadMahaMockConfig());
+    pullGlobalData<MahaMockConfig>("live_maha_mock_v1", DEFAULT_CFG).then(setCfg);
   }, [isOpen]);
 
   const handleSelectWeekday = (dayIdx: number) => {
