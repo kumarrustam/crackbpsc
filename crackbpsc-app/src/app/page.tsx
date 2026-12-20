@@ -6941,6 +6941,7 @@ const subs = getExamSyllabusSubjects(exName);
           </div>
         </div>
       )}
-    
+    </div>
+    )}                                  
   );
 }
