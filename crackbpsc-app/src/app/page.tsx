@@ -5062,7 +5062,7 @@ return;
             const totalSeries = Math.max(1, seriesCounts[baseKey] || seriesCounts[`${selSubExam}_${selSection}`] || 5);
             return (
               <div className="space-y-3">
-            
+      {myExams.length > 0 && (      
         <div className="space-y-2">
           <div>
             <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
@@ -5070,7 +5070,7 @@ return;
           </div>
           <div className="flex flex-wrap gap-2">            
 
-{(checkedExams.length > 0 ? checkedExams : (selSubExam ? [selSubExam] : [])).filter((actEx) => !isExamHidden(actEx)).map((actEx) => (
+{myExams.filter((actEx) => !isExamHidden(actEx)).map((actEx) => (
 
               <button
                 key={actEx}
@@ -5094,7 +5094,7 @@ return;
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">            
 
-{(checkedExams.length > 0 ? checkedExams : (selSubExam ? [selSubExam] : [])).filter((actEx) => !isExamHidden(actEx)).map((actEx) => {
+{myExams.filter((actEx) => !isExamHidden(actEx)).map((actEx) => {
 
               const sets = getExamTestSets(actEx, Array.isArray(questions) ? questions : []);
               const hasLiveQs = sets[0]?.subtitle.includes("Live Admin");
@@ -5139,7 +5139,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
             })}
           </div>
         </div>                          
-
+)}
 <ExamCatalogSection
   catalog={CENTRAL_EXAM_CATALOG}
   hiddenExams={hiddenCatalogExams}
