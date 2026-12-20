@@ -5062,7 +5062,7 @@ return;
             const totalSeries = Math.max(1, seriesCounts[baseKey] || seriesCounts[`${selSubExam}_${selSection}`] || 5);
             return (
               <div className="space-y-3">
-      {myExams.length > 0 && (      
+      {myExams.length > 0 && (<>    
         <div className="space-y-2">
           <div>
             <h2 className="font-black text-base text-slate-900">My Active Exams</h2>
@@ -5139,7 +5139,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
             })}
           </div>
         </div>                          
-)}
+              </>)}
 <ExamCatalogSection
   catalog={CENTRAL_EXAM_CATALOG}
   hiddenExams={hiddenCatalogExams}
