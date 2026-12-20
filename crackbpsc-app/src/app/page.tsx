@@ -3541,7 +3541,8 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
   catalog={CENTRAL_EXAM_CATALOG}
   hiddenExams={hiddenCatalogExams}
   myExams={myExams}
-  questions={questions}
+  questions={questions}  
+getTestSetsForExam={(exName) => getExamTestSets(exName, Array.isArray(questions) ? questions : [])}
   onToggleMyExam={(exName) =>
     setMyExams((prev) =>
       prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
@@ -5136,7 +5137,8 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   catalog={CENTRAL_EXAM_CATALOG}
   hiddenExams={hiddenCatalogExams}
   myExams={myExams}
-  questions={questions}
+  questions={questions}  
+getTestSetsForExam={(exName) => getExamTestSets(exName, Array.isArray(questions) ? questions : [])}
   onToggleMyExam={(exName) =>
     setMyExams((prev) =>
       prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
