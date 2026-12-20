@@ -211,19 +211,17 @@ export default function ExamCatalogSection({
       (selectedUpcomingCat === "All" || item.category === selectedUpcomingCat)
   );
     
+  
   const getTestStats = (examName: string) => {
     const sets = typeof getTestSetsForExam === "function" ? getTestSetsForExam(examName) : [];
     if (Array.isArray(sets) && sets.length > 0) {
       const total = sets.length;
-      const free = sets.filter((s: any) => s.isFree || s.free || s.access === "free").length;
-      const totalQs = sets.reduce((sum: number, s: any) => {
-        const count = Number(s.qCount || s.totalQuestions || s.questionCount) || 50;
-        return sum + count;
-      }, 0);
+      const free = sets.filter((s: any) => s.isFree).length;
+      const totalQs = sets.reduce((sum: number, s: any) => sum + (Number(s.questionCount) || 50), 0);
 
       return {
         totalLabel: `${total} Total ${total === 1 ? "Test" : "Tests"}`,
-        freeLabel: `${free > 0 ? free : 2} Free Tests`,
+        freeLabel: `${free} Free ${free === 1 ? "Test" : "Tests"}`,
         questionsLabel: `${totalQs.toLocaleString("en-IN")} Total Questions`,
       };
     }
@@ -234,6 +232,8 @@ export default function ExamCatalogSection({
       questionsLabel: "Latest Pattern Questions",
     };
   };
+
+
  
   return (
     <div className="w-full space-y-6 pt-2 pb-4">
