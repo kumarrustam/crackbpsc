@@ -5166,12 +5166,171 @@ const subs = getExamSyllabusSubjects(exName);
   }}
   sbUrl={SB_URL}
   sbKey={SB_KEY}
-/>                
+/>
 
+                {drillStep === 4 && isMultiTier && (
+                  <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
+                    <div className="font-extrabold text-sm text-slate-900">4. Select Subject ({selTier} विषय चुनें)</div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
+                      {activeSubs.map((sb) => (
+                        <button key={sb} onClick={() => { setSelTierSub(sb); setDrillStep(5); }} className="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50 flex items-center justify-between text-left text-xs font-extrabold text-slate-800">
+                          <span>📘 {sb}</span>
+                          <span className="text-slate-400">›</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {drillStep === 5 && (
+                  <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
+                    <div className="font-extrabold text-sm text-slate-900">5. Select Test Section (टेस्ट प्रकार चुनें)</div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {allSevenSecs.map((sec) => (
+                        <button key={sec} onClick={() => { setSelSection(sec); setDrillStep(6); }} className="p-3 rounded-xl border border-slate-200 hover:border-amber-500 bg-amber-50/40 hover:bg-amber-100/60 flex items-center justify-between text-left text-xs font-black text-slate-900">
+                          <span>📂 {sec}</span>
+                          <span className="text-amber-600">›</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {drillStep === 6 && (
+                  <div className="p-3.5 bg-slate-900 rounded-2xl border border-slate-700 shadow-lg space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs sm:text-sm font-black text-white">🔥 {selSubExam}{isMultiTier ? ` • ${selTierSub}` : ""} — {selSection} <span className="text-amber-300 text-[11px]">(बाएँ ⇄ दाएँ स्वाइप करें)</span></div>
+                      
+                      {selSection === "Current Affairs" && (
+                        <div className="flex gap-1">
+                          {["Daily", "Weekly", "Monthly"].map((cm) => (
+                            <button key={cm} onClick={() => setSelCaMode(cm)} className={"px-2.5 py-1 rounded-lg text-[11px] font-black " + (selCaMode === cm ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300")}>{cm}</button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2">
+                      {Array.from({ length: totalSeries }, (_, i) => i + 1).map((sNum) => {
+                    const secSimpleKey = selSubExam + "_" + selSection;
+                        const sKey = baseKey + "_S" + sNum;
+                        const hist = attemptHistory[sKey] ? attemptHistory[sKey] : [];
+                        const maxLim = examAttempts[baseKey] ? examAttempts[baseKey] : (examAttempts[secSimpleKey] ? examAttempts[secSimpleKey] : 0);
+                        const used = hist.length;
+                        const last = used > 0 ? hist.at(-1) : null;
+                        const isOver = maxLim > 0 && used >= maxLim;
+                        const matched = questions.filter((q: any) => {
+                          if (q.sec !== selSection) return false;
+                          if (selSection === "Current Affairs" && q.caMode && q.caMode !== selCaMode) return false;
+                          if ((q.seriesNum ? q.seriesNum : 1) !== sNum) return false;
+                          if (q.shareScope === "GLOBAL") return true;
+                          if (q.shareScope === "CAT" && q.cat === selCat) return true;
+                          if (q.shareScope === "MULTI" && Array.isArray(q.targetExams) && q.targetExams.includes(selSubExam)) return true;
+                          if (q.cat !== selCat || q.subEx !== selSubExam) return false;
+                          if (isMultiTier && q.tier && q.tier !== selTier) return false;
+                          if (isMultiTier && q.tierSub && q.tierSub !== selTierSub) return false;
+                          return true;
+                        });
+                        const limVal = examQLimits[sKey] ? examQLimits[sKey] : examQLimits[secSimpleKey];
+                        const qCount = limVal ? Math.min(limVal, matched.length ? matched.length : limVal) : (matched.length ? matched.length : 150);
+                        const cardPosMark = seriesMarks[sKey] ? seriesMarks[sKey] : posMark;
+                        const tMins = examTimers[sKey] ? examTimers[sKey] : (examTimers[secSimpleKey] ? examTimers[secSimpleKey] : Math.max(10, Math.round(qCount * 0.8)));
+                      
+                        const cardTitle = selSection === "PYQs" ? "PYQ Paper #" + sNum : (selSection === "Current Affairs" ? selCaMode + " CA Set #" + sNum : "Test #" + sNum);  
+                        return (
+                          <div key={sNum} className="min-w-[85%] sm:min-w-[46%] snap-center bg-white rounded-2xl p-3.5 border border-slate-200 shadow-md flex flex-col justify-between space-y-2.5">
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-[10px] font-black">{selCat} • {selSection} #{sNum}</span>                               
+                                {used > 0 && (() => {
+                                  const rawIdx = pillIdxMap[sKey];
+                                  const curIdx = typeof rawIdx === "number" && rawIdx >= 0 && rawIdx < used ? rawIdx : used - 1;
+                                  const curItem = hist[curIdx] ? hist[curIdx] : last;
+                                  return (
+                                    <span className="inline-flex items-center gap-1 p-[1.5px] rounded-full bg-gradient-to-r from-indigo-500 via-teal-400 to-amber-400 shrink-0 shadow-xs">
+                                      <span className="inline-flex items-center gap-1 bg-slate-900/95 text-white px-1.5 py-0.5 rounded-full text-[10px] font-black">
+                                        <button
+                                          type="button"
+                                          onClick={(e) => { e.stopPropagation(); setPillIdxMap({ ...pillIdxMap, [sKey]: curIdx > 0 ? curIdx - 1 : used - 1 }); }}
+                                          className="px-0.5 text-cyan-300 hover:text-amber-300 leading-none"
+                                        >
+                                          ◀
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const finalQs = limVal ? matched.slice(0, limVal) : matched;
+                                            setActiveList(finalQs); setAns(curItem.ans ? curItem.ans : {}); setSubmitted(true); setSolMode(false); setInExam(true);
+                                          }}
+                                          className="hover:underline leading-none tracking-tight"
+                                        >
+                                          #{curIdx + 1}: <span className="text-amber-300">{curItem.score}</span> • {used}/{maxLim > 0 ? maxLim : "∞"}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => { e.stopPropagation(); setPillIdxMap({ ...pillIdxMap, [sKey]: curIdx < used - 1 ? curIdx + 1 : 0 }); }}
+                                          className="px-0.5 text-cyan-300 hover:text-amber-300 leading-none"
+                                        >
+                                          ▶
+                                        </button>
+                                      </span>
+                                    </span>
+                                  );
+                                })()}
+                              </div>
+                              <div className="font-black text-sm text-slate-900 leading-snug">{selSubExam}{isMultiTier ? " (" + selTierSub + ")" : ""} — {cardTitle}</div>
+                              <div className="text-[11px] font-bold text-slate-500">📝 {qCount} Qs • 🏆 {(qCount * cardPosMark).toFixed(0)} Marks • ⏱️ {tMins} Min</div>
+                            </div>
+                            {used === 0 ? (
+                              <button
+                                onClick={() => {
+                                  if (matched.length === 0) { alert("⚠️ इस सेक्शन में अभी कोई प्रश्न नहीं है।"); return; }
+                                  setActiveSeriesKey(sKey); const finalQs = limVal ? matched.slice(0, limVal) : matched;
+                                  setActiveList(finalQs); setQIdx(0); setQSec(0); setTotalSec(tMins * 60); setAns({}); setMarkedQs([]); setSubmitted(false);
+                                  setActivePosMark(cardPosMark); setActiveNegEnabled(negEnabled); setActiveNegVal(negVal); setActiveNegLabel(negLabel); setInExam(true);
+                                }}
+                                className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs shadow-sm"
+                              >
+                                ▶ Attempt
+                              </button>
+                            ) : (
+                              <div className="grid grid-cols-2 gap-2">
+                                <button
+                                  onClick={() => {
+                                    const finalQs = limVal ? matched.slice(0, limVal) : matched;
+                                    setActiveList(finalQs); setAns(last.ans ? last.ans : {}); setSubmitted(true); setSolMode(false); setInExam(true);
+                                  }}
+                                  className="py-2 bg-cyan-500 hover:bg-cyan-600 text-slate-950 rounded-xl font-black text-xs"
+                                >
+                                  📊 Analysis
+                                </button>
+                                {isOver ? (
+                                  <button disabled className="py-2 bg-slate-200 text-slate-500 rounded-xl font-black text-xs cursor-not-allowed">🔒 Limit Over ({used}/{maxLim})</button>
+                                ) : (
+                                  <button
+                                    onClick={() => {
+                                      if (matched.length === 0) { alert("⚠️ इस सेक्शन में अभी कोई प्रश्न नहीं है।"); return; }
+                                      setActiveSeriesKey(sKey); const finalQs = limVal ? matched.slice(0, limVal) : matched;
+                                      setActiveList(finalQs); setQIdx(0); setQSec(0); setTotalSec(tMins * 60); setAns({}); setMarkedQs([]); setSubmitted(false);
+                                      setActivePosMark(cardPosMark); setActiveNegEnabled(negEnabled); setActiveNegVal(negVal); setActiveNegLabel(negLabel); setInExam(true);
+                                    }}
+                                    className="py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs"
+                                  >
+                                    🔄 Re-Attempt
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
-                );
-                })()}                                                                                       
-  <footer className="pt-4 pb-6 px-3 border-t border-slate-200 text-slate-500 text-[10px] leading-relaxed space-y-2 text-center">          
+            );
+          })()}          
+                                                       
+<footer className="pt-4 pb-6 px-3 border-t border-slate-200 text-slate-500 text-[10px] leading-relaxed space-y-2 text-center">
   <div className="font-bold text-slate-800 text-xs">Terms &amp; Conditions (नियम एवं शर्तें)</div>
   <p className="text-left sm:text-center max-w-3xl mx-auto">
     <strong>1. स्वीकृति:</strong> प्लेटफ़ॉर्म के उपयोग से आप सभी शर्तों से सहमत हैं। <strong>2. शैक्षणिक उद्देश्य:</strong> सामग्री केवल तैयारी हेतु है; अंतिम पुष्टि हेतु आयोग की आधिकारिक सूचना देखें। <strong>3. कॉपीराइट:</strong> प्रश्न, PDF व डिज़ाइन की कॉपी या शेयरिंग सख्त वर्जित है। <strong>4. अकाउंट सुरक्षा:</strong> Account Sharing पर अकाउंट बंद किया जा सकता है। <strong>5. रिफंड नीति:</strong> डिजिटल कोर्स/टेस्ट सक्रिय होने के बाद No Refund (केवल Double Payment पर वापसी)। <strong>6. गोपनीयता:</strong> आपका डेटा सुरक्षित है व किसी थर्ड-पार्टी को नहीं बेचा जाता। <strong>7. आचार संहिता:</strong> तकनीकी दुरुपयोग या स्पैम वर्जित है। <strong>8. संशोधन:</strong> नियमों/कीमतों में बदलाव का अधिकार सुरक्षित (न्यायक्षेत्र: पटना, बिहार)।
@@ -5183,8 +5342,8 @@ const subs = getExamSyllabusSubjects(exName);
     © 2026 All Rights Reserved for Crack BPSC
   </div>
 </footer>           
-              
-            
+              </>
+            )}
             
 
 {analyticsTarget && (() => {
@@ -5240,7 +5399,8 @@ const subs = getExamSyllabusSubjects(exName);
   );
 })()}
                       
-        
+          </div>
+        )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
         if (typeof window === "undefined") return false;
         const d = new window.Date();
@@ -6940,8 +7100,7 @@ const subs = getExamSyllabusSubjects(exName);
             <button onClick={() => { if (!contact) return; setUser(contact); setLoginOpen(false); setPopupOpen(true); setAdHideToday(false); }} className="w-full bg-blue-600 text-white font-bold py-2 rounded-lg text-sm">Login करें →</button>
           </div>
         </div>
-    )}  
-              }           
+      )}
+    </div>
   );
 }
-              
