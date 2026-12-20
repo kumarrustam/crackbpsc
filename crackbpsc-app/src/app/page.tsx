@@ -3545,7 +3545,7 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
 
 getTestSetsForExam={(exName) => {
   const mocks = getExamTestSets(exName, Array.isArray(questions) ? questions : []);
-  const subs = getExamSyllabusSubjects(exName, Array.isArray(questions) ? questions : []);
+const subs = getExamSyllabusSubjects(exName);
   const subTests = Array.isArray(subs) ? subs.flatMap((s: any) => s.tests || []) : [];
   return [...mocks, ...subTests];
 }}
@@ -5147,7 +5147,7 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   questions={questions}  
 getTestSetsForExam={(exName) => {
   const mocks = getExamTestSets(exName, Array.isArray(questions) ? questions : []);
-  const subs = getExamSyllabusSubjects(exName, Array.isArray(questions) ? questions : []);
+const subs = getExamSyllabusSubjects(exName);
   const subTests = Array.isArray(subs) ? subs.flatMap((s: any) => s.tests || []) : [];
   return [...mocks, ...subTests];
 }}
