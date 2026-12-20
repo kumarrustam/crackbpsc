@@ -19,40 +19,98 @@ function OfficialExamBadge({ category, examName }: { category: string; examName:
   const exLower = examName.toLowerCase();
 
   let shortCode = "EXAM";
-  if (exLower.includes("72")) shortCode = "BPSC";
-  else if (exLower.includes("aedo")) shortCode = "AEDO";
-  else if (exLower.includes("tre")) shortCode = "TRE";
-  else if (exLower.includes("ctet")) shortCode = "CTET";
-  else if (exLower.includes("stet")) shortCode = "STET";
-  else if (exLower.includes("daroga") || exLower.includes("si")) shortCode = "BPSSC";
-  else if (exLower.includes("constable") || exLower.includes("police")) shortCode = "CSBC";
-  else if (exLower.includes("bssc")) shortCode = "BSSC";
-  else if (exLower.includes("upsc")) shortCode = "UPSC";
-  else if (exLower.includes("ssc")) shortCode = "SSC";
-  else if (exLower.includes("rrb") || exLower.includes("railway")) shortCode = "RRB";
-  else if (exLower.includes("ibps") || exLower.includes("sbi")) shortCode = "BANK";
-  else if (exLower.includes("nda") || exLower.includes("cds")) shortCode = "DEF";
-  else shortCode = examName.split(" ")[0].slice(0, 4).toUpperCase();
+  let badgeType: "ashoka" | "teacher" | "police" | "railway" | "bank" | "defence" | "scales" = "ashoka";
+  let boxColor = "from-blue-950 via-indigo-900 to-slate-900 border-amber-400 text-amber-200";
 
-  let ringStyle = "from-indigo-900 via-blue-800 to-slate-900 border-amber-400 text-amber-200";
-  if (catLower.includes("police") || catLower.includes("defence")) {
-    ringStyle = "from-amber-900 via-stone-800 to-slate-900 border-amber-400 text-amber-300";
-  } else if (catLower.includes("teacher") || catLower.includes("tet")) {
-    ringStyle = "from-emerald-900 via-teal-800 to-slate-900 border-emerald-300 text-emerald-100";
-  } else if (catLower.includes("railway")) {
-    ringStyle = "from-rose-900 via-red-800 to-slate-900 border-amber-300 text-amber-100";
-  } else if (catLower.includes("upsc") || catLower.includes("ssc")) {
-    ringStyle = "from-slate-900 via-zinc-800 to-neutral-900 border-amber-400 text-amber-200";
+  if (exLower.includes("72") || exLower.includes("bpsc") || exLower.includes("aedo") || exLower.includes("cdpo") || exLower.includes("auditor") || exLower.includes("judicial")) {
+    shortCode = exLower.includes("aedo") ? "AEDO" : "BPSC";
+    badgeType = "ashoka";
+    boxColor = "from-blue-950 via-indigo-900 to-slate-900 border-amber-400 text-amber-200";
+  } else if (exLower.includes("tre") || exLower.includes("head teacher")) {
+    shortCode = "TRE";
+    badgeType = "teacher";
+    boxColor = "from-emerald-950 via-teal-900 to-slate-900 border-emerald-300 text-emerald-100";
+  } else if (catLower.includes("tet") || exLower.includes("ctet") || exLower.includes("stet")) {
+    shortCode = exLower.includes("ctet") ? "CTET" : exLower.includes("stet") ? "STET" : "TET";
+    badgeType = "teacher";
+    boxColor = "from-teal-950 via-cyan-900 to-slate-900 border-cyan-300 text-cyan-100";
+  } else if (catLower.includes("police") || exLower.includes("daroga") || exLower.includes("si") || exLower.includes("constable") || exLower.includes("fireman")) {
+    shortCode = exLower.includes("si") || exLower.includes("daroga") ? "BPSSC" : "CSBC";
+    badgeType = "police";
+    boxColor = "from-amber-950 via-stone-900 to-slate-900 border-amber-400 text-amber-300";
+  } else if (catLower.includes("bssc") || exLower.includes("court") || exLower.includes("vidhan")) {
+    shortCode = "BSSC";
+    badgeType = "scales";
+    boxColor = "from-rose-950 via-red-900 to-slate-900 border-amber-300 text-amber-100";
+  } else if (catLower.includes("upsc") || exLower.includes("upsc")) {
+    shortCode = "UPSC";
+    badgeType = "ashoka";
+    boxColor = "from-slate-950 via-zinc-900 to-neutral-900 border-amber-400 text-amber-200";
+  } else if (catLower.includes("ssc") || exLower.includes("ssc")) {
+    shortCode = "SSC";
+    badgeType = "ashoka";
+    boxColor = "from-indigo-950 via-blue-900 to-slate-900 border-sky-300 text-sky-100";
+  } else if (catLower.includes("railway") || exLower.includes("rrb") || exLower.includes("rrc") || exLower.includes("rpf")) {
+    shortCode = exLower.includes("rpf") ? "RPF" : "RRB";
+    badgeType = "railway";
+    boxColor = "from-red-950 via-rose-900 to-slate-900 border-amber-300 text-amber-100";
+  } else if (catLower.includes("bank") || exLower.includes("ibps") || exLower.includes("sbi") || exLower.includes("rbi")) {
+    shortCode = exLower.includes("sbi") ? "SBI" : exLower.includes("rbi") ? "RBI" : "IBPS";
+    badgeType = "bank";
+    boxColor = "from-violet-950 via-indigo-900 to-slate-900 border-indigo-300 text-indigo-100";
+  } else if (catLower.includes("defence") || exLower.includes("nda") || exLower.includes("cds") || exLower.includes("agniveer") || exLower.includes("airforce")) {
+    shortCode = exLower.includes("nda") ? "NDA" : exLower.includes("cds") ? "CDS" : "DEF";
+    badgeType = "defence";
+    boxColor = "from-lime-950 via-emerald-950 to-slate-900 border-amber-400 text-amber-200";
+  } else {
+    shortCode = examName.split(" ")[0].slice(0, 4).toUpperCase();
   }
 
   return (
     <div
-      className={`w-11 h-11 rounded-full bg-gradient-to-br ${ringStyle} border-2 shadow-sm flex flex-col items-center justify-center shrink-0 select-none`}
+      className={`w-9 h-9 rounded-xl bg-gradient-to-br ${boxColor} border-[1.5px] shadow-xs flex flex-col items-center justify-center shrink-0 select-none`}
       title={`${examName} Official Series`}
     >
-      <div className="w-9 h-9 rounded-full border border-white/25 flex flex-col items-center justify-center">
-        <span className="text-[7px] leading-none tracking-widest opacity-80">★</span>
-        <span className="text-[9px] font-black tracking-tight leading-tight mt-0.5">
+      <div className="w-7 h-7 rounded-lg border border-white/20 flex flex-col items-center justify-center">
+        {badgeType === "railway" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="2.5" />
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        )}
+        {badgeType === "police" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+          </svg>
+        )}
+        {badgeType === "teacher" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M2 7l10-4 10 4-10 4-10-4z" />
+            <path d="M6 10v5c0 2 3 3 6 3s6-1 6-3v-5" />
+          </svg>
+        )}
+        {badgeType === "bank" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 18h20M12 4l9 6H3l9-6z" />
+          </svg>
+        )}
+        {badgeType === "defence" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7l3-7z" />
+          </svg>
+        )}
+        {badgeType === "scales" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M12 3v18M5 7h14M5 7l-2 5h4l-2-5zm14 0l-2 5h4l-2-5z" />
+          </svg>
+        )}
+        {badgeType === "ashoka" && (
+          <svg className="w-2.5 h-2.5 opacity-95" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M8 17h8M9 14h6M10 6h4v8h-4zM7 9h2v5H7zm8 0h2v5h-2z" />
+          </svg>
+        )}
+        <span className="text-[7.5px] font-black tracking-tight leading-none mt-0.5 font-mono">
           {shortCode}
         </span>
       </div>
@@ -446,9 +504,20 @@ export default function ExamCatalogSection({
             })}
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 text-center text-xs text-slate-500">
-            इस कैटेगरी की सभी परीक्षाएं ऊपर Suggested में जोड़ी जा चुकी हैं।
+          
+          <div className="bg-gradient-to-r from-amber-50 via-white to-amber-50 rounded-2xl border border-amber-200 p-4 flex flex-col items-center justify-center text-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full animate-pulse">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+              COMING SOON
+            </span>
+            <p className="text-xs font-bold text-slate-800">
+              इस कैटेगरी के नए मॉक टेस्ट जल्द लाइव हो रहे हैं!
+            </p>
+            <p className="text-[11px] text-slate-500">
+              नीचे Upcoming सेक्शन में जाकर 🔔 Notify Me दबाएं।
+            </p>
           </div>
+
         )}
       </section>
 
