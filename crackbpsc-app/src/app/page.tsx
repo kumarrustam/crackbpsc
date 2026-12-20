@@ -5125,37 +5125,22 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
           </div>
         </div>
                           
-<div className="space-y-4 pt-2">
-  <div className="flex items-center justify-between">
-    <div className="flex items-center gap-2">
-      <span className="w-1 h-4 bg-emerald-500 rounded-full" />
-      <h3 className="font-extrabold text-sm text-slate-900">Explore More Exams &amp; Categories</h3>
-    </div>
-    <span className="text-[11px] font-semibold text-slate-400">चुनने के लिए टैप करें</span>
-  </div>
-
-  
-{Object.entries(CENTRAL_EXAM_CATALOG).filter(([, examsList]) => examsList.some((ex) => !hiddenCatalogExams.includes(ex))).map(([boardName, examsList]) => (
-    <div key={boardName} className="space-y-2">
-      <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">{boardName}</div>
-      <div className="flex flex-wrap gap-2">        
-{examsList.filter((exItem) => !hiddenCatalogExams.includes(exItem)).map((exItem) => {
-          const isSelected = checkedExams.includes(exItem);
-          return (
-            <button
-              key={exItem}
-              type="button"
-              onClick={() => { setSelSubExam(exItem); setWeakExam(exItem); if (!checkedExams.includes(exItem)) setCheckedExams([...checkedExams, exItem]); setBottomTab("TESTS"); }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${isSelected ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-800 border-slate-200 hover:border-indigo-400"}`}
-            >
-              {exItem}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  ))}
-</div>             
+<ExamCatalogSection
+  catalog={CENTRAL_EXAM_CATALOG}
+  hiddenExams={hiddenCatalogExams}
+  myExams={myExams}
+  onToggleMyExam={(exName) =>
+    setMyExams((prev) =>
+      prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
+    )
+  }
+  onSelectExam={(exName) => {
+    setSelSubExam(exName);
+    setWeakExam(exName);
+  }}
+  sbUrl={SB_URL}
+  sbKey={SB_KEY}
+/>            
                 {drillStep === 4 && isMultiTier && (
                   <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
                     <div className="font-extrabold text-sm text-slate-900">4. Select Subject ({selTier} विषय चुनें)</div>
