@@ -188,55 +188,90 @@ export default function ExamCatalogSection({
     });
   };
 
+
+  const cleanName = (s: string) => s.replace(/→/g, "").trim().toLowerCase();
+
   const isExamUpdating = (exName: string) =>
-    hiddenExams.some((h) => h.trim().toLowerCase() === exName.trim().toLowerCase());
+    hiddenExams.some((h) => cleanName(h) === cleanName(exName));
+
+  const isExamInMyList = (exName: string) =>
+    myExams.some((m) => cleanName(m) === cleanName(exName));
 
   const allEntries = Object.entries(catalog).flatMap(([catName, examList]) =>
     examList.map((examName) => ({ category: catName, examName }))
   );
 
+  // 1. SUGGESTED TEST SERIES (My Active Exams में चुनी हुई सभी परीक्षाएं)
   const suggestedExams = allEntries.filter(
-    (item) => !isExamUpdating(item.examName) && myExams.includes(item.examName)
+    (item) => !isExamUpdating(item.examName) && isExamInMyList(item.examName)
   );
 
+  // 2. EXPLORE MORE (जो ऊपर Suggested में जा चुकी हैं, वे यहां से अपने आप हट जाएंगी)
   const liveExams = allEntries.filter(
     (item) =>
       !isExamUpdating(item.examName) &&
+      !isExamInMyList(item.examName) &&
       (selectedLiveCat === "All" || item.category === selectedLiveCat)
   );
 
+  // 3. UPCOMING & UPDATING (Coming Soon)
   const upcomingExams = allEntries.filter(
     (item) =>
       isExamUpdating(item.examName) &&
       (selectedUpcomingCat === "All" || item.category === selectedUpcomingCat)
   );
-    
-  
+
   const getTestStats = (examName: string) => {
     const sets = typeof getTestSetsForExam === "function" ? getTestSetsForExam(examName) : [];
     if (Array.isArray(sets) && sets.length > 0) {
       const total = sets.length;
       const free = sets.filter((s: any) => s.isFree).length;
       const totalQs = sets.reduce((sum: number, s: any) => sum + (Number(s.questionCount) || 50), 0);
-
       return {
         totalLabel: `${total} Total ${total === 1 ? "Test" : "Tests"}`,
         freeLabel: `${free} Free ${free === 1 ? "Test" : "Tests"}`,
-        questionsLabel: `${totalQs.toLocaleString("en-IN")} Total Questions`,
+        questionsLabel: `${totalQs.toLocaleString("en-IN")}+ Total Questions`,
       };
     }
-
     return {
       totalLabel: "Full Mock + PYQs",
       freeLabel: "Free Demo Test",
-      questionsLabel: "Latest Pattern Questions",
+      questionsLabel: "650+ Total Questions",
     };
   };
 
+  // पतला और सुडौल कार्ड + ऊपर गहरा नीला-इंडिगो और नीचे प्योर व्हाइट ग्रेडिएंट
+  const cardStyle =
+    "snap-start shrink-0 w-[182px] sm:w-[200px] bg-gradient-to-b from-[#9EC8FF] via-[#E5F0FF] via-45% to-white rounded-[18px] border border-indigo-200/90 shadow-xs hover:shadow-md transition-all p-3 flex flex-col justify-between";
 
- 
+  const renderFeaturesList = (questionsLabel: string) => (
+    <ul className="mt-2 space-y-1 text-[10px] text-slate-600">
+      <li className="flex items-start gap-1.5">
+        <span className="text-slate-400">•</span>
+        <span className="font-extrabold text-slate-900 line-clamp-1">{questionsLabel}</span>
+      </li>
+      <li className="flex items-start gap-1.5">
+        <span className="text-slate-400">•</span>
+        <span className="line-clamp-1">Live Full-Length Mock Tests</span>
+      </li>
+      <li className="flex items-start gap-1.5">
+        <span className="text-slate-400">•</span>
+        <span className="line-clamp-1">Subject &amp; Chapter Practice Sets</span>
+      </li>
+      <li className="flex items-start gap-1.5">
+        <span className="text-slate-400">•</span>
+        <span className="line-clamp-1">Previous Year + Detailed Solutions</span>
+      </li>
+      <li className="flex items-start gap-1.5">
+        <span className="text-emerald-600 font-bold">•</span>
+        <span className="text-emerald-600 font-extrabold line-clamp-1">Unlimited Attempts</span>
+      </li>
+    </ul>
+  );
+
+
   return (
-    <div className="w-full space-y-6 pt-2 pb-4">
+    <div className="w-full space-y-5 pt-2 pb-4">
       {toastMsg && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[9999] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg">
           {toastMsg}
@@ -245,71 +280,56 @@ export default function ExamCatalogSection({
 
       {/* 1. SUGGESTED TEST SERIES */}
       {suggestedExams.length > 0 && (
-        <section className="space-y-3">
+        <section className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-4 bg-sky-500 rounded-full" />
-            <h3 className="font-black text-sm sm:text-base text-slate-900">
-              Suggested Test Series
-            </h3>
-            <span className="text-[10px] font-extrabold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">
-              ✨ FOR YOU
+            <span className="w-1.5 h-4 bg-indigo-600 rounded-full" />
+            <h3 className="font-black text-sm text-slate-900">Suggested Test Series</h3>
+            <span className="text-[9px] font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
+              FOR YOU ({suggestedExams.length})
             </span>
           </div>
 
-          <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory">
+          <div className="flex gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory">
             {suggestedExams.map(({ category, examName }) => {
               const tStats = getTestStats(examName);
+              const uCount = rawAttemptCounts[examName] || 0;
+              const dispUser = uCount <= 5 ? uCount + 1 : uCount;
               return (
-                <div
-                  key={`sug-${examName}`}
-                  className="snap-start shrink-0 w-[275px] sm:w-[300px] bg-gradient-to-b from-[#EBF6FF] via-white to-white rounded-[20px] border border-sky-200/80 shadow-xs hover:shadow-md transition-all p-4 flex flex-col justify-between"
-                >
+                <div key={`sug-${examName}`} className={cardStyle}>
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center justify-between gap-1 mb-2.5">
                       <OfficialExamBadge category={category} examName={examName} />
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-white/95 border border-sky-100 px-2.5 py-1 rounded-full">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        {getDisplayUsersText(examName)}
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-white/95 border border-indigo-200 px-2 py-0.5 rounded-full animate-pulse">
+                        <svg className="w-3 h-3 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                        </svg>
+                        <span>{dispUser === 1 ? "1 Student" : `${dispUser} Students`}</span>
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
-                      {category}
-                    </span>
-                    <h4 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[40px] mt-0.5">
+
+                    <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[34px]">
                       {examName} Mock Test Series
                     </h4>
-                    <div className="mt-2 flex items-center gap-1.5 text-xs">
-                      <span className="font-semibold text-slate-700">{tStats.totalLabel}</span>
+
+                    <div className="mt-2 py-1.5 border-y border-indigo-200/80 flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-slate-800">{tStats.totalLabel}</span>
                       <span className="text-slate-300">|</span>
-                      <span className="font-semibold text-emerald-600">{tStats.freeLabel}</span>
+                      <span className="font-bold text-emerald-600">{tStats.freeLabel}</span>
                     </div>
-                    <div className="mt-2.5 pb-2.5 border-b border-slate-100 flex items-center gap-1.5 text-[11px] text-sky-600 font-semibold">
+
+                    <div className="mt-2 pb-1.5 border-b border-indigo-100/80 flex items-center gap-1 text-[10px] text-indigo-700 font-semibold">
                       <span>文A</span>
                       <span>English, Hindi</span>
                     </div>
-                    <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span>Live Full-Length Mock Tests</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span>Subject &amp; Chapter Practice Sets</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span className="text-emerald-600 font-medium">
-                          Previous Year + Detailed Solutions
-                        </span>
-                      </li>
-                    </ul>
+
+                    {renderFeaturesList(tStats.questionsLabel)}
                   </div>
 
-                  <div className="mt-4 pt-2 flex items-center gap-2">
+                  <div className="mt-3 pt-1 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onSelectExam(examName)}
-                      className="flex-1 bg-[#00A8E8] hover:bg-[#0090C7] text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition text-center"
+                      className="flex-1 bg-[#00A8E8] hover:bg-[#0090C7] text-white font-semibold text-[11px] py-2 px-2 rounded-lg transition text-center"
                     >
                       View Test Series
                     </button>
@@ -319,7 +339,8 @@ export default function ExamCatalogSection({
                         onToggleMyExam(examName);
                         showToast(`${examName} को My Exams से हटाया गया`);
                       }}
-                      className="w-10 h-10 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-600 flex items-center justify-center font-bold text-base shrink-0"
+                      title="My Exams से हटाएं"
+                      className="w-8 h-8 rounded-lg border bg-emerald-50 border-emerald-300 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0"
                     >
                       ✓
                     </button>
@@ -331,19 +352,19 @@ export default function ExamCatalogSection({
         </section>
       )}
 
+  
       {/* 2. EXPLORE MORE EXAMS & TEST SERIES */}
-      <section className="space-y-3 pt-1">
+      <section className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-4 bg-indigo-600 rounded-full" />
-            <h3 className="font-black text-sm sm:text-base text-slate-900">
+            <h3 className="font-black text-sm text-slate-900">
               Explore More Exams &amp; Test Series
             </h3>
-            <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+            <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
               LIVE ({liveExams.length})
             </span>
           </div>
-          <span className="text-[11px] font-semibold text-slate-400 shrink-0">स्वाइप करें →</span>
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -352,7 +373,7 @@ export default function ExamCatalogSection({
               key={`live-${cat}`}
               type="button"
               onClick={() => setSelectedLiveCat(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
                 selectedLiveCat === cat
                   ? "bg-slate-900 text-white"
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
@@ -364,61 +385,47 @@ export default function ExamCatalogSection({
         </div>
 
         {liveExams.length > 0 ? (
-          <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory">
+          <div className="flex gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory">
             {liveExams.map(({ category, examName }) => {
-              const isInMyExams = myExams.includes(examName);
               const tStats = getTestStats(examName);
+              const uCount = rawAttemptCounts[examName] || 0;
+              const dispUser = uCount <= 5 ? uCount + 1 : uCount;
               return (
-                <div
-                  key={examName}
-                  className="snap-start shrink-0 w-[275px] sm:w-[300px] bg-gradient-to-b from-[#EBF6FF] via-white to-white rounded-[20px] border border-slate-200/90 shadow-xs hover:shadow-md transition-all p-4 flex flex-col justify-between"
-                >
+                <div key={examName} className={cardStyle}>
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center justify-between gap-1 mb-2.5">
                       <OfficialExamBadge category={category} examName={examName} />
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-white/95 border border-sky-100 px-2.5 py-1 rounded-full">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        {getDisplayUsersText(examName)}
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-white/95 border border-indigo-200 px-2 py-0.5 rounded-full animate-pulse">
+                        <svg className="w-3 h-3 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                        </svg>
+                        <span>{dispUser === 1 ? "1 Student" : `${dispUser} Students`}</span>
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
-                      {category}
-                    </span>
-                    <h4 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[40px] mt-0.5">
+
+                    <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[34px]">
                       {examName} Mock Test Series
                     </h4>
-                    <div className="mt-2 flex items-center gap-1.5 text-xs">
-                      <span className="font-semibold text-slate-700">{tStats.totalLabel}</span>
+
+                    <div className="mt-2 py-1.5 border-y border-indigo-200/80 flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-slate-800">{tStats.totalLabel}</span>
                       <span className="text-slate-300">|</span>
-                      <span className="font-semibold text-emerald-600">{tStats.freeLabel}</span>
+                      <span className="font-bold text-emerald-600">{tStats.freeLabel}</span>
                     </div>
-                    <div className="mt-2.5 pb-2.5 border-b border-slate-100 flex items-center gap-1.5 text-[11px] text-sky-600 font-semibold">
+
+                    <div className="mt-2 pb-1.5 border-b border-indigo-100/80 flex items-center gap-1 text-[10px] text-indigo-700 font-semibold">
                       <span>文A</span>
                       <span>English, Hindi</span>
                     </div>
-                    <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span>Live Full-Length Mock Tests</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span>Subject &amp; Chapter Practice Sets</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span className="text-emerald-600 font-medium">
-                          Previous Year + Detailed Solutions
-                        </span>
-                      </li>
-                    </ul>
+
+                    {renderFeaturesList(tStats.questionsLabel)}
                   </div>
 
-                  <div className="mt-4 pt-2 flex items-center gap-2">
+                  <div className="mt-3 pt-1 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onSelectExam(examName)}
-                      className="flex-1 bg-[#00A8E8] hover:bg-[#0090C7] text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition text-center"
+                      className="flex-1 bg-[#00A8E8] hover:bg-[#0090C7] text-white font-semibold text-[11px] py-2 px-2 rounded-lg transition text-center"
                     >
                       View Test Series
                     </button>
@@ -426,19 +433,12 @@ export default function ExamCatalogSection({
                       type="button"
                       onClick={() => {
                         onToggleMyExam(examName);
-                        showToast(
-                          isInMyExams
-                            ? `${examName} को My Exams से हटाया गया`
-                            : `✓ ${examName} को My Exams में जोड़ दिया गया`
-                        );
+                        showToast(`✓ ${examName} को My Exams और Suggested में जोड़ दिया गया`);
                       }}
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-base shrink-0 ${
-                        isInMyExams
-                          ? "bg-emerald-50 border-emerald-300 text-emerald-600"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
+                      title="My Exams में जोड़ें"
+                      className="w-8 h-8 rounded-lg border bg-white border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center font-bold text-xs shrink-0"
                     >
-                      {isInMyExams ? "✓" : "+"}
+                      +
                     </button>
                   </div>
                 </div>
@@ -447,20 +447,20 @@ export default function ExamCatalogSection({
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-slate-200 p-4 text-center text-xs text-slate-500">
-            इस कैटेगरी की परीक्षाएं अभी नीचे Upcoming सेक्शन में हैं।
+            इस कैटेगरी की सभी परीक्षाएं ऊपर Suggested में जोड़ी जा चुकी हैं।
           </div>
         )}
       </section>
 
       {/* 3. UPCOMING & UPDATING TEST SERIES (Coming Soon) */}
       {upcomingExams.length > 0 && (
-        <section className="space-y-3 pt-2 border-t border-slate-200/80">
+        <section className="space-y-2.5 pt-2 border-t border-slate-200/80">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-4 bg-amber-500 rounded-full" />
-            <h3 className="font-black text-sm sm:text-base text-slate-900">
+            <h3 className="font-black text-sm text-slate-900">
               Upcoming &amp; Updating Test Series
             </h3>
-            <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+            <span className="text-[9px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
               COMING SOON ({upcomingExams.length})
             </span>
           </div>
@@ -471,7 +471,7 @@ export default function ExamCatalogSection({
                 key={`up-${cat}`}
                 type="button"
                 onClick={() => setSelectedUpcomingCat(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
                   selectedUpcomingCat === cat
                     ? "bg-amber-600 text-white"
                     : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
@@ -482,75 +482,58 @@ export default function ExamCatalogSection({
             ))}
           </div>
 
-          <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory">
+          <div className="flex gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory">
             {upcomingExams.map(({ category, examName }) => {
               const isNotified = notifiedList.includes(examName);
-              const isInMyExams = myExams.includes(examName);
-              const tStats = getTestStats(examName);
+              const isInMyExams = isExamInMyList(examName);
               return (
-                <div
-                  key={`up-card-${examName}`}
-                  className="snap-start shrink-0 w-[275px] sm:w-[300px] bg-gradient-to-b from-[#EBF6FF] via-white to-white rounded-[20px] border border-slate-200/90 shadow-xs hover:shadow-md transition-all p-4 flex flex-col justify-between"
-                >
+                <div key={`up-card-${examName}`} className={cardStyle}>
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center justify-between gap-1 mb-2.5">
                       <OfficialExamBadge category={category} examName={examName} />
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-amber-800 bg-amber-100/95 border border-amber-200/80 px-2.5 py-1 rounded-full">
-                        ⏳ COMING SOON
+                      <span className="inline-flex items-center text-[9px] font-extrabold uppercase text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                        COMING SOON
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
-                      {category}
-                    </span>
-                    <h4 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[40px] mt-0.5">
+
+                    <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[34px]">
                       {examName} Mock Test Series
                     </h4>
-                    <div className="mt-2 bg-amber-50/90 border border-amber-100 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-amber-900">
-                      Questions are currently being updated by our team.
+
+                    <div className="mt-2 py-1.5 border-y-2 border-amber-400 bg-amber-100 rounded-md px-2 text-[10.5px] font-black text-amber-950 leading-snug shadow-2xs">
+                      New Mock Tests &amp; Questions Are Being Updated!
                     </div>
-                    <div className="mt-2.5 pb-2 border-b border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="text-sky-600 font-semibold">文A English, Hindi</span>
-                      <span className="text-slate-500 font-medium">{tStats.totalLabel}</span>
+
+                    <div className="mt-2 pb-1.5 border-b border-indigo-100/80 flex items-center gap-1 text-[10px] text-indigo-700 font-semibold">
+                      <span>文A</span>
+                      <span>English, Hindi</span>
                     </div>
-                    <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
-                      <li className="flex items-start gap-2">
+
+                    <ul className="mt-2 space-y-1 text-[10px] text-slate-600">
+                      <li className="flex items-start gap-1.5">
                         <span className="text-slate-400">•</span>
-                        <span>Latest Syllabus &amp; Exam Pattern</span>
+                        <span className="line-clamp-1">Latest Pattern &amp; Syllabus</span>
                       </li>
-                      <li className="flex items-start gap-2">
+                      <li className="flex items-start gap-1.5">
                         <span className="text-slate-400">•</span>
-                        <span>Chapter &amp; Sectional Practice Sets</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-slate-400">•</span>
-                        <span className="text-emerald-600 font-medium">
-                          Bilingual Solutions + Launching Soon
+                        <span className="text-emerald-600 font-bold line-clamp-1">
+                          Bilingual Solutions Soon
                         </span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="mt-4 pt-2 flex items-center gap-2">
+                  <div className="mt-3 pt-1 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleNotifyToggle(examName)}
-                      className={`flex-1 font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 font-semibold text-[11px] py-2 px-2 rounded-lg transition flex items-center justify-center gap-1 ${
                         isNotified
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
                           : "bg-slate-900 hover:bg-slate-800 text-white"
                       }`}
                     >
-                      {isNotified ? (
-                        <>
-                          <span>✓</span>
-                          <span>You will be notified</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>🔔</span>
-                          <span>Notify Me</span>
-                        </>
-                      )}
+                      {isNotified ? "✓ Notified" : "🔔 Notify Me"}
                     </button>
                     <button
                       type="button"
@@ -562,7 +545,7 @@ export default function ExamCatalogSection({
                             : `✓ ${examName} को My Exams में जोड़ दिया गया`
                         );
                       }}
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-base shrink-0 ${
+                      className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs shrink-0 ${
                         isInMyExams
                           ? "bg-emerald-50 border-emerald-300 text-emerald-600"
                           : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -581,3 +564,7 @@ export default function ExamCatalogSection({
   );
 }
 
+
+      
+
+                      
