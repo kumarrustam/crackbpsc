@@ -5181,8 +5181,8 @@ const subs = getExamSyllabusSubjects(exName);
     © 2026 All Rights Reserved for Crack BPSC
   </div>
 </footer>           
-              </>
-            )}
+              
+            
             
 
 {analyticsTarget && (() => {
