@@ -3541,12 +3541,19 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
   catalog={CENTRAL_EXAM_CATALOG}
   hiddenExams={hiddenCatalogExams}
   myExams={myExams}
+  questions={questions}
   onToggleMyExam={(exName) =>
     setMyExams((prev) =>
       prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
     )
   }
-  onSelectExam={(exName) => setSelSubExam(exName)}
+  onSelectExam={(exName) => {
+    setSelSubExam(exName);
+    setWeakExam(exName);
+    setBottomTab("TESTS");
+    setDrillStep(5);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }}
   sbUrl={SB_URL}
   sbKey={SB_KEY}
 />
@@ -5123,12 +5130,13 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
               );
             })}
           </div>
-        </div>
-                          
+        </div>                          
+
 <ExamCatalogSection
   catalog={CENTRAL_EXAM_CATALOG}
   hiddenExams={hiddenCatalogExams}
   myExams={myExams}
+  questions={questions}
   onToggleMyExam={(exName) =>
     setMyExams((prev) =>
       prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
@@ -5137,10 +5145,14 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   onSelectExam={(exName) => {
     setSelSubExam(exName);
     setWeakExam(exName);
+    setBottomTab("TESTS");
+    setDrillStep(5);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }}
   sbUrl={SB_URL}
   sbKey={SB_KEY}
-/>            
+/>
+
                 {drillStep === 4 && isMultiTier && (
                   <div className="p-4 bg-white rounded-2xl border shadow-sm space-y-2.5">
                     <div className="font-extrabold text-sm text-slate-900">4. Select Subject ({selTier} विषय चुनें)</div>
