@@ -10,6 +10,7 @@ interface ExamCatalogSectionProps {
   onSelectExam: (examName: string) => void;
   sbUrl: string;
   sbKey: string;
+  questions?: any[];
 }
 
 function OfficialExamBadge({ category, examName }: { category: string; examName: string }) {
@@ -66,6 +67,7 @@ export default function ExamCatalogSection({
   onSelectExam,
   sbUrl,
   sbKey,
+  questions = [],
 }: ExamCatalogSectionProps) {
   const categories = ["All", ...Object.keys(catalog)];
   const [selectedLiveCat, setSelectedLiveCat] = useState("All");
@@ -206,20 +208,34 @@ export default function ExamCatalogSection({
       isExamUpdating(item.examName) &&
       (selectedUpcomingCat === "All" || item.category === selectedUpcomingCat)
   );
-
+  
   const getTestStats = (examName: string) => {
-    const stats = testCounts[examName];
-    const total = stats?.total || 0;
-    const free = stats?.free || 0;
-    if (total > 0) {
-      return {
-        totalLabel: `${total} Total ${total === 1 ? "Test" : "Tests"}`,
-        freeLabel: `${free} Free ${free === 1 ? "Test" : "Tests"}`,
-      };
-    }
-    return { totalLabel: "Full Mock + PYQ Series", freeLabel: "Free Demo Test" };
-  };
+    const cleanEx = examName.replace(/\(.*\)/g, "").trim().toLowerCase();
+    const matchedQs = Array.isArray(questions)
+      ? questions.filter((q: any) => {
+          const qCat = (q.cat || "").toLowerCase();
+          const targets = Array.isArray(q.targetExams)
+            ? q.targetExams.map((t: string) => t.toLowerCase())
+            : [];
+          return (
+            qCat === examName.toLowerCase() ||
+            qCat.includes(cleanEx) ||
+            targets.some((t: string) => t.includes(cleanEx))
+          );
+        })
+      : [];
 
+    const uniqueSeries = new Set(
+      matchedQs.map((q: any) => `${q.sec || "Mock"}_${q.seriesNum || 1}`)
+    );
+    const total = uniqueSeries.size;
+    const free = total > 0 ? 1 : 0;
+
+    return {
+      totalLabel: `${total} Total ${total === 1 ? "Test" : "Tests"}`,
+      freeLabel: `${free} Free ${free === 1 ? "Test" : "Tests"}`,
+    };
+  };
  
   return (
     <div className="w-full space-y-6 pt-2 pb-4">
