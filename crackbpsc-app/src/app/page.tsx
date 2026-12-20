@@ -5240,7 +5240,7 @@ const subs = getExamSyllabusSubjects(exName);
   );
 })()}
                       
-          </div>
+          
         )}
   {role === "STUDENT" && !adHideToday && popupOpen && (() => {
         if (typeof window === "undefined") return false;
