@@ -10,7 +10,8 @@ interface ExamCatalogSectionProps {
   onSelectExam: (examName: string) => void;
   sbUrl: string;
   sbKey: string;
-  questions?: any[];
+  questions?: any[];  
+getTestSetsForExam?: (examName: string) => any[];
 }
 
 function OfficialExamBadge({ category, examName }: { category: string; examName: string }) {
@@ -68,6 +69,7 @@ export default function ExamCatalogSection({
   sbUrl,
   sbKey,
   questions = [],
+  getTestSetsForExam,
 }: ExamCatalogSectionProps) {
   const categories = ["All", ...Object.keys(catalog)];
   const [selectedLiveCat, setSelectedLiveCat] = useState("All");
@@ -208,32 +210,28 @@ export default function ExamCatalogSection({
       isExamUpdating(item.examName) &&
       (selectedUpcomingCat === "All" || item.category === selectedUpcomingCat)
   );
-  
+    
   const getTestStats = (examName: string) => {
-    const cleanEx = examName.replace(/\(.*\)/g, "").trim().toLowerCase();
-    const matchedQs = Array.isArray(questions)
-      ? questions.filter((q: any) => {
-          const qCat = (q.cat || "").toLowerCase();
-          const targets = Array.isArray(q.targetExams)
-            ? q.targetExams.map((t: string) => t.toLowerCase())
-            : [];
-          return (
-            qCat === examName.toLowerCase() ||
-            qCat.includes(cleanEx) ||
-            targets.some((t: string) => t.includes(cleanEx))
-          );
-        })
-      : [];
+    const sets = typeof getTestSetsForExam === "function" ? getTestSetsForExam(examName) : [];
+    if (Array.isArray(sets) && sets.length > 0) {
+      const total = sets.length;
+      const free = sets.filter((s: any) => s.isFree || s.free || s.access === "free").length;
+      const totalQs = sets.reduce((sum: number, s: any) => {
+        const count = Number(s.qCount || s.totalQuestions || s.questionCount) || 50;
+        return sum + count;
+      }, 0);
 
-    const uniqueSeries = new Set(
-      matchedQs.map((q: any) => `${q.sec || "Mock"}_${q.seriesNum || 1}`)
-    );
-    const total = uniqueSeries.size;
-    const free = total > 0 ? 1 : 0;
+      return {
+        totalLabel: `${total} Total ${total === 1 ? "Test" : "Tests"}`,
+        freeLabel: `${free > 0 ? free : 2} Free Tests`,
+        questionsLabel: `${totalQs.toLocaleString("en-IN")} Total Questions`,
+      };
+    }
 
     return {
-      totalLabel: `${total} Total ${total === 1 ? "Test" : "Tests"}`,
-      freeLabel: `${free} Free ${free === 1 ? "Test" : "Tests"}`,
+      totalLabel: "Full Mock + PYQs",
+      freeLabel: "Free Demo Test",
+      questionsLabel: "Latest Pattern Questions",
     };
   };
  
