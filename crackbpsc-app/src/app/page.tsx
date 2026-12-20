@@ -16,6 +16,7 @@ import AttemptAnalyticsStudio, { AttemptSnapshot } from "./AttemptAnalyticsStudi
 import GeminiBulkStudio from "./GeminiBulkStudio";
 import ExplanationReactionBar from "./ExplanationReactionBar";
 import { StudentMahaMockCard, AdminMahaMockLauncher } from "./LiveMahaMockWidget";
+import SearchBar from "../components/SearchBar";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -2772,8 +2773,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
   }
   const activeDaysText = isUnlimited ? "Unlimited" : adDayCount + " Days";
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="bg-slate-900 text-white p-2.5 flex flex-wrap justify-between items-center text-xs gap-1">
+    <div className="min-h-screen bg-slate-50 text-slate-900">      
+<div className="bg-slate-900 text-white p-2.5 flex justify-between items-center text-xs gap-2">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menu" className="p-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 rounded-lg text-white flex items-center justify-center"><svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg></button>                  
             <button type="button" onClick={() => { setMyExamsOpen(!myExamsOpen); setAddMoreExamsMode(false); }} className="px-2.5 py-1 hover:bg-slate-800 rounded-lg text-white flex items-center gap-1.5 text-sm font-bold">
@@ -2781,7 +2782,13 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
 <span className="px-1.5 py-0.5 bg-slate-700 text-slate-200 rounded-full text-xs font-black">{checkedExams.filter((x) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === x.trim().toLowerCase())).length}</span>
               <span className="text-xs text-slate-300">{myExamsOpen ? "▲" : "∨"}</span>
             </button>
-          </div>
+            </div>
+<div className="flex-1 flex justify-center px-2">
+  <div className="w-full max-w-sm sm:max-w-md">
+    <SearchBar />
+  </div>
+</div>
+           
           {myExamsOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-start sm:pt-12 sm:pl-3" onClick={() => setMyExamsOpen(false)}>
               <div className="w-full sm:w-96 bg-white text-slate-900 rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden" onClick={(e) => e.stopPropagation()}>
