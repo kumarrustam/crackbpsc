@@ -3542,7 +3542,14 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
   hiddenExams={hiddenCatalogExams}
   myExams={myExams}
   questions={questions}  
-getTestSetsForExam={(exName) => getExamTestSets(exName, Array.isArray(questions) ? questions : [])}
+
+getTestSetsForExam={(exName) => {
+  const mocks = getExamTestSets(exName, Array.isArray(questions) ? questions : []);
+  const subs = getExamSyllabusSubjects(exName, Array.isArray(questions) ? questions : []);
+  const subTests = Array.isArray(subs) ? subs.flatMap((s: any) => s.tests || []) : [];
+  return [...mocks, ...subTests];
+}}
+
   onToggleMyExam={(exName) =>
     setMyExams((prev) =>
       prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
@@ -5138,7 +5145,13 @@ setActiveList((prev: any[]) => (Array.isArray(prev) ? prev : []).filter((q: any)
   hiddenExams={hiddenCatalogExams}
   myExams={myExams}
   questions={questions}  
-getTestSetsForExam={(exName) => getExamTestSets(exName, Array.isArray(questions) ? questions : [])}
+getTestSetsForExam={(exName) => {
+  const mocks = getExamTestSets(exName, Array.isArray(questions) ? questions : []);
+  const subs = getExamSyllabusSubjects(exName, Array.isArray(questions) ? questions : []);
+  const subTests = Array.isArray(subs) ? subs.flatMap((s: any) => s.tests || []) : [];
+  return [...mocks, ...subTests];
+}}
+
   onToggleMyExam={(exName) =>
     setMyExams((prev) =>
       prev.includes(exName) ? prev.filter((x) => x !== exName) : [...prev, exName]
