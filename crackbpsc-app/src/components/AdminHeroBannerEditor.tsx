@@ -1,28 +1,70 @@
-
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   HeroBannerItem,
-  BANNER_COLOR_THEMES,
+  BannerTextStyle,
+  Direction9,
+  OfferBoxSide,
+  TEXT_STYLE_LIST,
+  POSTER_108_THEMES,
+  POSTER_105_ARTS,
   DEFAULT_HERO_BANNERS,
+  SinglePosterBannerCard,
 } from "./HeroBannerSlider";
+import { EXAM_CATALOG_DATA } from "./ExamCatalogSection";
 
 interface AdminHeroBannerEditorProps {
   sbUrl: string;
   sbKey: string;
 }
 
+const DIRECTION_9_GRID: { id: Direction9; label: string; arrow: string }[] = [
+  { id: "top-left", label: "ऊपर-बाएं", arrow: "↖" },
+  { id: "top-center", label: "ऊपर-बीच", arrow: "↑" },
+  { id: "top-right", label: "ऊपर-दाएं", arrow: "↗" },
+  { id: "middle-left", label: "बीच-बाएं", arrow: "←" },
+  { id: "center", label: "ठीक बीच", arrow: "◎" },
+  { id: "middle-right", label: "बीच-दाएं", arrow: "→" },
+  { id: "bottom-left", label: "नीचे-बाएं", arrow: "↙" },
+  { id: "bottom-center", label: "नीचे-बीच", arrow: "↓" },
+  { id: "bottom-right", label: "नीचे-दाएं", arrow: "↘" },
+];
+
 export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerEditorProps) {
   const [banners, setBanners] = useState<HeroBannerItem[]>(DEFAULT_HERO_BANNERS);
   const [speedSec, setSpeedSec] = useState<number>(4);
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
+  const [artCategoryFilter, setArtCategoryFilter] = useState<string>("ALL");
   const [saving, setSaving] = useState<boolean>(false);
   const [statusMsg, setStatusMsg] = useState<string>("");
 
+  const allRealExams = useMemo(() => {
+    const list: { category: string; examName: string }[] = [];
+    Object.entries(EXAM_CATALOG_DATA || {}).forEach(([cat, exams]) => {
+      if (Array.isArray(exams)) {
+        exams.forEach((ex) => {
+          if (ex?.name) list.push({ category: cat, examName: ex.name });
+        });
+      }
+    });
+    return list;
+  }, []);
+
+  const artCategories = useMemo(() => {
+    const set = new Set<string>(["ALL"]);
+    POSTER_105_ARTS.forEach((a) => set.add(a.category));
+    return Array.from(set);
+  }, []);
+
+  const filteredArts = useMemo(() => {
+    if (artCategoryFilter === "ALL") return POSTER_105_ARTS;
+    return POSTER_105_ARTS.filter((a) => a.category === artCategoryFilter);
+  }, [artCategoryFilter]);
+
   useEffect(() => {
     try {
-      const localRaw = localStorage.getItem("cb_hero_banners_v2");
+      const localRaw = localStorage.getItem("cb_hero_banners_v4");
       if (localRaw) {
         const parsed = JSON.parse(localRaw);
         if (Array.isArray(parsed.items) && parsed.items.length > 0) {
@@ -55,14 +97,45 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
     );
   };
 
-  const updatePill = (pillIdx: number, val: string) => {
-    const nextPills = [...(current.pills || [])];
-    nextPills[pillIdx] = val;
-    updateField("pills", nextPills);
+  const handleInsertLineAfter = (afterIndex: number) => {
+    const existing = Array.isArray(current.extraLines) ? [...current.extraLines] : [];
+    const newLine = {
+      id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      text: "नई लाइन यहाँ लिखें...",
+      style: "goldleaf" as BannerTextStyle,
+    };
+    if (afterIndex < 0) {
+      existing.unshift(newLine);
+    } else {
+      existing.splice(afterIndex + 1, 0, newLine);
+    }
+    updateField("extraLines", existing);
+  };
+
+  const handleUpdateLine = (lineIdx: number, text: string, style?: BannerTextStyle) => {
+    const existing = Array.isArray(current.extraLines) ? [...current.extraLines] : [];
+    if (!existing[lineIdx]) return;
+    existing[lineIdx] = {
+      ...existing[lineIdx],
+      text,
+      style: style ?? existing[lineIdx].style,
+    };
+    updateField("extraLines", existing);
+  };
+
+  const handleRemoveLine = (lineIdx: number) => {
+    const existing = (current.extraLines || []).filter((_, i) => i !== lineIdx);
+    updateField("extraLines", existing);
   };
 
   const handleAddPill = () => {
     const nextPills = [...(current.pills || []), "New Highlight"];
+    updateField("pills", nextPills);
+  };
+
+  const handleUpdatePill = (pillIdx: number, val: string) => {
+    const nextPills = [...(current.pills || [])];
+    nextPills[pillIdx] = val;
     updateField("pills", nextPills);
   };
 
@@ -71,18 +144,57 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
     updateField("pills", nextPills);
   };
 
+  const handleResetCurrentToZero = () => {
+    setBanners((prev) =>
+      prev.map((item, i) =>
+        i === selectedIdx
+          ? {
+              ...item,
+              badge: "",
+              title: "",
+              titleStyle: "festive",
+              extraLines: [],
+              offerTopLabel: "",
+              offerHighlight: "",
+              offerSubtext: "",
+              pills: [],
+              deadlineText: "",
+              buttonText: "",
+              customUrl: "",
+              posterImageUrl: "",
+              artId: "art_main_0",
+              direction: "middle-left",
+              offerSide: "right",
+            }
+          : item
+      )
+    );
+    setStatusMsg("0️⃣ वर्तमान बैनर शून्य (Clear) कर दिया गया है—अब आप शुरू से नया लिख सकते हैं।");
+  };
+
+ 
   const handleAddBanner = () => {
     const newItem: HeroBannerItem = {
       id: `bn-${Date.now()}`,
       badge: "NEW SPECIAL OFFER",
       title: "नया बैनर शीर्षक यहाँ लिखें",
-      offerHighlight: "EXTRA ₹100 OFF",
-      offerSubtext: "सभी परीक्षाओं के मॉक टेस्ट व PYQs उपलब्ध",
+      titleStyle: "festive",
+      extraLines: [
+        { id: `ln-${Date.now()}`, text: "सभी 52+ परीक्षाओं के मॉक टेस्ट व PYQs", style: "goldleaf" },
+      ],
+      offerTopLabel: "EXTRA",
+      offerHighlight: "₹100 OFF",
+      offerSubtext: "Limited Time Special Discount",
       pills: ["52+ Exams", "6,050+ Questions", "Unlimited Attempts"],
-      deadlineText: "Limited Time Offer",
+      deadlineText: "Limited Period Offer",
       buttonText: "UNLOCK PASS NOW ›",
       actionTab: "PASS",
-      colorId: "royal_festive",
+      targetExam: "",
+      customUrl: "",
+      colorId: "theme_0_0",
+      artId: "art_sparkle_14",
+      direction: "middle-left",
+      offerSide: "right",
     };
     const updated = [...banners, newItem];
     setBanners(updated);
@@ -114,7 +226,7 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
     setStatusMsg("");
     const payload = { items: banners, speedSec };
     try {
-      localStorage.setItem("cb_hero_banners_v2", JSON.stringify(payload));
+      localStorage.setItem("cb_hero_banners_v4", JSON.stringify(payload));
     } catch {}
 
     if (sbUrl && sbKey) {
@@ -130,9 +242,9 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
           body: JSON.stringify({ key: "hero_banners", value: payload }),
         });
         if (res.ok) {
-          setStatusMsg("✅ सभी बैनर लाइव सेव हो गए! अब सभी छात्रों को दिखेंगे।");
+          setStatusMsg("✅ सभी बैनर लाइव सेव हो गए! अब सभी छात्रों को हूबहू ऐसा ही दिखेगा।");
         } else {
-          setStatusMsg("✅ लोकल सेव हो गया (Supabase पर सेव के लिए app_settings जांचें)।");
+          setStatusMsg("✅ लोकल डिवाइस पर सेव हो गया।");
         }
       } catch {
         setStatusMsg("✅ लोकल डिवाइस पर सेव हो गया।");
@@ -143,23 +255,27 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
     setSaving(false);
   };
 
-  const activeTheme =
-    BANNER_COLOR_THEMES[current?.colorId] || BANNER_COLOR_THEMES.royal_festive;
-
   return (
-    <div className="bg-white rounded-2xl border-2 border-indigo-200 p-4 shadow-sm space-y-4">
-      {/* हेडर बार */}
+    <div className="bg-white rounded-2xl border-2 border-indigo-200 p-4 shadow-sm space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h3 className="font-black text-sm sm:text-base text-slate-900">
-            🎨 Home Scrolling Banners &amp; Offers Studio
+            🎨 VIP Poster &amp; Banner Designer Studio (108 Colors • 20 Styles • 105+ Arts)
           </h3>
           <p className="text-[11px] text-slate-500">
-            मल्टीपल बैनर जोड़ें (+), 18 रंगों में से चुनें और पास/टेस्ट पेज से जोड़ें
+            हर लाइन के नीचे (+) से नई लाइन जोड़ें, 9 दिशाओं में सेट करें और नीचे लाइव प्रिव्यू देखें
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleResetCurrentToZero}
+            title="सब कुछ शून्य (खाली) करके शुरू से लिखें"
+            className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-xs border border-amber-300"
+          >
+            0 (Clear / Reset)
+          </button>
           <button
             type="button"
             onClick={handleAddBanner}
@@ -184,9 +300,8 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
         </div>
       )}
 
-      {/* बैनर स्लाइड टैब्स + स्क्रॉल स्पीड */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+        <div className="flex items-center gap-1.5 overflow-x-auto">
           {banners.map((b, i) => (
             <button
               key={b.id}
@@ -195,7 +310,7 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
                 selectedIdx === i
                   ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
               Slide #{i + 1}
@@ -204,173 +319,363 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
           <button
             type="button"
             onClick={handleAddBanner}
-            title="नया स्लाइड जोड़ें"
-            className="w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-black text-sm flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0"
           >
             +
           </button>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-bold text-slate-600">Speed:</span>
+          <button
+            type="button"
+            onClick={() => handleMoveBanner(-1)}
+            disabled={selectedIdx === 0}
+            className="px-2 py-1 rounded-lg bg-white border border-slate-200 font-bold disabled:opacity-40"
+          >
+            ← Left
+          </button>
+          <button
+            type="button"
+            onClick={() => handleMoveBanner(1)}
+            disabled={selectedIdx === banners.length - 1}
+            className="px-2 py-1 rounded-lg bg-white border border-slate-200 font-bold disabled:opacity-40"
+          >
+            Right →
+          </button>
           <select
             value={speedSec}
             onChange={(e) => setSpeedSec(Number(e.target.value))}
             className="border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-800 bg-white"
           >
-            <option value={3}>3 Sec</option>
-            <option value={4}>4 Sec</option>
-            <option value={5}>5 Sec</option>
-            <option value={7}>7 Sec</option>
+            <option value={3}>3s Speed</option>
+            <option value={4}>4s Speed</option>
+            <option value={5}>5s Speed</option>
+            <option value={7}>7s Speed</option>
           </select>
         </div>
       </div>
 
       {current && (
-        <div className="space-y-3">
-          {/* लाइव प्रीव्यू कार्ड */}
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-              Live Preview (Slide #{selectedIdx + 1}):
-            </span>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => handleMoveBanner(-1)}
-                disabled={selectedIdx === 0}
-                className="px-2 py-0.5 rounded bg-slate-100 text-xs font-bold disabled:opacity-40"
-              >
-                ← Move Left
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMoveBanner(1)}
-                disabled={selectedIdx === banners.length - 1}
-                className="px-2 py-0.5 rounded bg-slate-100 text-xs font-bold disabled:opacity-40"
-              >
-                Move Right →
-              </button>
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 p-3.5 space-y-3 bg-slate-50/60">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center">
+                1
+              </span>
+              <h4 className="font-black text-xs sm:text-sm text-slate-900">
+                दिशा और लेआउट सेट करें (9 Directions &amp; Offer Box Side)
+              </h4>
             </div>
-          </div>
 
-          <div
-            className={`relative overflow-hidden rounded-2xl bg-gradient-to-r ${activeTheme.gradient} text-white p-3.5 shadow-md border border-amber-300/30`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="space-y-1">
-                <span
-                  className={`inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${activeTheme.badgeBg}`}
-                >
-                  {current.badge || "OFFER"}
-                </span>
-                <h4 className="text-sm sm:text-base font-black uppercase leading-tight">
-                  {current.title || "Banner Title"}
-                </h4>
-                <p className="text-[10px] text-white/85">{current.offerSubtext}</p>
-              </div>
-              {current.offerHighlight && (
-                <div
-                  className={`shrink-0 rounded-xl bg-gradient-to-b ${activeTheme.offerBg} px-3 py-2 text-center shadow`}
-                >
-                  <div className="text-[8px] font-black uppercase opacity-80">SPECIAL OFFER</div>
-                  <div className="text-xs sm:text-sm font-black">{current.offerHighlight}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div className="text-[11px] font-bold text-slate-600 mb-1.5">
+                  🧭 लिखावट की दिशा चुनें (ऊपर / नीचे / बाएं / दाएं / बीच):
                 </div>
-              )}
-            </div>
-            <div className="mt-2 bg-black/35 rounded-lg px-2 py-1 flex items-center justify-around text-[10px] font-bold text-amber-200">
-              {(current.pills || []).map((p, idx) => (
-                <span key={idx}>{p}</span>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-[10px] bg-white/15 px-2.5 py-0.5 rounded-full">
-                ⏳ {current.deadlineText}
-              </span>
-              <span className={`px-3 py-1 rounded-full font-black text-[10px] ${activeTheme.btnClass}`}>
-                {current.buttonText}
-              </span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {DIRECTION_9_GRID.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => updateField("direction", d.id)}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 ${
+                        (current.direction || "middle-left") === d.id
+                          ? "bg-indigo-600 text-white border-indigo-700 shadow-2xs"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      <span>{d.arrow}</span>
+                      <span>{d.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-bold text-slate-600 mb-1.5">
+                  🎁 ऑफर बॉक्स (EXTRA ₹100 OFF) कहाँ दिखे?
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: "left", label: "बाएं तरफ (Left)" },
+                      { id: "right", label: "दाएं तरफ (Right)" },
+                      { id: "hidden", label: "छिपाएं (Hide)" },
+                    ] as { id: OfferBoxSide; label: string }[]
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => updateField("offerSide", opt.id)}
+                      className={`py-2 px-2 rounded-lg text-[11px] font-extrabold border transition ${
+                        (current.offerSide || "right") === opt.id
+                          ? "bg-amber-500 text-slate-950 border-amber-600 shadow-2xs"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* 18 मल्टी-कलर थीम पिकर */}
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+          <div className="rounded-2xl border border-slate-200 p-3.5 space-y-3 bg-slate-50/60">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center">
+                2
+              </span>
+              <h4 className="font-black text-xs sm:text-sm text-slate-900">
+                108 3D रंगीन थीम और 105+ पर्व / देवी-देवता / आतिशबाज़ी चुनें
+              </h4>
+            </div>
+
+            <div>
+              <div className="text-[11px] font-bold text-slate-600 mb-1.5">
+                🌈 108 3D-Glow पोस्टर रंग (एक क्लिक में रंग बदलें):
+              </div>
+              <div className="max-h-32 overflow-y-auto grid grid-cols-9 sm:grid-cols-12 gap-1.5 p-2 bg-white rounded-xl border border-slate-200">
+                {POSTER_108_THEMES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => updateField("colorId", t.id)}
+                    title={t.name}
+                    className={`h-7 rounded-lg ${t.bgClass} border transition flex items-center justify-center ${
+                      current.colorId === t.id
+                        ? "border-slate-950 scale-110 ring-2 ring-indigo-600 z-10"
+                        : "border-white/60 opacity-90 hover:opacity-100"
+                    }`}
+                  >
+                    {current.colorId === t.id && (
+                      <span className="text-white text-[10px] font-black drop-shadow">✓</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="text-[11px] font-bold text-slate-600">
+                  🪔 105+ पर्व, देवी-देवता और बैकग्राउंड प्रतीक (क्लिक करते ही पीछे दिखेगा):
+                </span>
+                <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5">
+                  {artCategories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setArtCategoryFilter(cat)}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap ${
+                        artCategoryFilter === cat
+                          ? "bg-indigo-600 text-white"
+                          : "bg-white text-slate-600 border border-slate-200"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="max-h-40 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 bg-white rounded-xl border border-slate-200">
+                {filteredArts.map((art) => (
+                  <button
+                    key={art.id}
+                    type="button"
+                    onClick={() => updateField("artId", art.id)}
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-left text-[11px] font-bold border transition ${
+                      (current.artId || "art_main_0") === art.id
+                        ? "bg-amber-50 border-amber-500 text-amber-950 shadow-2xs"
+                        : "bg-slate-50 border-slate-100 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <span className="text-base shrink-0">{art.symbol}</span>
+                    <span className="truncate">{art.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+         
+          <div className="rounded-2xl border border-slate-200 p-3.5 space-y-3 bg-slate-50/60">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-slate-800">
-                🎨 बैनर का रंग चुनें (18 Multi-Color Themes):
-              </span>
-              <span className="text-[11px] font-bold text-indigo-600">{activeTheme.name}</span>
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center">
+                  3
+                </span>
+                <h4 className="font-black text-xs sm:text-sm text-slate-900">
+                  शीर्षक, 20 लिखने के स्टाइल और हर लाइन के नीचे (+) बटन
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleInsertLineAfter((current.extraLines?.length || 0) - 1)}
+                className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-[11px]"
+              >
+                + Add Extra Line
+              </button>
             </div>
-            <div className="grid grid-cols-6 sm:grid-cols-9 gap-2">
-              {Object.entries(BANNER_COLOR_THEMES).map(([id, t]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => updateField("colorId", id)}
-                  title={t.name}
-                  className={`h-8 rounded-lg bg-gradient-to-r ${t.gradient} border-2 transition flex items-center justify-center ${
-                    current.colorId === id
-                      ? "border-slate-950 scale-105 ring-2 ring-indigo-500"
-                      : "border-white/70 opacity-85 hover:opacity-100"
-                  }`}
+
+            <div className="space-y-2 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  ऊपर का बैज (Top Badge)
+                </label>
+                <input
+                  type="text"
+                  value={current.badge}
+                  onChange={(e) => updateField("badge", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"
+                />
+              </div>
+
+              <div className="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <label className="font-extrabold text-slate-800">
+                    मुख्य शीर्षक (Main Title)
+                  </label>
+                  <select
+                    value={current.titleStyle || "festive"}
+                    onChange={(e) => updateField("titleStyle", e.target.value as BannerTextStyle)}
+                    className="border border-indigo-200 rounded-lg px-2 py-1 text-[11px] font-bold text-indigo-800 bg-indigo-50"
+                  >
+                    {TEXT_STYLE_LIST.map((st) => (
+                      <option key={st.id} value={st.id}>
+                        {st.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  value={current.title}
+                  onChange={(e) => updateField("title", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleInsertLineAfter(-1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] border border-indigo-200"
+                  >
+                    + इसके नीचे नई लाइन जोड़ें
+                  </button>
+                </div>
+              </div>
+
+              {(current.extraLines || []).map((line, lIdx) => (
+                <div
+                  key={line.id}
+                  className="bg-white p-2.5 rounded-xl border border-indigo-100 space-y-1.5"
                 >
-                  {current.colorId === id && (
-                    <span className="text-white text-xs font-black drop-shadow">✓</span>
-                  )}
-                </button>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-bold text-indigo-700 text-[11px]">
+                      Extra Line #{lIdx + 1}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <select
+                        value={line.style}
+                        onChange={(e) =>
+                          handleUpdateLine(lIdx, line.text, e.target.value as BannerTextStyle)
+                        }
+                        className="border border-slate-200 rounded-lg px-2 py-0.5 text-[10.5px] font-bold bg-slate-50"
+                      >
+                        {TEXT_STYLE_LIST.map((st) => (
+                          <option key={st.id} value={st.id}>
+                            {st.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveLine(lIdx)}
+                        className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[11px]"
+                      >
+                        × हटाएं
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={line.text}
+                    onChange={(e) => handleUpdateLine(lIdx, e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold"
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleInsertLineAfter(lIdx)}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] border border-indigo-200"
+                    >
+                      + इसके नीचे नई लाइन जोड़ें
+                    </button>
+                  </div>
+                </div>
               ))}
+
+              <div className="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+                <label className="font-bold text-slate-700 block">
+                  उप-शीर्षक / विवरण (Subtitle)
+                </label>
+                <input
+                  type="text"
+                  value={current.offerSubtext}
+                  onChange={(e) => updateField("offerSubtext", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleInsertLineAfter((current.extraLines?.length || 0) - 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] border border-indigo-200"
+                  >
+                    + ऊपर एक्स्ट्रा लाइन जोड़ें
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* कस्टमाइज़ेबल टेक्स्ट बॉक्स + एक्स्ट्रा बिंदु जोड़ने के लिए + बटन */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">ऊपर का बैज (Top Badge)</label>
-              <input
-                type="text"
-                value={current.badge}
-                onChange={(e) => updateField("badge", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold"
-              />
+          <div className="rounded-2xl border border-slate-200 p-3.5 space-y-3 bg-slate-50/60">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center">
+                4
+              </span>
+              <h4 className="font-black text-xs sm:text-sm text-slate-900">
+                ऑफर बॉक्स और बीच की हाइलाइट पट्टी (+ Points)
+              </h4>
             </div>
 
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">
-                बड़ा ऑफर बॉक्स (जैसे EXTRA ₹100 OFF)
-              </label>
-              <input
-                type="text"
-                value={current.offerHighlight}
-                onChange={(e) => updateField("offerHighlight", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  ऑफर बॉक्स की ऊपर वाली लाइन (जैसे EXTRA)
+                </label>
+                <input
+                  type="text"
+                  value={current.offerTopLabel || ""}
+                  onChange={(e) => updateField("offerTopLabel", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  बड़ा ऑफर टेक्स्ट (जैसे ₹100 OFF)
+                </label>
+                <input
+                  type="text"
+                  value={current.offerHighlight}
+                  onChange={(e) => updateField("offerHighlight", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-black"
+                />
+              </div>
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="font-bold text-slate-700 block mb-1">
-                मुख्य शीर्षक (Main Title)
-              </label>
-              <input
-                type="text"
-                value={current.title}
-                onChange={(e) => updateField("title", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="font-bold text-slate-700 block mb-1">
-                उप-शीर्षक / विवरण (Subtitle)
-              </label>
-              <input
-                type="text"
-                value={current.offerSubtext}
-                onChange={(e) => updateField("offerSubtext", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"
-              />
-            </div>
-
-            {/* बीच की हाइलाइट पट्टी में एक्स्ट्रा बिंदु जोड़ने का + बटन */}
-            <div className="sm:col-span-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+            <div className="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-extrabold text-slate-700 text-xs">
                   बीच की हाइलाइट पट्टी के बिंदु (Highlights)
@@ -389,13 +694,12 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
                     <input
                       type="text"
                       value={pillText}
-                      onChange={(e) => updatePill(pIdx, e.target.value)}
-                      className="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white"
+                      onChange={(e) => handleUpdatePill(pIdx, e.target.value)}
+                      className="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-[11px]"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemovePill(pIdx)}
-                      title="हटाएं"
                       className="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs shrink-0"
                     >
                       ×
@@ -404,69 +708,120 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
                 ))}
               </div>
             </div>
+          </div>
 
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">
-                नीचे डेडलाइन टेक्स्ट (Deadline)
-              </label>
-              <input
-                type="text"
-                value={current.deadlineText}
-                onChange={(e) => updateField("deadlineText", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"
-              />
+          <div className="rounded-2xl border border-slate-200 p-3.5 space-y-3 bg-slate-50/60">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center">
+                5
+              </span>
+              <h4 className="font-black text-xs sm:text-sm text-slate-900">
+                बटन, असली 52+ परीक्षा / पास कनेक्शन और वेब लिंक
+              </h4>
             </div>
 
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">बटन का नाम (Button Text)</label>
-              <input
-                type="text"
-                value={current.buttonText}
-                onChange={(e) => updateField("buttonText", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold"
-              />
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">नीचे डेडलाइन टेक्स्ट</label>
+                <input
+                  type="text"
+                  value={current.deadlineText}
+                  onChange={(e) => updateField("deadlineText", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                />
+              </div>
 
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">
-                बैनर दबाने पर कौन-सा सेक्शन खुले? (100% Connected)
-              </label>
-              <select
-                value={current.actionTab}
-                onChange={(e) =>
-                  updateField("actionTab", e.target.value as HeroBannerItem["actionTab"])
-                }
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white"
-              >
-                <option value="PASS">PASS (पास खरीदने वाला पेज)</option>
-                <option value="TESTS">TESTS (सभी टेस्ट सीरीज पेज)</option>
-                <option value="FREE">FREE (फ्री टेस्ट पेज)</option>
-                <option value="PYQ">PYQ (पिछले वर्षों के प्रश्नपत्र)</option>
-              </select>
-            </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">बटन का नाम</label>
+                <input
+                  type="text"
+                  value={current.buttonText}
+                  onChange={(e) => updateField("buttonText", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold"
+                />
+              </div>
 
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">
-                कस्टम पोस्टर इमेज URL (वैकल्पिक)
-              </label>
-              <input
-                type="text"
-                placeholder="https://... (खाली छोड़ें तो डिज़ाइन कार्ड दिखेगा)"
-                value={current.posterImageUrl || ""}
-                onChange={(e) => updateField("posterImageUrl", e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px]"
-              />
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  🔗 बैनर दबाने पर कौन-सा मुख्य सेक्शन खुले?
+                </label>
+                <select
+                  value={current.actionTab}
+                  onChange={(e) =>
+                    updateField("actionTab", e.target.value as HeroBannerItem["actionTab"])
+                  }
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white"
+                >
+                  <option value="PASS">PASS (पास खरीदने वाला पेज)</option>
+                  <option value="TESTS">TESTS (सभी टेस्ट सीरीज पेज)</option>
+                  <option value="FREE">FREE (100% फ्री टेस्ट पेज)</option>
+                  <option value="PYQ">PYQ (पिछले वर्षों के प्रश्नपत्र)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  🎯 या किसी खास असली परीक्षा पर सीधे जाएं (52+ Exams):
+                </label>
+                <select
+                  value={current.targetExam || ""}
+                  onChange={(e) => {
+                    updateField("targetExam", e.target.value);
+                    if (e.target.value) updateField("actionTab", "TESTS");
+                  }}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white"
+                >
+                  <option value="">-- सामान्य टैब खोलें (कोई खास परीक्षा नहीं) --</option>
+                  {allRealExams.map((ex, idx) => (
+                    <option key={`${ex.examName}-${idx}`} value={ex.examName}>
+                      {ex.examName} ({ex.category})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  🌐 कस्टम बाहरी लिंक URL (वैकल्पिक — YouTube/Telegram/Web)
+                </label>
+                <input
+                  type="text"
+                  placeholder="https://... (खाली छोड़ें तो ऊपर चुना गया पेज खुलेगा)"
+                  value={current.customUrl || ""}
+                  onChange={(e) => updateField("customUrl", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-[11px]"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">
+                  🖼️ कस्टम पोस्टर इमेज URL (वैकल्पिक)
+                </label>
+                <input
+                  type="text"
+                  placeholder="https://... (खाली छोड़ें तो डिज़ाइन कार्ड दिखेगा)"
+                  value={current.posterImageUrl || ""}
+                  onChange={(e) => updateField("posterImageUrl", e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-[11px]"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="flex justify-end pt-1">
-            <button
-              type="button"
-              onClick={() => handleDeleteBanner(selectedIdx)}
-              className="text-xs font-bold text-rose-600 hover:text-rose-700 px-3 py-1 rounded-lg bg-rose-50 border border-rose-200"
-            >
-              🗑️ इस बैनर को हटाएं
-            </button>
+          <div className="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-wider text-indigo-800">
+                👁️ Live Student View Preview (छात्रों को हूबहू ऐसा ही कार्ड दिखेगा):
+              </span>
+              <button
+                type="button"
+                onClick={() => handleDeleteBanner(selectedIdx)}
+                className="text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200"
+              >
+                🗑️ यह स्लाइड हटाएं
+              </button>
+            </div>
+            <SinglePosterBannerCard item={current} />
           </div>
         </div>
       )}
