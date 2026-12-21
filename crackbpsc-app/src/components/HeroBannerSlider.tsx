@@ -641,18 +641,67 @@ export default function HeroBannerSlider({
     onNavigateTab(item.actionTab || "PASS", item.targetExam);
   };
 
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as any;
+    w.googleTranslateElementInit = () => {
+      if (w.google?.translate?.TranslateElement) {
+        new w.google.translate.TranslateElement(
+          { pageLanguage: "en", includedLanguages: "hi,en", autoDisplay: false },
+          "cb_google_translate_hidden"
+        );
+      }
+    };
+    if (!document.getElementById("cb-gt-script")) {
+      const s = document.createElement("script");
+      s.id = "cb-gt-script";
+      s.src = "https://google.com";
+      s.async = true;
+      document.body.appendChild(s);
+    }
+  }, []);
+
+  const handleLanguageSwitch = () => {
+    const nextIsHindi = examLang !== "HI";
+    onToggleLang();
+    if (typeof document !== "undefined") {
+      const targetCode = nextIsHindi ? "/en/hi" : "/en/en";
+      document.cookie = `googtrans=${targetCode}; path=/`;
+      document.cookie = `googtrans=${targetCode}; domain=${window.location.hostname}; path=/`;
+      const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
+      if (combo) {
+        combo.value = nextIsHindi ? "hi" : "en";
+        combo.dispatchEvent(new Event("change"));
+      } else {
+        window.location.reload();
+      }
+    }
+  };
+
   const prevIdx = (activeIdx - 1 + banners.length) % banners.length;
   const nextIdx = (activeIdx + 1) % banners.length;
   const current = banners[activeIdx] || banners[0];
 
   return (
     <div className="space-y-3">
+      <div id="cb_google_translate_hidden" className="hidden" />
+      <style jsx global>{`
+        .goog-te-banner-frame.skiptranslate,
+        body > .skiptranslate {
+          display: none !important;
+        }
+        body {
+          top: 0px !important;
+        }
+      `}</style>
+
       <div className="flex items-center justify-start">
         <button
           type="button"
-          onClick={onToggleLang}
+          onClick={handleLanguageSwitch}
           title="Change Language (भाषा बदलें)"
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-2xs hover:bg-slate-50 transition"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-2xs hover:bg-slate-50 transition active:scale-95"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
             <path
