@@ -240,6 +240,21 @@ useEffect(() => {
   window.addEventListener('crackbpscSync', refresh);
   return () => window.removeEventListener('crackbpscSync', refresh);
 }, []);
+
+  useEffect(() => {
+    const onSearchExamPick = (e: any) => {
+      const exName = e?.detail?.examName;
+      if (!exName) return;
+      setSelSubExam(exName);
+      setWeakExam(exName);
+      setBottomTab("TESTS");
+      setDrillStep(5);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("cb:open-exam-catalog", onSearchExamPick);
+    return () => window.removeEventListener("cb:open-exam-catalog", onSearchExamPick);
+  }, []);
+
 const liveCounts = {
   attempted: getSyncData().attempted.length,
   mistakes: getSyncData().mistakes.length,
