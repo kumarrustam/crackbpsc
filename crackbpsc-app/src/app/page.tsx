@@ -4660,18 +4660,18 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
           
           examLang={examLang === "HI" ? "HI" : "EN"}
           onToggleLang={() => setExamLang(examLang === "HI" ? "EN" : "HI")}
-          onNavigateTab={(targetTab) => {
-            if (targetTab === "PYQ") {
+          
+          onNavigateTab={(targetTab, targetExam) => {
+            if (targetExam) {
+              setSelSubExam(targetExam);
+              setBottomTab("TESTS");
+            } else if (targetTab === "PYQ") {
               setBottomTab("TESTS");
               setSelSection("PYQs");
             } else {
               setBottomTab(targetTab);
             }
           }}
-          sbUrl={SB_URL}
-          sbKey={SB_KEY}
-        />
-
 
                 
       <StudentMahaMockCard
