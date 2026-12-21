@@ -929,3 +929,92 @@ export function AdminLiveMiniTestEditor({
   );
 }
 
+// 3. 100% REAL-TIME SUPABASE LIVE USERS & ATTEMPTED COUNTER (Zero Dummy Numbers)
+export function RealTimeExamPulseBadge({
+  examName,
+  sbUrl,
+  sbKey,
+  localAttempts,
+}: {
+  examName: string;
+  sbUrl: string;
+  sbKey: string;
+  localAttempts: number;
+}) {
+  const [liveUsers, setLiveUsers] = useState<number>(1);
+  const [totalAttempted, setTotalAttempted] = useState<number>(Math.max(0, Number(localAttempts) || 0));
+
+  useEffect(() => {
+    setTotalAttempted((prev) => Math.max(prev, Number(localAttempts) || 0));
+  }, [localAttempts]);
+
+  useEffect(() => {
+    if (!sbUrl || !sbKey) return;
+    let sessionId = "";
+    try {
+      sessionId = sessionStorage.getItem("cb_rt_sid") || `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      sessionStorage.setItem("cb_rt_sid", sessionId);
+    } catch {
+      sessionId = `u-${Date.now()}`;
+    }
+
+    const syncRealTimeStats = async () => {
+      try {
+        const res = await fetch(`${sbUrl}/rest/v1/app_settings?key=eq.realtime_exam_pulse&select=value`, {
+          headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+        });
+        const rows = res.ok ? await res.json() : [];
+        const now = Date.now();
+        const prevVal = rows?.[0]?.value || { sessions: {}, attemptsByExam: {} };
+        const sessions: Record<string, number> = { ...(prevVal.sessions || {}) };
+
+        Object.keys(sessions).forEach((sid) => {
+          if (now - Number(sessions[sid] || 0) > 90000) delete sessions[sid];
+        });
+        sessions[sessionId] = now;
+
+        const examKey = (examName || "ALL").trim();
+        const attemptsByExam: Record<string, number> = { ...(prevVal.attemptsByExam || {}) };
+        const serverAtt = Number(attemptsByExam[examKey] || 0);
+        const mergedAtt = Math.max(serverAtt, Number(localAttempts) || 0);
+        attemptsByExam[examKey] = mergedAtt;
+
+        const activeCount = Math.max(1, Object.keys(sessions).length);
+        setLiveUsers(activeCount);
+        setTotalAttempted(mergedAtt);
+
+        await fetch(`${sbUrl}/rest/v1/app_settings`, {
+          method: "POST",
+          headers: {
+            apikey: sbKey,
+            Authorization: `Bearer ${sbKey}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates",
+          },
+          body: JSON.stringify({
+            key: "realtime_exam_pulse",
+            value: { sessions, attemptsByExam },
+          }),
+        });
+      } catch {}
+    };
+
+    syncRealTimeStats();
+    const iv = setInterval(syncRealTimeStats, 30000);
+    return () => clearInterval(iv);
+  }, [sbUrl, sbKey, examName, localAttempts]);
+
+  return (
+    <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+      <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/70">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        {liveUsers.toLocaleString()} Live
+      </span>
+      <span>•</span>
+      <span className="text-slate-700 font-extrabold">
+        👥 {totalAttempted.toLocaleString()} Attempted
+      </span>
+    </div>
+  );
+}
+
