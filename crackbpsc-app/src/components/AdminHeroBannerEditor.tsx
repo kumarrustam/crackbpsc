@@ -12,7 +12,7 @@ import {
   DEFAULT_HERO_BANNERS,
   SinglePosterBannerCard,
 } from "./HeroBannerSlider";
-import { EXAM_CATALOG_DATA } from "./ExamCatalogSection";
+
 
 interface AdminHeroBannerEditorProps {
   sbUrl: string;
@@ -39,17 +39,37 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
   const [saving, setSaving] = useState<boolean>(false);
   const [statusMsg, setStatusMsg] = useState<string>("");
 
-  const allRealExams = useMemo(() => {
-    const list: { category: string; examName: string }[] = [];
-    Object.entries(EXAM_CATALOG_DATA || {}).forEach(([cat, exams]) => {
-      if (Array.isArray(exams)) {
-        exams.forEach((ex) => {
-          if (ex?.name) list.push({ category: cat, examName: ex.name });
-        });
-      }
-    });
-    return list;
-  }, []);
+  const allRealExams = useMemo(
+    () => [
+      { category: "BPSC", examName: "72वीं BPSC CCE (Prelims + Mains)" },
+      { category: "BPSC", examName: "BPSC TRE 4.0 (Primary 1-5)" },
+      { category: "BPSC", examName: "BPSC TRE 4.0 (Middle 6-8)" },
+      { category: "BPSC", examName: "BPSC TRE 4.0 (TGT 9-10)" },
+      { category: "BPSC", examName: "BPSC TRE 4.0 (PGT 11-12)" },
+      { category: "BPSC", examName: "BPSC Head Teacher & Headmaster" },
+      { category: "BPSC", examName: "BPSC AEDO / Block Agriculture Officer" },
+      { category: "Bihar Police", examName: "Bihar Police Daroga (SI)" },
+      { category: "Bihar Police", examName: "Bihar Police Constable (सिपाही)" },
+      { category: "Bihar Police", examName: "Bihar Prohibition SI & Constable" },
+      { category: "Bihar SSC", examName: "BSSC Inter Level (10+2)" },
+      { category: "Bihar SSC", examName: "BSSC CGL-4 (सहायक प्रशाखा पदाधिकारी)" },
+      { category: "Bihar State", examName: "Bihar Civil Court (Clerk / Peon / Steno)" },
+      { category: "Bihar State", examName: "Patna High Court Assistant" },
+      { category: "Bihar State", examName: "Bihar STET Paper 1 & Paper 2" },
+      { category: "Bihar State", examName: "Bihar D.El.Ed / B.Ed Entrance" },
+      { category: "Railway", examName: "RRB NTPC (Graduate & Under Graduate)" },
+      { category: "Railway", examName: "RRB Group D (Level-1)" },
+      { category: "Railway", examName: "RRB ALP & Technician" },
+      { category: "Railway", examName: "RPF Constable & Sub-Inspector" },
+      { category: "SSC", examName: "SSC CGL (Tier-1 & Tier-2)" },
+      { category: "SSC", examName: "SSC CHSL (10+2)" },
+      { category: "SSC", examName: "SSC MTS & Havaldar" },
+      { category: "SSC", examName: "SSC GD Constable" },
+      { category: "Teaching", examName: "CTET Paper 1 & Paper 2" },
+      { category: "Banking", examName: "IBPS PO / Clerk & SBI PO / Clerk" },
+    ],
+    []
+  );
 
   const artCategories = useMemo(() => {
     const set = new Set<string>(["ALL"]);
