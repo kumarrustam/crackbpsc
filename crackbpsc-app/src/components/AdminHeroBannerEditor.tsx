@@ -760,7 +760,6 @@ export default function AdminHeroBannerEditor({ sbUrl, sbKey }: AdminHeroBannerE
                   className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold"
                 />
               </div>
-
               <div>
                 <label className="font-bold text-slate-700 block mb-1">
                   🔗 बैनर दबाने पर कौन-सा मुख्य सेक्शन खुले?
