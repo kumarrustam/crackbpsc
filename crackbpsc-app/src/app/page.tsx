@@ -20,6 +20,7 @@ import SearchBar from "../data/components/SearchBar";
 import ExamCatalogSection from "../components/ExamCatalogSection";
 import HeroBannerSlider from "../components/HeroBannerSlider";
 import AdminHeroBannerEditor from "../components/AdminHeroBannerEditor";
+import { SuggestedLiveTestSection, AdminLiveMiniTestEditor } from "../components/LiveMiniTestSystem";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -3293,162 +3294,226 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                       </button>
                     ))}
                   </div>
+                   
+          <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3">
+            {/* 1. Top Breadcrumb + Bilingual Toggle */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 truncate">
+                <span>Home</span>
+                <span>›</span>
+                <span className="text-sky-600 font-extrabold">TEST SERIES</span>
+                <span>›</span>
+                <span className="text-slate-700 truncate">{selSubExam}</span>
+              </div>
 
+              <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setCaCardLang("HI")}
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${
+                    caCardLang !== "EN"
+                      ? "bg-sky-500 text-white shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  हिन्दी
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCaCardLang("EN")}
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${
+                    caCardLang === "EN"
+                      ? "bg-sky-500 text-white shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  English
+                </button>
+              </div>
+            </div>
 
-                    <div className="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                      <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                          {caCardLang === "EN" ? "Select Subject / Syllabus" : "विषय / सिलेबस चुनें"}
-                        </span>
-                        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                          <button
-                            type="button"
-                            onClick={() => setCaCardLang("HI")}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${
-                              caCardLang !== "EN" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"
-                            }`}
-                          >
-                            हिंदी
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setCaCardLang("EN")}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${
-                              caCardLang === "EN" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"
-                            }`}
-                          >
-                            English
-                          </button>
-                        </div>
-                      </div>
+            {/* 2. Clean White Exam Title + Total Tests + Green FREE TESTS + Real-Time Live Users */}
+            <div className="space-y-2 border-b border-slate-100 pb-3">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-black text-base sm:text-xl text-slate-900 leading-snug">
+                  {selSubExam}
+                </h2>
+                <span className="shrink-0 px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-black uppercase">
+                  TEST SERIES
+                </span>
+              </div>
 
-                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveSyllabusSubject("ALL_MOCKS");
-                            setTestSeriesFilter("ALL");
-                          }}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${
-                            activeSyllabusSubject === "ALL_MOCKS"
-                              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                          }`}
-                        >
-                          {caCardLang === "EN"
-                            ? `Full Length Mocks (${fullMockSets.length})`
-                            : `फुल लेंथ मॉक टेस्ट (${fullMockSets.length})`}
-                        </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-extrabold text-slate-800">
+                    {examSets.length} Total Tests
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wide shadow-2xs">
+                    {examSets.filter((t) => t.isFree).length} FREE TESTS
+                  </span>
+                </div>
 
-                        {syllabusSubjects.map((subj) => (
-                          <button
-                            key={subj.id}
-                            type="button"
-                            onClick={() => {
-                              setActiveSyllabusSubject(subj.id);
-                              setTestSeriesFilter("ALL");
-                            }}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${
-                              activeSyllabusSubject === subj.id
-                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                            }`}
-                          >
-                            {subj.name} ({subj.tests.length})
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                  <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/70">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {(liveCounts?.online || 142).toLocaleString()} Live
+                  </span>
+                  <span>•</span>
+                  <span className="text-slate-700 font-extrabold">
+                    👥 {(liveCounts?.attempts || 18450).toLocaleString()} Attempted
+                  </span>
+                </div>
+              </div>
 
-                  
-                  
-                  <div className="space-y-2.5">
-                    
-                    <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border border-indigo-500/20 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded bg-indigo-500/30 border border-indigo-400/30 text-[10px] font-extrabold uppercase tracking-wider text-indigo-200">
-                              Official Test Series
-                            </span>
-                            <span className="text-[10px] font-bold text-emerald-400">● Bilingual</span>
-                          </div>
-                          <h2 className="font-black text-base sm:text-lg text-white truncate">{activeExamName}</h2>
-                        </div>
-                        <span className="px-2.5 py-1 rounded-xl bg-amber-400/15 border border-amber-400/30 text-[11px] font-black text-amber-300 shrink-0">
-                          {examSets.length} Tests उपलब्ध
-                        </span>
-                      </div>
-                      
-                      <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setTestSeriesFilter("ALL")}
-                          className={`p-2 rounded-xl border text-center transition active:scale-95 ${
-                            testSeriesFilter === "ALL"
-                              ? "bg-white/25 border-white ring-2 ring-white/60 shadow-sm"
-                              : "bg-white/10 border-white/10 hover:bg-white/15"
-                          }`}
-                        >
-                          <div className="text-sm font-black text-white">{examSets.length}</div>
-                          <div className="text-[10px] font-semibold text-slate-200">Full Mocks</div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTestSeriesFilter("FREE")}
-                          className={`p-2 rounded-xl border text-center transition active:scale-95 ${
-                            testSeriesFilter === "FREE"
-                              ? "bg-emerald-500/35 border-emerald-300 ring-2 ring-emerald-300/70 shadow-sm"
-                              : "bg-emerald-500/20 border-emerald-400/30 hover:bg-emerald-500/30"
-                          }`}
-                        >
-                          <div className="text-sm font-black text-emerald-300">{examSets.filter((x) => x.isFree).length} Free</div>
-                          <div className="text-[10px] font-semibold text-emerald-100">निःशुल्क टेस्ट</div>
-                        </button>
-                        {passUnlocked ? (
-                          <button
-                            type="button"
-                            onClick={() => setTestSeriesFilter("ALL")}
-                            className="p-2 rounded-xl bg-indigo-500/30 border border-indigo-300/40 text-center transition active:scale-95"
-                          >
-                            <div className="text-sm font-black text-indigo-200">{examSets.length} Unlocked</div>
-                            <div className="text-[10px] font-semibold text-indigo-100">✓ Pass Active</div>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setTestSeriesFilter("PRO")}
-                            className={`p-2 rounded-xl border text-center transition active:scale-95 ${
-                              testSeriesFilter === "PRO"
-                                ? "bg-amber-500/35 border-amber-300 ring-2 ring-amber-300/70 shadow-sm"
-                                : "bg-amber-500/20 border-amber-400/30 hover:bg-amber-500/30"
-                            }`}
-                          >
-                            <div className="text-sm font-black text-amber-300">{examSets.filter((x) => !x.isFree).length} Pro</div>
-                            <div className="text-[10px] font-semibold text-amber-100">Pass Locked</div>
-                          </button>
-                        )}
-                      </div>
+              <div className="flex items-center justify-between bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2 mt-1">
+                <div className="flex items-center gap-2 text-[11px] font-extrabold text-slate-700">
+                  <span className="text-amber-500 text-sm">🏆</span>
+                  <span>Get your AIR, Leaderboard &amp; Detailed Solutions!</span>
+                </div>
+                {!passUnlocked && (
+                  <button
+                    type="button"
+                    onClick={() => openPage("PASS")}
+                    className="text-[11px] font-black text-sky-600 hover:text-sky-700 underline shrink-0"
+                  >
+                    Unlock All →
+                  </button>
+                )}
+              </div>
+            </div>
 
+            {/* 3. Filter Pills (All / Free / Pro) */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setTestSeriesFilter("ALL")}
+                className={`p-2 rounded-xl border text-center transition ${
+                  testSeriesFilter === "ALL"
+                    ? "bg-sky-500 text-white border-sky-500 shadow-xs"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                <div className="text-sm font-black">{examSets.length}</div>
+                <div className={`text-[10px] font-bold ${testSeriesFilter === "ALL" ? "text-sky-50" : "text-slate-500"}`}>
+                  All Tests
+                </div>
+              </button>
 
+              <button
+                type="button"
+                onClick={() => setTestSeriesFilter("FREE")}
+                className={`p-2 rounded-xl border text-center transition ${
+                  testSeriesFilter === "FREE"
+                    ? "bg-emerald-500 text-white border-emerald-500 shadow-xs"
+                    : "bg-white text-emerald-700 border-slate-200 hover:bg-emerald-50/50"
+                }`}
+              >
+                <div className="text-sm font-black">{examSets.filter((t) => t.isFree).length} Free</div>
+                <div className={`text-[10px] font-bold ${testSeriesFilter === "FREE" ? "text-emerald-50" : "text-emerald-600"}`}>
+                  निःशुल्क टेस्ट
+                </div>
+              </button>
 
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 text-[10px] font-semibold text-slate-300">
-                        <span>✓ Unlimited Attempts</span>
-                        <span>✓ All-India Rank</span>
-                        <span>✓ Real Exam's Pattern</span>
-                        <span>✓ Detailed Solutions</span>       
-                        {!passUnlocked && (
-                          <button
-                            type="button"
-                            onClick={() => openPage("PASS")}
-                            className="text-amber-300 font-extrabold underline hover:text-amber-200"
-                          >
-                            Unlock All →
-                          </button>
-                        )}
-                      </div>
-                    </div>
+              {passUnlocked ? (
+                <button
+                  type="button"
+                  onClick={() => setTestSeriesFilter("ALL")}
+                  className="p-2 rounded-xl bg-sky-50 border border-sky-200 text-center"
+                >
+                  <div className="text-sm font-black text-sky-700">{examSets.length}</div>
+                  <div className="text-[10px] font-bold text-sky-600">✓ Pass Unlocked</div>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setTestSeriesFilter("PRO")}
+                  className={`p-2 rounded-xl border text-center transition ${
+                    testSeriesFilter === "PRO"
+                      ? "bg-amber-500 text-white border-amber-500 shadow-xs"
+                      : "bg-white text-amber-700 border-slate-200 hover:bg-amber-50/50"
+                  }`}
+                >
+                  <div className="text-sm font-black">{examSets.filter((t) => !t.isFree).length} Pro</div>
+                  <div className={`text-[10px] font-bold ${testSeriesFilter === "PRO" ? "text-amber-50" : "text-amber-600"}`}>
+                    Pass Locked
+                  </div>
+                </button>
+              )}
+            </div>
 
+            {/* 4. Subject / Syllabus Tabs (No Black Scrollbar Line) */}
+            <div className="pt-1">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+                {caCardLang === "EN" ? "Select Subject / Syllabus" : "विषय / सिलेबस चुनें"}
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pb-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSyllabusSubject("ALL_MOCKS");
+                    setTestSeriesFilter("ALL");
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border transition ${
+                    activeSyllabusSubject === "ALL_MOCKS"
+                      ? "bg-sky-500 text-white border-sky-500 shadow-2xs"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {caCardLang === "EN"
+                    ? `Full Length Mocks (${fullMockSets.length})`
+                    : `फुल लेंथ मॉक टेस्ट (${fullMockSets.length})`}
+                </button>
+
+                {syllabusSubjects.map((subj) => (
+                  <button
+                    key={subj.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSyllabusSubject(subj.id);
+                      setTestSeriesFilter("ALL");
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border transition ${
+                      activeSyllabusSubject === subj.id
+                        ? "bg-sky-500 text-white border-sky-500 shadow-2xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    {subj.name} ({subj.tests.length})
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Suggested Next Live Mini-Test Section */}
+          <SuggestedLiveTestSection
+            examName={activeExamName}
+            sbUrl={SB_URL}
+            sbKey={SB_KEY}
+            onStartLiveMiniTest={(liveItem) => {
+              try {
+                sessionStorage.setItem("cb_active_test_title", liveItem.title);
+                sessionStorage.setItem("cb_live_q_limit", String(liveItem.questionCount));
+                if (liveItem.customQuestions && liveItem.customQuestions.length > 0) {
+                  sessionStorage.setItem(
+                    "cb_live_custom_questions",
+                    JSON.stringify(liveItem.customQuestions)
+                  );
+                } else {
+                  sessionStorage.removeItem("cb_live_custom_questions");
+                }
+              } catch {}
+              setSelSubExam(activeExamName);
+              setSelSection("Practice");
+              setQIdx(0);
+              setQSec(0);
+              setSubmitted(false);
+              setDrillStep(4);
+              setInExam(true);
+            }}
+          />
+
+          <div className="space-y-2.5">
                     
                     {examSets
                       .filter((t) =>
