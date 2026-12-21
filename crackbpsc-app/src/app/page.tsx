@@ -3387,7 +3387,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setTestSeriesFilter("ALL")}
@@ -3397,9 +3397,9 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                           : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
-                      <div className="text-sm font-black">{grandTotal} Total Tests</div>
+                      <div className="text-sm font-black">{examSets.length}</div>
                       <div className={`text-[10px] font-bold ${testSeriesFilter === "ALL" ? "text-sky-50" : "text-slate-500"}`}>
-                        सभी सेक्शन के कुल टेस्ट
+                        All Tests
                       </div>
                     </button>
 
@@ -3412,12 +3412,39 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                           : "bg-white text-emerald-700 border-slate-200 hover:bg-emerald-50/50"
                       }`}
                     >
-                      <div className="text-sm font-black">{grandFree} Free Tests</div>
+                      <div className="text-sm font-black">{examSets.filter((t) => t.isFree).length} Free</div>
                       <div className={`text-[10px] font-bold ${testSeriesFilter === "FREE" ? "text-emerald-50" : "text-emerald-600"}`}>
-                        निःशुल्क डेमो टेस्ट
+                        निःशुल्क टेस्ट
                       </div>
                     </button>
+
+                    {passUnlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => setTestSeriesFilter("ALL")}
+                        className="p-2 rounded-xl bg-sky-50 border border-sky-200 text-center"
+                      >
+                        <div className="text-sm font-black text-sky-700">{examSets.length}</div>
+                        <div className="text-[10px] font-bold text-sky-600">✓ Pass Unlocked</div>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setTestSeriesFilter("PRO")}
+                        className={`p-2 rounded-xl border text-center transition ${
+                          testSeriesFilter === "PRO"
+                            ? "bg-amber-500 text-white border-amber-500 shadow-xs"
+                            : "bg-white text-amber-700 border-slate-200 hover:bg-amber-50/50"
+                        }`}
+                      >
+                        <div className="text-sm font-black">{examSets.filter((t) => !t.isFree).length} Pro</div>
+                        <div className={`text-[10px] font-bold ${testSeriesFilter === "PRO" ? "text-amber-50" : "text-amber-600"}`}>
+                          Pass Locked
+                        </div>
+                      </button>
+                    )}
                   </div>
+                                  
                 </>
               );
             })()}
