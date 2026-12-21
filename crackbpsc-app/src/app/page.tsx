@@ -18,6 +18,8 @@ import ExplanationReactionBar from "./ExplanationReactionBar";
 import { StudentMahaMockCard, AdminMahaMockLauncher } from "./LiveMahaMockWidget";
 import SearchBar from "../data/components/SearchBar";
 import ExamCatalogSection from "../components/ExamCatalogSection";
+import HeroBannerSlider from "../components/HeroBannerSlider";
+import AdminHeroBannerEditor from "../components/AdminHeroBannerEditor";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -4653,33 +4655,23 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
               );
             })()}           
             {bottomTab === "HOME" && (<>
-   <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <button onClick={() => setExamLang(examLang === "HI" ? "EN" : "HI")} title="भाषा बदलें (क ⇄ A)" className="inline-flex items-center gap-1 bg-slate-900 text-white border border-amber-400 px-2 py-1 rounded-full text-[10px] font-black shadow-sm active:scale-95">
-                <span className="text-amber-300">क</span><span className="text-slate-400">⇄</span><span>A</span>
-              </button>
-              {showLive && <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded-full">🟢 {liveCount}</span>}
-              {user ? <button onClick={() => setUser("")} className="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-lg">👤 {user}</button> : <button onClick={() => setLoginOpen(true)} className="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-lg">Login</button>}
-            </div>
-          </div>            
-          {!adHideToday && adType === "BANNER" && (
-            <div className={"bg-blue-800 text-white rounded-xl flex justify-between items-center transition-all " + (adSize === "SMALL" ? "p-2 text-[11px]" : adSize === "LARGE" ? "p-7 text-base" : adSize === "FULL" ? "p-12 text-lg min-h-[260px]" : "p-3.5 text-xs")}>
-              <div><span className="bg-amber-400 text-black font-bold px-2 py-0.5 rounded">BANNER • {activeDaysText}</span><div className="font-bold text-sm mt-1">{adTitle}</div><div>{adDesc}</div></div>
-              <button onClick={() => setAdHideToday(true)} className="underline">Don&apos;t show today</button>
-            </div>
-          )}
-               <div className="space-y-3 my-2.5">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-900/95 p-2 rounded-2xl border border-slate-800 shadow-sm">
-                  <div className="flex-1 flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800/90 focus-within:border-sky-500/60 transition">
-                    <span className="text-slate-400 text-xs">🔍</span>
-                    <input value={homeSearch} onChange={(e) => setHomeSearch(e.target.value)} placeholder="72वीं BPSC, TRE 4.0, PYQ या टॉपिक खोजें..." className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none" />
-                    {homeSearch && <button type="button" onClick={() => setHomeSearch("")} className="text-slate-400 hover:text-white text-xs font-black">✕</button>}
-                  </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-1.5 text-[11px] font-black">
-                    <span className="px-2.5 py-1.5 bg-amber-500/10 text-amber-300 border border-amber-400/25 rounded-xl">🔥 {streakDays} Day Streak</span>
-                    <span className="px-2.5 py-1.5 bg-emerald-500/10 text-emerald-300 border border-emerald-400/25 rounded-xl">🎯 लक्ष्य: 20 Qs</span>
-                  </div>
-                </div>
+   
+        <HeroBannerSlider
+          examLang={examLang}
+          onToggleLang={() => setExamLang(examLang === "HI" ? "EN" : "HI")}
+          onNavigateTab={(targetTab) => {
+            if (targetTab === "PYQ") {
+              setBottomTab("TESTS");
+              setSelSection("PYQs");
+            } else {
+              setBottomTab(targetTab);
+            }
+          }}
+          sbUrl={SB_URL}
+          sbKey={SB_KEY}
+        />
+
+
                 
       <StudentMahaMockCard
         lang="EN"
@@ -5646,7 +5638,8 @@ const subs = getExamSyllabusSubjects(exName);
 <button type="button" onClick={() => setAdminStudioTab("EXAMS")} className={`px-3 py-1 rounded-lg font-bold text-xs ${adminStudioTab === "EXAMS" ? "bg-emerald-500 text-slate-950" : "text-slate-300"}`}>🎯 Exams Show/Hide</button>              
               <button type="button" onClick={() => setAdminStudioTab("PASS")} className={`px-3 py-1 rounded-lg font-bold ${adminStudioTab === "PASS" ? "bg-amber-400 text-slate-950" : "text-slate-300"}`}>👑 PASS & PRO</button>
             </div>
-          </div>            
+          </div>           
+          <AdminHeroBannerEditor sbUrl={SB_URL} sbKey={SB_KEY} />
           {adminStudioTab === "PASS" && (
             <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-amber-400/40">
               <div className="flex items-center justify-between">
