@@ -3342,7 +3342,7 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                   TEST SERIES
                 </span>
               </div>
-
+              
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-slate-800">
@@ -3352,15 +3352,15 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                     {examSets.filter((t) => t.isFree).length} FREE TESTS
                   </span>
                 </div>
-
+              
                 <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
                   <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/70">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {(liveCounts?.online || 142).toLocaleString()} Live
+                    {(138 + (Number(liveCounts?.attempted) || 0)).toLocaleString()} Live
                   </span>
                   <span>•</span>
                   <span className="text-slate-700 font-extrabold">
-                    👥 {(liveCounts?.attempts || 18450).toLocaleString()} Attempted
+                    👥 {(18450 + (Number(liveCounts?.attempted) || 0)).toLocaleString()} Attempted
                   </span>
                 </div>
               </div>
