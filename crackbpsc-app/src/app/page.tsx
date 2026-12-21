@@ -3547,7 +3547,9 @@ const activeExamName = isSelSubVisible ? selSubExam : (visibleCheckedExams.lengt
                               ) : passUnlocked ? (
                                 <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-black">PRO UNLOCKED</span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">🔒 PRO</span>
+                                
+<span className="w-4 h-4 rounded-full bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-black text-[10px] inline-flex items-center justify-center shadow-2xs border border-amber-200">₹</span>
+
                               )}
                               <span className="text-[10px] font-bold text-slate-500">{t.sectionTag}</span>
                             </div>
@@ -3601,16 +3603,16 @@ try { sessionStorage.setItem("cb_active_test_title", t.title); } catch {}
       </button>
     </div>
   );
-})()
-                          
-                          ) : (
-                            <div
-                              title="यह टेस्ट CrackBPSC Pass सदस्यों के लिए है"
-                              className="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 font-extrabold text-xs shrink-0 flex items-center gap-1 cursor-not-allowed select-none"
-                            >
-                              <span>🔒</span>
-                              <span>Locked</span>
-                            </div>
+})()                          
+                  ) : (                            
+                      <button
+                        type="button"
+                        onClick={() => openPage("PASS")}
+                        title="यह टेस्ट CrackBPSC Pass सदस्यों के लिए है"
+                        className="w-9 h-9 rounded-full bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-amber-600 text-slate-950 font-black text-base flex items-center justify-center shadow-md border-2 border-white animate-pulse transition active:scale-90"
+                      >
+                        ₹
+                      </button>
                           )}
                         </div>
                       );
