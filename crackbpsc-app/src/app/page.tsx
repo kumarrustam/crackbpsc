@@ -4673,6 +4673,9 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             }
           }}
 
+          sbUrl={SB_URL}
+          sbKey={SB_KEY}
+        />             
                 
       <StudentMahaMockCard
         lang="EN"
