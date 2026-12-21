@@ -1,0 +1,931 @@
+
+"use client";
+
+import React, { useState, useEffect, useMemo } from "react";
+
+export interface LiveCustomQuestion {
+  id: string;
+  question: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: "A" | "B" | "C" | "D";
+  explanation: string;
+}
+
+export interface LiveMiniTestItem {
+  id: string;
+  targetMode: "ALL" | "SELECTED";
+  selectedExams: string[]; // 1, 2, or multiple exact exam/section names
+  title: string;
+  questionCount: number;
+  durationMins: number;
+  positiveMarks: number;
+  negativeMarks: number;
+  startDateTime: string;
+  endDateTime: string;
+  languageLabel: string;
+  customQuestions: LiveCustomQuestion[];
+  createdAt: number;
+}
+
+export interface LiveMiniTestConfig {
+  enabled: boolean;
+  tests: LiveMiniTestItem[];
+}
+
+const DEFAULT_LIVE_CONFIG: LiveMiniTestConfig = {
+  enabled: true,
+  tests: [
+    {
+      id: "lmt-default-1",
+      targetMode: "ALL",
+      selectedExams: [],
+      title: "All-India Live Mini Mock — Speed & Accuracy Booster",
+      questionCount: 15,
+      durationMins: 12,
+      positiveMarks: 1,
+      negativeMarks: 0.25,
+      startDateTime: "2026-12-22T00:00",
+      endDateTime: "2026-12-31T23:59",
+      languageLabel: "English, Hindi",
+      customQuestions: [],
+      createdAt: 1734825600000,
+    },
+  ],
+};
+
+export function formatAmPmDateTime(isoVal: string): string {
+  if (!isoVal) return "Scheduled Soon";
+  try {
+    const dt = new Date(isoVal);
+    if (isNaN(dt.getTime())) return isoVal;
+    const datePart = dt.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+    });
+    const timePart = dt.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+    return `${datePart}, ${timePart}`;
+  } catch {
+    return isoVal;
+  }
+}
+
+export function getLiveStatus(item: LiveMiniTestItem, nowMs: number): "UPCOMING" | "LIVE" | "OVER" {
+  const startMs = item.startDateTime ? new Date(item.startDateTime).getTime() : 0;
+  const endMs = item.endDateTime ? new Date(item.endDateTime).getTime() : Infinity;
+  if (startMs && nowMs < startMs) return "UPCOMING";
+  if (endMs && nowMs > endMs) return "OVER";
+  return "LIVE";
+}
+
+// 1. STUDENT COMPONENT: Suggested Live Test Section (Matches Single, Multiple, or All Exams)
+export function SuggestedLiveTestSection({
+  examName,
+  sbUrl,
+  sbKey,
+  onStartLiveMiniTest,
+}: {
+  examName: string;
+  sbUrl: string;
+  sbKey: string;
+  onStartLiveMiniTest: (item: LiveMiniTestItem) => void;
+}) {
+  const [config, setConfig] = useState<LiveMiniTestConfig>(DEFAULT_LIVE_CONFIG);
+  const [registeredIds, setRegisteredIds] = useState<Record<string, boolean>>({});
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [showAllForExam, setShowAllForExam] = useState<boolean>(false);
+
+  useEffect(() => {
+    const iv = setInterval(() => setNowMs(Date.now()), 10000);
+    return () => clearInterval(iv);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const savedReg = localStorage.getItem("cb_live_reg_v1");
+      if (savedReg) setRegisteredIds(JSON.parse(savedReg));
+      const localCfg = localStorage.getItem("cb_live_minitests_v3");
+      if (localCfg) {
+        const parsed = JSON.parse(localCfg);
+        if (typeof parsed.enabled === "boolean" && Array.isArray(parsed.tests)) {
+          setConfig(parsed);
+        }
+      }
+    } catch {}
+
+    if (sbUrl && sbKey) {
+      fetch(`${sbUrl}/rest/v1/app_settings?key=eq.live_mini_tests&select=value`, {
+        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((rows) => {
+          if (Array.isArray(rows) && rows[0]?.value) {
+            const val = rows[0].value;
+            if (typeof val.enabled === "boolean" && Array.isArray(val.tests)) {
+              setConfig(val);
+              try {
+                localStorage.setItem("cb_live_minitests_v3", JSON.stringify(val));
+              } catch {}
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }, [sbUrl, sbKey]);
+
+  // Strict check: Matches ALL mode OR exact match inside selectedExams array (1, 2, or multiple exams)
+  const examTests = useMemo(() => {
+    if (!config.enabled) return [];
+    const target = (examName || "").toLowerCase().trim();
+    return (config.tests || []).filter((t) => {
+      if (t.targetMode === "ALL") return true;
+      if (Array.isArray(t.selectedExams)) {
+        return t.selectedExams.some((ex) => (ex || "").toLowerCase().trim() === target);
+      }
+      return false;
+    });
+  }, [config.enabled, config.tests, examName]);
+
+  const handleRegister = async (item: LiveMiniTestItem) => {
+    const updated = { ...registeredIds, [item.id]: true };
+    setRegisteredIds(updated);
+    try {
+      localStorage.setItem("cb_live_reg_v1", JSON.stringify(updated));
+    } catch {}
+
+    if (typeof window !== "undefined" && "Notification" in window) {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          new Notification("🔔 Live Test Registered!", {
+            body: `${item.title} (${item.questionCount} Qs) — Starts at ${formatAmPmDateTime(item.startDateTime)}`,
+          });
+        }
+      } catch {}
+    }
+  };
+
+  const visibleTests = showAllForExam ? examTests : examTests.slice(0, 2);
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-white text-[10px] font-black uppercase tracking-wider ${
+              config.enabled && examTests.length > 0 ? "bg-rose-600" : "bg-slate-500"
+            }`}
+          >
+            {config.enabled && examTests.length > 0 && (
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+            )}
+            LIVE TEST
+          </span>
+          <h3 className="font-black text-xs sm:text-sm text-slate-900">
+            Suggested Next Test ({examTests.length})
+          </h3>
+        </div>
+
+        {examTests.length > 2 && (
+          <button
+            type="button"
+            onClick={() => setShowAllForExam((v) => !v)}
+            className="text-[11px] font-extrabold text-sky-600 hover:text-sky-700"
+          >
+            {showAllForExam ? "Show Less" : `View All (${examTests.length}) ›`}
+          </button>
+        )}
+      </div>
+
+      {!config.enabled || examTests.length === 0 ? (
+        <div className="rounded-xl bg-slate-50 border border-dashed border-slate-200 p-3 text-center space-y-1">
+          <div className="text-xs font-extrabold text-slate-700">
+            ⏳ Live Test is Coming Soon
+          </div>
+          <p className="text-[11px] text-slate-500">
+            {examName} का अगला लाइव मिनी-टेस्ट जल्द ही उपलब्ध होगा।
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {visibleTests.map((item) => {
+            const status = getLiveStatus(item, nowMs);
+            const isReg = !!registeredIds[item.id];
+            const totalQs =
+              item.customQuestions && item.customQuestions.length > 0
+                ? item.customQuestions.length
+                : item.questionCount;
+            return (
+              <div
+                key={item.id}
+                className="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {status === "LIVE" ? (
+                      <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9.5px] font-black uppercase">
+                        • LIVE NOW
+                      </span>
+                    ) : status === "UPCOMING" ? (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-black uppercase">
+                        ⏰ UPCOMING
+                      </span>
+                    ) : (
+                      <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-black uppercase">
+                        ENDED
+                      </span>
+                    )}
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9.5px] font-black uppercase">
+                      FREE
+                    </span>
+                    {isReg && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-black">
+                        ✓ Registered
+                      </span>
+                    )}
+                    <span className="text-[10px] font-bold text-slate-500">
+                      {totalQs} Questions • {(totalQs * (item.positiveMarks || 1)).toFixed(0)} Marks • {item.durationMins} Mins
+                    </span>
+                  </div>
+
+                  <div className="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug">
+                    {item.title}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-semibold text-slate-500">
+                    <span>🌐 {item.languageLabel || "English, Hindi"}</span>
+                    <span>•</span>
+                    <span className="text-slate-700 font-bold">
+                      🕒 {formatAmPmDateTime(item.startDateTime)} – {formatAmPmDateTime(item.endDateTime)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="shrink-0">
+                  {status === "LIVE" ? (
+                    <button
+                      type="button"
+                      onClick={() => onStartLiveMiniTest(item)}
+                      className="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-black text-xs shadow-xs transition active:scale-95"
+                    >
+                      Start Now
+                    </button>
+                  ) : status === "UPCOMING" ? (
+                    isReg ? (
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-[11px]">
+                        ✓ Registered
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleRegister(item)}
+                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shadow-2xs transition active:scale-95"
+                      >
+                        🔔 Register
+                      </button>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onStartLiveMiniTest(item)}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-extrabold text-[11px]"
+                    >
+                      Attempt
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 2. ADMIN COMPONENT: Master ON/OFF + Single/Multi/All Exam Checkboxes + 100% Editable Questions
+export function AdminLiveMiniTestEditor({
+  sbUrl,
+  sbKey,
+  examOptions,
+}: {
+  sbUrl: string;
+  sbKey: string;
+  examOptions: string[];
+}) {
+  const [config, setConfig] = useState<LiveMiniTestConfig>(DEFAULT_LIVE_CONFIG);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [targetMode, setTargetMode] = useState<"ALL" | "SELECTED">("SELECTED");
+  const [selectedExams, setSelectedExams] = useState<string[]>([]);
+  const [title, setTitle] = useState<string>("");
+  const [questionCount, setQuestionCount] = useState<number>(15);
+  const [durationMins, setDurationMins] = useState<number>(12);
+  const [positiveMarks, setPositiveMarks] = useState<number>(1);
+  const [negativeMarks, setNegativeMarks] = useState<number>(0.25);
+  const [startDateTime, setStartDateTime] = useState<string>("2026-12-23T10:00");
+  const [endDateTime, setEndDateTime] = useState<string>("2026-12-23T22:00");
+
+  const [questions, setQuestions] = useState<LiveCustomQuestion[]>([]);
+  const [qText, setQText] = useState<string>("");
+  const [optA, setOptA] = useState<string>("");
+  const [optB, setOptB] = useState<string>("");
+  const [optC, setOptC] = useState<string>("");
+  const [optD, setOptD] = useState<string>("");
+  const [correctOpt, setCorrectOpt] = useState<"A" | "B" | "C" | "D">("A");
+  const [explanation, setExplanation] = useState<string>("");
+  const [editingQIdx, setEditingQIdx] = useState<number | null>(null);
+
+  const [saving, setSaving] = useState<boolean>(false);
+  const [msg, setMsg] = useState<string>("");
+
+  useEffect(() => {
+    try {
+      const localCfg = localStorage.getItem("cb_live_minitests_v3");
+      if (localCfg) {
+        const parsed = JSON.parse(localCfg);
+        if (typeof parsed.enabled === "boolean" && Array.isArray(parsed.tests)) {
+          setConfig(parsed);
+        }
+      }
+    } catch {}
+
+    if (sbUrl && sbKey) {
+      fetch(`${sbUrl}/rest/v1/app_settings?key=eq.live_mini_tests&select=value`, {
+        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((rows) => {
+          if (Array.isArray(rows) && rows[0]?.value) {
+            setConfig(rows[0].value);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [sbUrl, sbKey]);
+
+  const persistConfig = async (nextCfg: LiveMiniTestConfig, successText: string) => {
+    setSaving(true);
+    setConfig(nextCfg);
+    try {
+      localStorage.setItem("cb_live_minitests_v3", JSON.stringify(nextCfg));
+    } catch {}
+
+    if (sbUrl && sbKey) {
+      try {
+        await fetch(`${sbUrl}/rest/v1/app_settings`, {
+          method: "POST",
+          headers: {
+            apikey: sbKey,
+            Authorization: `Bearer ${sbKey}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates",
+          },
+          body: JSON.stringify({ key: "live_mini_tests", value: nextCfg }),
+        });
+      } catch {}
+    }
+    setMsg(successText);
+    setSaving(false);
+  };
+
+  const handleToggleMaster = () => {
+    const nextEnabled = !config.enabled;
+    persistConfig(
+      { ...config, enabled: nextEnabled },
+      nextEnabled
+        ? "🟢 Live Test सेक्शन ON कर दिया गया है — अब चुनी गई परीक्षाओं में दिखेगा!"
+        : "🔴 Live Test सेक्शन OFF कर दिया गया है — अब 'Live Test is Coming Soon' दिखेगा।"
+    );
+  };
+
+  const toggleExamSelection = (exName: string) => {
+    setSelectedExams((prev) =>
+      prev.includes(exName) ? prev.filter((e) => e !== exName) : [...prev, exName]
+    );
+  };
+
+  const resetQuestionForm = () => {
+    setQText("");
+    setOptA("");
+    setOptB("");
+    setOptC("");
+    setOptD("");
+    setCorrectOpt("A");
+    setExplanation("");
+    setEditingQIdx(null);
+  };
+
+  const handleAddOrUpdateQuestion = () => {
+    if (!qText.trim() || !optA.trim() || !optB.trim()) {
+      setMsg("⚠️ कृपया प्रश्न तथा कम से कम विकल्प A और B जरूर लिखें।");
+      return;
+    }
+    const qObj: LiveCustomQuestion = {
+      id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      question: qText.trim(),
+      optionA: optA.trim(),
+      optionB: optB.trim(),
+      optionC: optC.trim() || "इनमें से कोई नहीं",
+      optionD: optD.trim() || "उपर्युक्त सभी",
+      correctOption: correctOpt,
+      explanation: explanation.trim(),
+    };
+    if (editingQIdx !== null) {
+      const copy = [...questions];
+      copy[editingQIdx] = qObj;
+      setQuestions(copy);
+      setMsg(`✅ प्रश्न #${editingQIdx + 1} अपडेट हो गया!`);
+    } else {
+      setQuestions((prev) => [...prev, qObj]);
+      setMsg(`✅ नया प्रश्न #${questions.length + 1} जुड़ गया!`);
+    }
+    resetQuestionForm();
+  };
+
+  const handleEditQuestion = (idx: number) => {
+    const q = questions[idx];
+    if (!q) return;
+    setQText(q.question);
+    setOptA(q.optionA);
+    setOptB(q.optionB);
+    setOptC(q.optionC);
+    setOptD(q.optionD);
+    setCorrectOpt(q.correctOption);
+    setExplanation(q.explanation || "");
+    setEditingQIdx(idx);
+  };
+
+  const resetTestForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setTargetMode("SELECTED");
+    setSelectedExams([]);
+    setQuestionCount(15);
+    setDurationMins(12);
+    setPositiveMarks(1);
+    setNegativeMarks(0.25);
+    setQuestions([]);
+    resetQuestionForm();
+  };
+
+  const handleSaveLiveTest = () => {
+    if (!title.trim()) {
+      setMsg("⚠️ कृपया लाइव टेस्ट का नाम (Title) लिखें।");
+      return;
+    }
+    if (targetMode === "SELECTED" && selectedExams.length === 0) {
+      setMsg("⚠️ कृपया कम से कम 1 परीक्षा चुनें या 'सभी परीक्षाएं (All Exams)' चुनें।");
+      return;
+    }
+    const finalCount = questions.length > 0 ? questions.length : Number(questionCount) || 15;
+    const testObj: LiveMiniTestItem = {
+      id: editingId || `lmt-${Date.now()}`,
+      targetMode,
+      selectedExams: targetMode === "ALL" ? [] : selectedExams,
+      title: title.trim(),
+      questionCount: finalCount,
+      durationMins: Number(durationMins) || finalCount,
+      positiveMarks: Number(positiveMarks) || 1,
+      negativeMarks: Number(negativeMarks) || 0,
+      startDateTime,
+      endDateTime,
+      languageLabel: "English, Hindi",
+      customQuestions: questions,
+      createdAt: Date.now(),
+    };
+
+    const updatedTests = editingId
+      ? (config.tests || []).map((t) => (t.id === editingId ? testObj : t))
+      : [testObj, ...(config.tests || [])];
+
+    resetTestForm();
+    persistConfig(
+      { ...config, tests: updatedTests },
+      editingId
+        ? "✅ लाइव मिनी-टेस्ट अपडेट होकर सेव हो गया है!"
+        : "✅ नया लाइव मिनी-टेस्ट स्थायी रूप से सेव हो गया है (5-मिनट व 30-सेकंड पहले नोटिफिकेशन अलर्ट सक्रिय)!"
+    );
+  };
+
+  const handleLoadForEdit = (item: LiveMiniTestItem) => {
+    setEditingId(item.id);
+    setTargetMode(item.targetMode || "SELECTED");
+    setSelectedExams(Array.isArray(item.selectedExams) ? item.selectedExams : []);
+    setTitle(item.title);
+    setQuestionCount(item.questionCount);
+    setDurationMins(item.durationMins);
+    setPositiveMarks(item.positiveMarks ?? 1);
+    setNegativeMarks(item.negativeMarks ?? 0.25);
+    setStartDateTime(item.startDateTime);
+    setEndDateTime(item.endDateTime);
+    setQuestions(Array.isArray(item.customQuestions) ? item.customQuestions : []);
+    resetQuestionForm();
+    setMsg(`✏️ अब आप "${item.title}" को एडिट कर रहे हैं।`);
+  };
+
+  const handleDeleteTest = (id: string) => {
+    const updatedTests = (config.tests || []).filter((t) => t.id !== id);
+    if (editingId === id) resetTestForm();
+    persistConfig({ ...config, tests: updatedTests }, "🗑️ चुना गया लाइव टेस्ट हटा दिया गया।");
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border-2 border-rose-200 p-4 shadow-sm space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 className="font-black text-sm sm:text-base text-slate-900">
+            🔴 Live Mini-Test Control Studio (Multi-Exam • Custom Questions • 5m &amp; 30s Alerts)
+          </h3>
+          <p className="text-[11px] text-slate-500">
+            1, 2 या मल्टीपल परीक्षाओं को चुनें, अपने प्रश्न लिखें और स्थायी रूप से सेव करें
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleToggleMaster}
+          disabled={saving}
+          className={`px-4 py-2 rounded-xl font-black text-xs shadow-xs transition ${
+            config.enabled
+              ? "bg-emerald-600 text-white hover:bg-emerald-700"
+              : "bg-slate-800 text-white hover:bg-slate-900"
+          }`}
+        >
+          {config.enabled ? "🟢 LIVE SECTION: ON (चालू)" : "⚫ LIVE SECTION: OFF (Coming Soon)"}
+        </button>
+      </div>
+
+      {msg && (
+        <div className="bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold px-3 py-2 rounded-xl">
+          {msg}
+        </div>
+      )}
+
+      {/* 1. परीक्षा चुनाव (Single / Multiple / All Exams) */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-black text-slate-800">
+            🎯 कहाँ दिखाना है? (1 परीक्षा, 2+ मल्टीपल परीक्षाएं, या सभी परीक्षाएं):
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTargetMode("SELECTED")}
+              className={`px-2.5 py-1 rounded-lg font-extrabold border ${
+                targetMode === "SELECTED"
+                  ? "bg-indigo-600 text-white border-indigo-700"
+                  : "bg-white text-slate-700 border-slate-300"
+              }`}
+            >
+              चुनी हुई परीक्षाएं ({selectedExams.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTargetMode("ALL")}
+              className={`px-2.5 py-1 rounded-lg font-extrabold border ${
+                targetMode === "ALL"
+                  ? "bg-indigo-600 text-white border-indigo-700"
+                  : "bg-white text-slate-700 border-slate-300"
+              }`}
+            >
+              सभी परीक्षाएं (All Exams)
+            </button>
+          </div>
+        </div>
+
+        {targetMode === "SELECTED" && (
+          <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2 bg-white rounded-lg border border-slate-200">
+            {examOptions.map((ex, i) => {
+              const checked = selectedExams.includes(ex);
+              return (
+                <button
+                  key={`${ex}-${i}`}
+                  type="button"
+                  onClick={() => toggleExamSelection(ex)}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-bold border transition ${
+                    checked
+                      ? "bg-sky-50 border-sky-500 text-sky-900"
+                      : "bg-slate-50 border-slate-100 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded flex items-center justify-center text-[10px] font-black shrink-0 ${
+                      checked ? "bg-sky-500 text-white" : "border border-slate-300 bg-white"
+                    }`}
+                  >
+                    {checked ? "✓" : ""}
+                  </span>
+                  <span className="truncate">{ex}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div>
+            <label className="font-bold text-slate-700 block mb-1">
+              📝 लाइव टेस्ट का शीर्षक (Editable Title)
+            </label>
+            <input
+              type="text"
+              placeholder="जैसे: 72वीं BPSC Bihar Special Live Mini-Test #1"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"
+            />
+          </div>
+
+          <div>
+            <label className="font-bold text-slate-700 block mb-1">
+              🔢 प्रश्नों की संख्या (10 / 15 / 20 / 30 या कस्टम नंबर)
+            </label>
+            <div className="flex items-center gap-1.5">
+              {[10, 15, 20, 30].map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => {
+                    setQuestionCount(cnt);
+                    setDurationMins(cnt);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg font-black border ${
+                    questionCount === cnt
+                      ? "bg-sky-500 text-white border-sky-600"
+                      : "bg-white text-slate-700 border-slate-200"
+                  }`}
+                >
+                  {cnt}
+                </button>
+              ))}
+              <input
+                type="number"
+                min={1}
+                max={150}
+                value={questionCount}
+                onChange={(e) => setQuestionCount(Number(e.target.value))}
+                className="w-16 border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5">
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">⏱️ Mins</label>
+              <input
+                type="number"
+                min={1}
+                max={180}
+                value={durationMins}
+                onChange={(e) => setDurationMins(Number(e.target.value))}
+                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
+              />
+            </div>
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">+ Marks</label>
+              <input
+                type="number"
+                step="0.25"
+                value={positiveMarks}
+                onChange={(e) => setPositiveMarks(Number(e.target.value))}
+                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
+              />
+            </div>
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">- Neg</label>
+              <input
+                type="number"
+                step="0.05"
+                value={negativeMarks}
+                onChange={(e) => setNegativeMarks(Number(e.target.value))}
+                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">🕒 Start (AM/PM)</label>
+              <input
+                type="datetime-local"
+                value={startDateTime}
+                onChange={(e) => setStartDateTime(e.target.value)}
+                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"
+              />
+            </div>
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">🏁 End (AM/PM)</label>
+              <input
+                type="datetime-local"
+                value={endDateTime}
+                onChange={(e) => setEndDateTime(e.target.value)}
+                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. अलग से अपने प्रश्न लिखने व एडिट करने का एडिटर */}
+      <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2.5 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="font-black text-indigo-900">
+            ✍️ अपने खुद के प्रश्न जोड़ें / एडिट करें ({questions.length} Questions Added)
+          </span>
+          {editingQIdx !== null && (
+            <button
+              type="button"
+              onClick={resetQuestionForm}
+              className="text-[11px] font-bold text-slate-600 underline"
+            >
+              Cancel Question Edit
+            </button>
+          )}
+        </div>
+
+        <textarea
+          rows={2}
+          placeholder="यहाँ प्रश्न लिखें (हिंदी या अंग्रेज़ी में)..."
+          value={qText}
+          onChange={(e) => setQText(e.target.value)}
+          className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input
+            type="text"
+            placeholder="विकल्प A (Option A)"
+            value={optA}
+            onChange={(e) => setOptA(e.target.value)}
+            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+          />
+          <input
+            type="text"
+            placeholder="विकल्प B (Option B)"
+            value={optB}
+            onChange={(e) => setOptB(e.target.value)}
+            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+          />
+          <input
+            type="text"
+            placeholder="विकल्प C (Option C)"
+            value={optC}
+            onChange={(e) => setOptC(e.target.value)}
+            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+          />
+          <input
+            type="text"
+            placeholder="विकल्प D (Option D)"
+            value={optD}
+            onChange={(e) => setOptD(e.target.value)}
+            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-slate-700 shrink-0">सही उत्तर:</span>
+            {(["A", "B", "C", "D"] as const).map((op) => (
+              <button
+                key={op}
+                type="button"
+                onClick={() => setCorrectOpt(op)}
+                className={`w-8 h-8 rounded-lg font-black border ${
+                  correctOpt === op
+                    ? "bg-emerald-600 text-white border-emerald-700"
+                    : "bg-white text-slate-700 border-slate-300"
+                }`}
+              >
+                {op}
+              </button>
+            ))}
+          </div>
+
+          <input
+            type="text"
+            placeholder="व्याख्या / Solution (वैकल्पिक)"
+            value={explanation}
+            onChange={(e) => setExplanation(e.target.value)}
+            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onClick={handleAddOrUpdateQuestion}
+            className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs"
+          >
+            {editingQIdx !== null ? `✓ Update Question #${editingQIdx + 1}` : "+ Add Question to Test"}
+          </button>
+
+          <div className="flex items-center gap-2">
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetTestForm}
+                className="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs"
+              >
+                Cancel Edit
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleSaveLiveTest}
+              disabled={saving}
+              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-xs"
+            >
+              {editingId ? "💾 Update & Save Live Test" : "💾 Save Live Mini-Test Permanently"}
+           
+            </button>
+          </div>
+        </div>
+
+        {/* जोड़े गए प्रश्नों की सूची */}
+        {questions.length > 0 && (
+          <div className="max-h-40 overflow-y-auto divide-y divide-indigo-100 bg-white rounded-lg border border-indigo-100 mt-2">
+            {questions.map((q, idx) => (
+              <div key={q.id} className="p-2 flex items-center justify-between gap-2">
+                <div className="min-w-0 truncate">
+                  <strong className="text-indigo-700">Q{idx + 1}.</strong> {q.question}{" "}
+                  <span className="text-emerald-700 font-bold">(Ans: {q.correctOption})</span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleEditQuestion(idx)}
+                    className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10.5px]"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== idx))}
+                    className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10.5px]"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 3. स्थायी रूप से सेव किए गए सभी लाइव टेस्ट की सूची */}
+      <div className="space-y-2">
+        <div className="text-xs font-extrabold text-slate-700">
+          📚 स्थायी रूप से सेव किए गए लाइव मिनी-टेस्ट ({(config.tests || []).length}):
+        </div>
+        <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">
+          {(config.tests || []).map((t) => (
+            <div
+              key={t.id}
+              className="p-2.5 flex items-center justify-between gap-2 text-xs bg-white"
+            >
+              <div className="min-w-0">
+                <div className="font-extrabold text-slate-900 truncate">{t.title}</div>
+                <div className="text-[10.5px] text-slate-500">
+                  Exams:{" "}
+                  <strong className="text-indigo-700">
+                    {t.targetMode === "ALL"
+                      ? "All Exams"
+                      : (t.selectedExams || []).join(", ")}
+                  </strong>{" "}
+                  •{" "}
+                  <strong>
+                    {t.customQuestions?.length ? `${t.customQuestions.length} Custom Qs` : `${t.questionCount} Qs`}
+                  </strong>{" "}
+                  • {formatAmPmDateTime(t.startDateTime)} – {formatAmPmDateTime(t.endDateTime)}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleLoadForEdit(t)}
+                  className="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 font-bold text-[11px]"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteTest(t.id)}
+                  className="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold text-[11px]"
+                >
+                  हटाएं
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
