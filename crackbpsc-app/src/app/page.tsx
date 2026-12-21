@@ -4657,7 +4657,8 @@ onOpenTests={(ex) => { if (ex) setSelSubExam(ex); openPage("TESTS"); }}
             {bottomTab === "HOME" && (<>
    
         <HeroBannerSlider
-          examLang={examLang}
+          
+          examLang={examLang === "HI" ? "HI" : "EN"}
           onToggleLang={() => setExamLang(examLang === "HI" ? "EN" : "HI")}
           onNavigateTab={(targetTab) => {
             if (targetTab === "PYQ") {
