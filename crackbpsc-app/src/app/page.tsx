@@ -7222,6 +7222,9 @@ const subs = getExamSyllabusSubjects(exName);
                         ))}
                       </div>                    
                       
+                      {(() => {
+                        const [activeSecOnly, activeSubChapOnly, activeSetTitleOnly] = String(adminBankSec || "").split("||");
+                        const currentSec = activeSecOnly || dynamicSubs[0] || "Full Length Mocks";
                         const matchedSubObj: any = getExamSyllabusSubjects(adminBankSubEx, "EN").find(
                           (g: any) => String(g?.name || "").toLowerCase() === currentSec.toLowerCase()
                         );
@@ -7229,7 +7232,10 @@ const subs = getExamSyllabusSubjects(exName);
                         const subChapters: string[] = Array.isArray(rawTopics)
                           ? rawTopics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
                           : [];
-
+                        const catalogSets =
+                          getExamTestSets(adminBankSubEx, currentSec, "HI") ||
+                          getExamTestSets(adminBankSubEx, currentSec, "EN") ||
+                          [];                      
 
                         return (
                           <>
