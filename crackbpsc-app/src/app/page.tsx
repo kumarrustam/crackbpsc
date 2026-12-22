@@ -2506,7 +2506,16 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
 
             <div className="space-y-2">
               <div className="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">                
-{typeof q === "string" ? q : (q?.hi || q?.q || q?.text || q?.en || "")}
+
+                {(() => {
+                  if (typeof q === "string") return q;
+                  const hiTxt = String(q?.hi || q?.q || q?.text || "").trim();
+                  const enTxt = String(q?.q_en || q?.qEn || q?.en || "").trim();
+                  if (examLang === "EN") return enTxt || hiTxt;
+                  if (examLang === "HI") return hiTxt || enTxt;
+                  return hiTxt && enTxt && hiTxt !== enTxt ? `${hiTxt}\n\n${enTxt}` : hiTxt || enTxt;
+                })()}
+
               </div>
               <div className="flex items-center justify-end gap-1.5">
                   <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
@@ -2545,7 +2554,21 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     <span className="font-bold text-slate-500 shrink-0">
                       {isOptE ? "E." : `${idx + 1}.`}
                     </span>                   
-{typeof o === "string" ? o : (o?.hi || o?.text || o?.en || String(o ?? ""))}
+
+                      {(() => {
+                        if (typeof o === "string") {
+                          const enOptStr = Array.isArray(q?.opts_en) ? String(q.opts_en[idx] || "").trim() : "";
+                          if (examLang === "EN") return enOptStr || o;
+                          if (examLang === "HI") return o;
+                          return o && enOptStr && o !== enOptStr ? `${o}  /  ${enOptStr}` : o;
+                        }
+                        const hiO = String(o?.hi || o?.text || "").trim();
+                        const enO = String(o?.en || (Array.isArray(q?.opts_en) ? q.opts_en[idx] : "") || "").trim();
+                        if (examLang === "EN") return enO || hiO;
+                        if (examLang === "HI") return hiO || enO;
+                        return hiO && enO && hiO !== enO ? `${hiO}  /  ${enO}` : hiO || enO;
+                      })()}
+
                   </button>
                 );
               })}
