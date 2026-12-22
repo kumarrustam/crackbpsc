@@ -1580,40 +1580,82 @@ if (d.customTierSubs) setCustomTierSubs(d.customTierSubs);
       }
     ];   
 
-const rawPool = examQs.length > 0 ? examQs : (safeQuestions.length > 0 ? safeQuestions : (isBiharExam ? biharDemo10 : centralDemo10));
 
-const isTre4Rule = /tre\s*4\.0|teacher|शिक्षक/i.test(examTitleStr);
+  const isTre4Rule = /tre\s*4\.0|teacher|शिक्षक|बबह/i.test(examTitleStr);
 
-    
-  const enhancedPool = (Array.isArray(rawPool) ? rawPool : []).filter((item: any) => item && typeof item === "object").map((item: any) => {
+  let liveCustomList: any[] = [];
+  let liveQLimit = 0;
+  let activeSetTitle = "";
+  try {
+    if (typeof window !== "undefined") {
+      activeSetTitle = (sessionStorage.getItem("cb_active_test_title") || "").trim();
+      liveQLimit = Number(sessionStorage.getItem("cb_live_q_limit") || 0);
+      const rawCustom = sessionStorage.getItem("cb_live_custom_questions");
+      if (rawCustom) {
+        const parsedCustom = JSON.parse(rawCustom);
+        if (Array.isArray(parsedCustom) && parsedCustom.length > 0) {
+          liveCustomList = parsedCustom.map((cq: any, idx: number) => ({
+            id: cq.id || `live-cq-${idx}`,
+            q: cq.question || cq.q || "",
+            opts: [cq.optionA, cq.optionB, cq.optionC, cq.optionD].filter(Boolean),
+            correct: ["A", "B", "C", "D"].indexOf(String(cq.correctOption || "A").toUpperCase()),
+            exp: cq.explanation || "Official Live Mini-Test Solution",
+            exam: selSubExam,
+            subject: "Live Mini-Test",
+            testTitle: activeSetTitle,
+          }));
+        }
+      }
+    }
+  } catch {}
+
+  const allSafeQs = Array.isArray(safeQuestions) ? safeQuestions : [];
+  const normTargetTitle = activeSetTitle.toLowerCase().trim();
+
+  const exactSetMatchedQs = normTargetTitle
+    ? allSafeQs.filter((item: any) => {
+        const itemSet = String(item?.testTitle || item?.setTitle || item?.title || "").toLowerCase().trim();
+        return itemSet === normTargetTitle;
+      })
+    : [];
+
+  const rawPool =
+    liveCustomList.length > 0
+      ? liveCustomList
+      : normTargetTitle && selSubExam !== "Custom Mini Test"
+      ? exactSetMatchedQs
+      : examQs.length > 0
+      ? examQs
+      : allSafeQs.length > 0
+      ? allSafeQs
+      : [biharDemo10[0]];
+
+  const enhancedPool = (Array.isArray(rawPool) ? rawPool : []).filter((item: any) => item && item.q).map((item: any) => {
     const baseOpts = Array.isArray(item?.opts) ? [...item.opts] : Array.isArray(item?.options) ? [...item.options] : [];
     if (isTre4Rule && baseOpts.length === 4) {
       baseOpts.push("अनुत्तरित / Unattempted");
     }
     return { ...item, opts: baseOpts };
   });
-    
-const isCustomMini = selSubExam === "Custom Mini Test";
-const customFilteredPool = isCustomMini
-  ? enhancedPool.filter((qItem: any) =>
-      String(qItem?.sub || qItem?.subject || qItem?.category || "")
-        .toLowerCase()
-        .includes(customSub.toLowerCase())
-    )
-  : [];
-const finalPool = isCustomMini
-  ? (customFilteredPool.length > 0 ? customFilteredPool : enhancedPool).slice(0, customCount)
-  : enhancedPool;
-const qlim = examQLimits[selSubExam + "_" + selSection];
-const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) : finalPool);
 
+  const isCustomMini = selSubExam === "Custom Mini Test";
+  const customFilteredPool = isCustomMini
+    ? enhancedPool.filter((qItem: any) =>
+        String(qItem?.sub || qItem?.subject || qItem?.category || "")
+          .toLowerCase()
+          .includes(customSub.toLowerCase())
+      )
+    : [];
+  const finalPool = isCustomMini
+    ? (customFilteredPool.length > 0 ? customFilteredPool : enhancedPool).slice(0, customCount)
+    : enhancedPool;
+  const qlim = liveQLimit > 0 ? liveQLimit : examQlimits[selSubExam + "_" + selSection];
+  const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) : finalPool);
     
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
     
 const q: any = activeList[safeIdx] || enhancedPool[0] || biharDemo10[0];
-
-
-
+  const isEmptySetComingSoon = activeList.length === 0;
     const getBoardPattern = () => {
       if (isTre4Rule) {
         return {
@@ -1855,8 +1897,61 @@ try {
       "Question not visible, but Options are",
       "Other"
     ];
-
  
+  if (inExam && activeList.length === 0) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
+        <div className="bg-[#0f2530] text-white px-4 py-3 flex items-center justify-between shadow-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setInExam(false);
+                setDrillStep(1);
+              }}
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-black shrink-0"
+            >
+              ←
+            </button>
+            <div className="font-bold text-sm truncate">
+              {selSubExam || "Test Series"}
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded bg-white/10 text-[11px] font-bold shrink-0">
+            Coming Soon
+          </span>
+        </div>
+
+        <div className="max-w-md mx-auto p-6 my-auto text-center space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-2xl">
+              ⏳
+            </div>
+            <h2 className="font-black text-lg text-slate-900">
+              Questions Coming Soon
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              इस टेस्ट सेट के प्रश्न अभी हमारी टीम द्वारा तैयार किए जा रहे हैं और जल्द ही यहाँ उपलब्ध होंगे।
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setInExam(false);
+                setDrillStep(1);
+              }}
+              className="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs sm:text-sm shadow-xs transition active:scale-95"
+            >
+              ← वापस टेस्ट सीरीज़ पर जाएं (Back to Test Series)
+            </button>
+          </div>
+        </div>
+
+        <div className="h-6" />
+      </div>
+    );
+  }
+
+    
     if (drillStep === 6) {
       return (
         <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between">
