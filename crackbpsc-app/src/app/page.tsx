@@ -7172,19 +7172,21 @@ const subs = getExamSyllabusSubjects(exName);
             <div className="p-2 bg-white border border-emerald-300 rounded-lg space-y-1.5">
               <div className="text-[11px] font-extrabold text-indigo-950">🎯 1. लक्ष्य परीक्षा चुनें जहाँ प्रश्न भेजना है:</div>
               
-                {(() => {
-                  const mergedCatalog: Record<string, string[]> = { ...CENTRAL_EXAM_CATALOG };
-                  Object.keys(examTree).forEach((k) => {
-                    mergedCatalog[k] = Array.from(new Set([...(mergedCatalog[k] || []), ...(examTree[k] || [])]));
-                  });
+                  const mergedCatalog: Record<string, string[]> = {
+                    ...CENTRAL_EXAM_CATALOG,
+                    ...(examTree["Bihar Custom"]?.length ? { "Bihar Custom": examTree["Bihar Custom"] } : {}),
+                    ...(examTree["Custom Central"]?.length ? { "Custom Central": examTree["Custom Central"] } : {}),
+                  };
                   const activeBankExList = mergedCatalog[adminBankCat] || Object.values(mergedCatalog)[0] || [];
+                  const syllabusSubs = getExamSyllabusSubjects(adminBankSubEx, "EN").map((g: any) => g.name);
                   const dynamicSubs = Array.from(
                     new Set([
                       "Full Length Mocks",
-                      ...getExamSyllabusSubjects(adminBankSubEx, "EN").map((g: any) => g.name),
-                      ...subjects,
+                      ...(syllabusSubs.length > 0 ? syllabusSubs : subjects),
                     ])
                   );
+
+
 
                   return (
                     <>
