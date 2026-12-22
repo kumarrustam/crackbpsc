@@ -2451,7 +2451,7 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           </div>                  
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain w-full max-w-3xl mx-auto px-4 pb-28 space-y-3">
                   
-          <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto px-4 pb-28 space-y-3">
+          
             <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm py-2.5 -mx-4 px-4 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
