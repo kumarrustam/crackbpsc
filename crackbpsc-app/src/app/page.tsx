@@ -5831,11 +5831,7 @@ const subs = getExamSyllabusSubjects(exName);
             </div>
           </div>           
           <AdminHeroBannerEditor sbUrl={SB_URL} sbKey={SB_KEY} />          
-            <AdminLiveMiniTestEditor
-              sbUrl={SB_URL}
-              sbKey={SB_KEY}
-              examOptions={Object.values(CENTRAL_EXAM_CATALOG).flat()}
-            />
+            
           {adminStudioTab === "PASS" && (
             <div className="space-y-3 text-xs bg-slate-950 p-3 rounded-xl border border-amber-400/40">
               <div className="flex items-center justify-between">
@@ -6466,9 +6462,9 @@ const subs = getExamSyllabusSubjects(exName);
                       sbKey={SB_KEY}
                       examOptions={Object.values(CENTRAL_EXAM_CATALOG).flat()}
                       activeExam={selSubExam}
-                      optionCount={getExamPatternRule(selSubExam).optionCount}
-                      defaultPos={getExamPatternRule(selSubExam).pos}
-                      defaultNeg={getExamPatternRule(selSubExam).neg}
+                      optionCount={getExamPatternRule(selSubExam).optionCount}                     
+                      defaultPos={1}
+                      defaultNeg={getExamPatternRule(selSubExam).optionCount >= 5 ? 0.33 : 0.25}
                       bulkQuestions={questions}
                     />
                   </div>
