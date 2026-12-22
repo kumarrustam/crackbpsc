@@ -1649,7 +1649,7 @@ if (d.customTierSubs) setCustomTierSubs(d.customTierSubs);
   const finalPool = isCustomMini
     ? (customFilteredPool.length > 0 ? customFilteredPool : enhancedPool).slice(0, customCount)
     : enhancedPool;
-  const qlim = liveQLimit > 0 ? liveQLimit : examQlimits[selSubExam + "_" + selSection];
+  const qlim = liveQLimit > 0 ? liveQLimit : examQLimits[selSubExam + "_" + selSection];
   const activeList = isCustomMini ? finalPool : (qlim ? finalPool.slice(0, qlim) : finalPool);
     
     const safeIdx = qIdx >= 0 && qIdx < activeList.length ? qIdx : 0;
