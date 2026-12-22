@@ -7171,7 +7171,7 @@ const subs = getExamSyllabusSubjects(exName);
             <div className="font-extrabold text-sm text-emerald-950 border-b border-emerald-200 pb-1.5">🏦 Master Question Bank (किसी भी परीक्षा में प्रश्न भेजें)</div>
             <div className="p-2 bg-white border border-emerald-300 rounded-lg space-y-1.5">
               <div className="text-[11px] font-extrabold text-indigo-950">🎯 1. लक्ष्य परीक्षा चुनें जहाँ प्रश्न भेजना है:</div>
-              
+              {(()=>{
                   const mergedCatalog: Record<string, string[]> = {
                     ...CENTRAL_EXAM_CATALOG,
                     ...(examTree["Bihar Custom"]?.length ? { "Bihar Custom": examTree["Bihar Custom"] } : {}),
