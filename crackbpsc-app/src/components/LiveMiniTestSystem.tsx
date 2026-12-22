@@ -309,40 +309,61 @@ export function SuggestedLiveTestSection({
   );
 }
 
-// 2. ADMIN COMPONENT: Master ON/OFF + Single/Multi/All Exam Checkboxes + 100% Editable Questions
+// 2. ADMIN COMPONENT: Master ON/OFF + Connected to Head Admin Command Center (Bilingual + Bulk + 4/5 Options)
 export function AdminLiveMiniTestEditor({
   sbUrl,
   sbKey,
   examOptions,
+  activeExam = "ALL",
+  optionCount = 4,
+  defaultPos = 1,
+  defaultNeg = 0.25,
+  bulkQuestions = [],
 }: {
   sbUrl: string;
   sbKey: string;
   examOptions: string[];
+  activeExam?: string;
+  optionCount?: number;
+  defaultPos?: number;
+  defaultNeg?: number;
+  bulkQuestions?: any[];
 }) {
   const [config, setConfig] = useState<LiveMiniTestConfig>(DEFAULT_LIVE_CONFIG);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [targetMode, setTargetMode] = useState<"ALL" | "SELECTED">("SELECTED");
-  const [selectedExams, setSelectedExams] = useState<string[]>([]);
+  const [selectedExams, setSelectedExams] = useState<string[]>(activeExam && activeExam !== "ALL" ? [activeExam] : []);
   const [title, setTitle] = useState<string>("");
   const [questionCount, setQuestionCount] = useState<number>(15);
-  const [durationMins, setDurationMins] = useState<number>(12);
-  const [positiveMarks, setPositiveMarks] = useState<number>(1);
-  const [negativeMarks, setNegativeMarks] = useState<number>(0.25);
+  const [durationMins, setDurationMins] = useState<number>(15);
+  const [positiveMarks, setPositiveMarks] = useState<number>(defaultPos);
+  const [negativeMarks, setNegativeMarks] = useState<number>(defaultNeg);
   const [startDateTime, setStartDateTime] = useState<string>("2026-12-23T10:00");
   const [endDateTime, setEndDateTime] = useState<string>("2026-12-23T22:00");
 
-  const [questions, setQuestions] = useState<LiveCustomQuestion[]>([]);
-  const [qText, setQText] = useState<string>("");
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [qHi, setQHi] = useState<string>("");
+  const [qEn, setQEn] = useState<string>("");
   const [optA, setOptA] = useState<string>("");
   const [optB, setOptB] = useState<string>("");
   const [optC, setOptC] = useState<string>("");
   const [optD, setOptD] = useState<string>("");
-  const [correctOpt, setCorrectOpt] = useState<"A" | "B" | "C" | "D">("A");
+  const [optE, setOptE] = useState<string>("");
+  const [correctOpt, setCorrectOpt] = useState<"A" | "B" | "C" | "D" | "E">("A");
   const [explanation, setExplanation] = useState<string>("");
   const [editingQIdx, setEditingQIdx] = useState<number | null>(null);
 
   const [saving, setSaving] = useState<boolean>(false);
   const [msg, setMsg] = useState<string>("");
+
+  useEffect(() => {
+    if (activeExam && activeExam !== "ALL" && !editingId) {
+      setSelectedExams([activeExam]);
+      setTargetMode("SELECTED");
+    }
+    setPositiveMarks(defaultPos);
+    setNegativeMarks(defaultNeg);
+  }, [activeExam, defaultPos, defaultNeg, editingId]);
 
   useEffect(() => {
     try {
@@ -410,29 +431,67 @@ export function AdminLiveMiniTestEditor({
     );
   };
 
+  const handlePullFromBulk = () => {
+    const target = (activeExam || "").toLowerCase().trim();
+    const matched = (Array.isArray(bulkQuestions) ? bulkQuestions : [])
+      .filter((item: any) => !target || target === "all" || String(item?.exam || "").toLowerCase().includes(target))
+      .slice(0, questionCount);
+
+    if (matched.length === 0) {
+      setMsg(`⚠️ "${activeExam}" के लिए ऊपर Bulk Studio में अभी कोई प्रश्न नहीं मिला। पहले ऊपर Bulk से जनरेट करें या नीचे टाइप करें।`);
+      return;
+    }
+
+    const formatted = matched.map((item: any, idx: number) => {
+      const opts = Array.isArray(item.opts) ? item.opts : [];
+      const letters: ("A" | "B" | "C" | "D" | "E")[] = ["A", "B", "C", "D", "E"];
+      return {
+        id: item.id || `bulk-q-${Date.now()}-${idx}`,
+        question: item.qEn ? `${item.q}\n${item.qEn}` : item.q || "",
+        optionA: opts[0] || "",
+        optionB: opts[1] || "",
+        optionC: opts[2] || "",
+        optionD: opts[3] || "",
+        optionE: optionCount >= 5 ? opts[4] || "उपरोक्त में से कोई नहीं / एक से अधिक" : "",
+        correctOption: letters[Number(item.correct) || 0] || "A",
+        explanation: item.exp || "",
+      };
+    });
+
+    setQuestions(formatted);
+    setMsg(`✅ ऊपर के Bulk Studio से ${formatted.length} प्रश्न (${optionCount} Options) सीधे लाइव टेस्ट में जुड़ गए!`);
+  };
+
+
   const resetQuestionForm = () => {
-    setQText("");
+    setQHi("");
+    setQEn("");
     setOptA("");
     setOptB("");
     setOptC("");
     setOptD("");
+    setOptE("");
     setCorrectOpt("A");
     setExplanation("");
     setEditingQIdx(null);
   };
 
   const handleAddOrUpdateQuestion = () => {
-    if (!qText.trim() || !optA.trim() || !optB.trim()) {
-      setMsg("⚠️ कृपया प्रश्न तथा कम से कम विकल्प A और B जरूर लिखें।");
+    if ((!qHi.trim() && !qEn.trim()) || !optA.trim() || !optB.trim()) {
+      setMsg("⚠️ कृपया हिन्दी या अंग्रेज़ी में प्रश्न तथा कम से कम विकल्प A और B जरूर लिखें।");
       return;
     }
-    const qObj: LiveCustomQuestion = {
+    const combinedQ = qHi.trim() && qEn.trim() ? `${qHi.trim()}\n${qEn.trim()}` : qHi.trim() || qEn.trim();
+    const qObj: any = {
       id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      question: qText.trim(),
+      question: combinedQ,
+      qHi: qHi.trim(),
+      qEn: qEn.trim(),
       optionA: optA.trim(),
       optionB: optB.trim(),
       optionC: optC.trim() || "इनमें से कोई नहीं",
       optionD: optD.trim() || "उपर्युक्त सभी",
+      optionE: optionCount >= 5 ? optE.trim() || "उपरोक्त में से कोई नहीं / एक से अधिक" : "",
       correctOption: correctOpt,
       explanation: explanation.trim(),
     };
@@ -451,12 +510,14 @@ export function AdminLiveMiniTestEditor({
   const handleEditQuestion = (idx: number) => {
     const q = questions[idx];
     if (!q) return;
-    setQText(q.question);
-    setOptA(q.optionA);
-    setOptB(q.optionB);
-    setOptC(q.optionC);
-    setOptD(q.optionD);
-    setCorrectOpt(q.correctOption);
+    setQHi(q.qHi || q.question || "");
+    setQEn(q.qEn || "");
+    setOptA(q.optionA || "");
+    setOptB(q.optionB || "");
+    setOptC(q.optionC || "");
+    setOptD(q.optionD || "");
+    setOptE(q.optionE || "");
+    setCorrectOpt(q.correctOption || "A");
     setExplanation(q.explanation || "");
     setEditingQIdx(idx);
   };
@@ -465,18 +526,18 @@ export function AdminLiveMiniTestEditor({
     setEditingId(null);
     setTitle("");
     setTargetMode("SELECTED");
-    setSelectedExams([]);
+    setSelectedExams(activeExam && activeExam !== "ALL" ? [activeExam] : []);
     setQuestionCount(15);
-    setDurationMins(12);
-    setPositiveMarks(1);
-    setNegativeMarks(0.25);
+    setDurationMins(15);
+    setPositiveMarks(defaultPos);
+    setNegativeMarks(defaultNeg);
     setQuestions([]);
     resetQuestionForm();
   };
 
   const handleSaveLiveTest = () => {
     if (!title.trim()) {
-      setMsg("⚠️ कृपया लाइव टेस्ट का नाम (Title) लिखें।");
+      setMsg("⚠️ कृपया लाइव टेस्ट का शीर्षक (Title) लिखें।");
       return;
     }
     if (targetMode === "SELECTED" && selectedExams.length === 0) {
@@ -495,7 +556,7 @@ export function AdminLiveMiniTestEditor({
       negativeMarks: Number(negativeMarks) || 0,
       startDateTime,
       endDateTime,
-      languageLabel: "English, Hindi",
+      languageLabel: "हिन्दी & English",
       customQuestions: questions,
       createdAt: Date.now(),
     };
@@ -509,7 +570,7 @@ export function AdminLiveMiniTestEditor({
       { ...config, tests: updatedTests },
       editingId
         ? "✅ लाइव मिनी-टेस्ट अपडेट होकर सेव हो गया है!"
-        : "✅ नया लाइव मिनी-टेस्ट स्थायी रूप से सेव हो गया है (5-मिनट व 30-सेकंड पहले नोटिफिकेशन अलर्ट सक्रिय)!"
+        : "✅ नया लाइव मिनी-टेस्ट स्थायी रूप से सेव हो गया है (5-मिनट व 30-सेकंड अलर्ट सक्रिय)!"
     );
   };
 
@@ -535,15 +596,21 @@ export function AdminLiveMiniTestEditor({
     persistConfig({ ...config, tests: updatedTests }, "🗑️ चुना गया लाइव टेस्ट हटा दिया गया।");
   };
 
+  const availableOptionLetters: ("A" | "B" | "C" | "D" | "E")[] =
+    optionCount >= 5 ? ["A", "B", "C", "D", "E"] : ["A", "B", "C", "D"];
+
+  const crispInputClass =
+    "w-full border-2 border-slate-400 focus:border-sky-600 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-950 placeholder-slate-500 bg-white focus:outline-none";
+
   return (
-    <div className="bg-white rounded-2xl border-2 border-rose-200 p-4 shadow-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <div className="bg-white text-slate-950 rounded-2xl border-2 border-rose-300 p-3.5 shadow-sm space-y-3.5 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
         <div>
-          <h3 className="font-black text-sm sm:text-base text-slate-900">
-            🔴 Live Mini-Test Control Studio (Multi-Exam • Custom Questions • 5m &amp; 30s Alerts)
+          <h3 className="font-black text-sm text-slate-950">
+            🔴 Live Mini-Test Control Studio ({activeExam} • {optionCount} Options Pattern)
           </h3>
-          <p className="text-[11px] text-slate-500">
-            1, 2 या मल्टीपल परीक्षाओं को चुनें, अपने प्रश्न लिखें और स्थायी रूप से सेव करें
+          <p className="text-[11px] font-bold text-slate-600">
+            1, 5, 10, 15, 20, 25, 30, 40, 50 Qs • हिन्दी &amp; English • Bulk Importer Connected
           </p>
         </div>
 
@@ -551,28 +618,26 @@ export function AdminLiveMiniTestEditor({
           type="button"
           onClick={handleToggleMaster}
           disabled={saving}
-          className={`px-4 py-2 rounded-xl font-black text-xs shadow-xs transition ${
+          className={`px-3.5 py-1.5 rounded-xl font-black text-xs shadow-xs transition ${
             config.enabled
               ? "bg-emerald-600 text-white hover:bg-emerald-700"
-              : "bg-slate-800 text-white hover:bg-slate-900"
+              : "bg-slate-900 text-white hover:bg-slate-800"
           }`}
         >
-          {config.enabled ? "🟢 LIVE SECTION: ON (चालू)" : "⚫ LIVE SECTION: OFF (Coming Soon)"}
+          {config.enabled ? "🟢 LIVE: ON (चालू)" : "⚫ LIVE: OFF (Coming Soon)"}
         </button>
       </div>
 
       {msg && (
-        <div className="bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold px-3 py-2 rounded-xl">
+        <div className="bg-sky-50 border-2 border-sky-400 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl">
           {msg}
         </div>
       )}
 
-      {/* 1. परीक्षा चुनाव (Single / Multiple / All Exams) */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 text-xs">
+      {/* 1. परीक्षा चुनाव व मुख्य सेटिंग्स */}
+      <div className="rounded-xl border border-slate-300 bg-slate-50 p-3 space-y-2.5 text-xs text-slate-950">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-black text-slate-800">
-            🎯 कहाँ दिखाना है? (1 परीक्षा, 2+ मल्टीपल परीक्षाएं, या सभी परीक्षाएं):
-          </span>
+          <span className="font-black text-slate-950">🎯 कहाँ दिखाना है:</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -580,7 +645,7 @@ export function AdminLiveMiniTestEditor({
               className={`px-2.5 py-1 rounded-lg font-extrabold border ${
                 targetMode === "SELECTED"
                   ? "bg-indigo-600 text-white border-indigo-700"
-                  : "bg-white text-slate-700 border-slate-300"
+                  : "bg-white text-slate-900 border-slate-400"
               }`}
             >
               चुनी हुई परीक्षाएं ({selectedExams.length})
@@ -591,7 +656,7 @@ export function AdminLiveMiniTestEditor({
               className={`px-2.5 py-1 rounded-lg font-extrabold border ${
                 targetMode === "ALL"
                   ? "bg-indigo-600 text-white border-indigo-700"
-                  : "bg-white text-slate-700 border-slate-300"
+                  : "bg-white text-slate-900 border-slate-400"
               }`}
             >
               सभी परीक्षाएं (All Exams)
@@ -600,7 +665,7 @@ export function AdminLiveMiniTestEditor({
         </div>
 
         {targetMode === "SELECTED" && (
-          <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2 bg-white rounded-lg border border-slate-200">
+          <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2 bg-white rounded-lg border border-slate-300">
             {examOptions.map((ex, i) => {
               const checked = selectedExams.includes(ex);
               return (
@@ -608,15 +673,15 @@ export function AdminLiveMiniTestEditor({
                   key={`${ex}-${i}`}
                   type="button"
                   onClick={() => toggleExamSelection(ex)}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-bold border transition ${
+                  className={`flex items-center gap-2 px-2 py-1 rounded-lg text-left text-[11px] font-bold border ${
                     checked
-                      ? "bg-sky-50 border-sky-500 text-sky-900"
-                      : "bg-slate-50 border-slate-100 text-slate-700 hover:bg-slate-100"
+                      ? "bg-sky-100 border-sky-500 text-slate-950"
+                      : "bg-slate-50 border-slate-200 text-slate-900"
                   }`}
                 >
                   <span
                     className={`w-4 h-4 rounded flex items-center justify-center text-[10px] font-black shrink-0 ${
-                      checked ? "bg-sky-500 text-white" : "border border-slate-300 bg-white"
+                      checked ? "bg-sky-600 text-white" : "border border-slate-400 bg-white"
                     }`}
                   >
                     {checked ? "✓" : ""}
@@ -628,170 +693,196 @@ export function AdminLiveMiniTestEditor({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <div>
-            <label className="font-bold text-slate-700 block mb-1">
-              📝 लाइव टेस्ट का शीर्षक (Editable Title)
-            </label>
+        <div>
+          <label className="font-black text-slate-950 block mb-1">📝 लाइव टेस्ट का शीर्षक (Title)</label>
+          <input
+            type="text"
+            placeholder={`जैसे: ${activeExam} Live Mini-Test #1`}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
+          />
+        </div>
+
+        <div>
+          <label className="font-black text-slate-950 block mb-1">
+            🔢 प्रश्नों की संख्या चुनें या लिखें (1, 5, 10, 15, 20, 25, 30, 40, 50):
+          </label>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[1, 5, 10, 15, 20, 25, 30, 40, 50].map((cnt) => (
+              <button
+                key={cnt}
+                type="button"
+                onClick={() => {
+                  setQuestionCount(cnt);
+                  setDurationMins(cnt);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-black border text-xs ${
+                  questionCount === cnt
+                    ? "bg-sky-600 text-white border-sky-700"
+                    : "bg-white text-slate-950 border-slate-400"
+                }`}
+              >
+                {cnt}
+              </button>
+            ))}
             <input
-              type="text"
-              placeholder="जैसे: 72वीं BPSC Bihar Special Live Mini-Test #1"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"
+              type="number"
+              min={1}
+              max={150}
+              value={questionCount}
+              onChange={(e) => setQuestionCount(Number(e.target.value))}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className="w-24 border-2 border-sky-600 rounded-lg px-2.5 py-1.5 text-sm font-black text-slate-950 bg-white"
             />
           </div>
+        </div>
 
+        <div className="grid grid-cols-3 gap-2">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">
-              🔢 प्रश्नों की संख्या (10 / 15 / 20 / 30 या कस्टम नंबर)
-            </label>
-            <div className="flex items-center gap-1.5">
-              {[10, 15, 20, 30].map((cnt) => (
-                <button
-                  key={cnt}
-                  type="button"
-                  onClick={() => {
-                    setQuestionCount(cnt);
-                    setDurationMins(cnt);
-                  }}
-                  className={`px-2.5 py-1.5 rounded-lg font-black border ${
-                    questionCount === cnt
-                      ? "bg-sky-500 text-white border-sky-600"
-                      : "bg-white text-slate-700 border-slate-200"
-                  }`}
-                >
-                  {cnt}
-                </button>
-              ))}
-              <input
-                type="number"
-                min={1}
-                max={150}
-                value={questionCount}
-                onChange={(e) => setQuestionCount(Number(e.target.value))}
-                className="w-16 border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
-              />
-            </div>
+            <label className="font-black text-slate-950 block mb-1">⏱️ Mins</label>
+            <input
+              type="number"
+              min={1}
+              max={180}
+              value={durationMins}
+              onChange={(e) => setDurationMins(Number(e.target.value))}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className={crispInputClass}
+            />
           </div>
-
-          <div className="grid grid-cols-3 gap-1.5">
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">⏱️ Mins</label>
-              <input
-                type="number"
-                min={1}
-                max={180}
-                value={durationMins}
-                onChange={(e) => setDurationMins(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
-              />
-            </div>
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">+ Marks</label>
-              <input
-                type="number"
-                step="0.25"
-                value={positiveMarks}
-                onChange={(e) => setPositiveMarks(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
-              />
-            </div>
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">- Neg</label>
-              <input
-                type="number"
-                step="0.05"
-                value={negativeMarks}
-                onChange={(e) => setNegativeMarks(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white"
-              />
-            </div>
+          <div>
+            <label className="font-black text-slate-950 block mb-1">+ Marks</label>
+            <input
+              type="number"
+              step="0.25"
+              value={positiveMarks}
+              onChange={(e) => setPositiveMarks(Number(e.target.value))}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className={crispInputClass}
+            />
           </div>
+          <div>
+            <label className="font-black text-slate-950 block mb-1">- Neg</label>
+            <input
+              type="number"
+              step="0.05"
+              value={negativeMarks}
+              onChange={(e) => setNegativeMarks(Number(e.target.value))}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className={crispInputClass}
+            />
+          </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-1.5">
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">🕒 Start (AM/PM)</label>
-              <input
-                type="datetime-local"
-                value={startDateTime}
-                onChange={(e) => setStartDateTime(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"
-              />
-            </div>
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">🏁 End (AM/PM)</label>
-              <input
-                type="datetime-local"
-                value={endDateTime}
-                onChange={(e) => setEndDateTime(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"
-              />
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label className="font-black text-slate-950 block mb-1">🕒 Start Date &amp; AM/PM</label>
+            <input
+              type="datetime-local"
+              value={startDateTime}
+              onChange={(e) => setStartDateTime(e.target.value)}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className={crispInputClass}
+            />
+          </div>
+          <div>
+            <label className="font-black text-slate-950 block mb-1">🏁 End Date &amp; AM/PM</label>
+            <input
+              type="datetime-local"
+              value={endDateTime}
+              onChange={(e) => setEndDateTime(e.target.value)}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className={crispInputClass}
+            />
           </div>
         </div>
       </div>
 
-      {/* 2. अलग से अपने प्रश्न लिखने व एडिट करने का एडिटर */}
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between">
-          <span className="font-black text-indigo-900">
-            ✍️ अपने खुद के प्रश्न जोड़ें / एडिट करें ({questions.length} Questions Added)
+      {/* 2. हिन्दी + English दोनों भाषाओं का स्पष्ट विज़िबल प्रश्न एडिटर + Bulk Importer Pull */}
+      <div className="rounded-xl border-2 border-indigo-300 bg-indigo-50/70 p-3 space-y-2.5 text-xs text-slate-950">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-black text-indigo-950">
+            ✍️ हिन्दी व English में प्रश्न जोड़ें / एडिट करें ({questions.length} Added)
           </span>
-          {editingQIdx !== null && (
-            <button
-              type="button"
-              onClick={resetQuestionForm}
-              className="text-[11px] font-bold text-slate-600 underline"
-            >
-              Cancel Question Edit
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handlePullFromBulk}
+            className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-[11px] border border-amber-600 shadow-2xs"
+          >
+            ⚡ ऊपर के Bulk Studio से {questionCount} प्रश्न भरें
+          </button>
         </div>
 
-        <textarea
-          rows={2}
-          placeholder="यहाँ प्रश्न लिखें (हिंदी या अंग्रेज़ी में)..."
-          value={qText}
-          onChange={(e) => setQText(e.target.value)}
-          className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <textarea
+            rows={2}
+            placeholder="हिन्दी में प्रश्न लिखें (Hindi Question)..."
+            value={qHi}
+            onChange={(e) => setQHi(e.target.value)}
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
+          />
+          <textarea
+            rows={2}
+            placeholder="Write Question in English (English Question)..."
+            value={qEn}
+            onChange={(e) => setQEn(e.target.value)}
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
+          />
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input
             type="text"
-            placeholder="विकल्प A (Option A)"
+            placeholder="Option A (विकल्प A)"
             value={optA}
             onChange={(e) => setOptA(e.target.value)}
-            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
           />
           <input
             type="text"
-            placeholder="विकल्प B (Option B)"
+            placeholder="Option B (विकल्प B)"
             value={optB}
             onChange={(e) => setOptB(e.target.value)}
-            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
           />
           <input
             type="text"
-            placeholder="विकल्प C (Option C)"
+            placeholder="Option C (विकल्प C)"
             value={optC}
             onChange={(e) => setOptC(e.target.value)}
-            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
           />
           <input
             type="text"
-            placeholder="विकल्प D (Option D)"
+            placeholder="Option D (विकल्प D)"
             value={optD}
             onChange={(e) => setOptD(e.target.value)}
-            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
           />
+          {optionCount >= 5 && (
+            <input
+              type="text"
+              placeholder="Option E (उपरोक्त में से कोई नहीं / एक से अधिक)"
+              value={optE}
+              onChange={(e) => setOptE(e.target.value)}
+              style={{ color: "#020617", backgroundColor: "#ffffff" }}
+              className="sm:col-span-2 border-2 border-amber-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-950 placeholder-slate-500 bg-white"
+            />
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="font-bold text-slate-700 shrink-0">सही उत्तर:</span>
-            {(["A", "B", "C", "D"] as const).map((op) => (
+            <span className="font-black text-slate-950 shrink-0">सही उत्तर:</span>
+            {availableOptionLetters.map((op) => (
               <button
                 key={op}
                 type="button"
@@ -799,7 +890,7 @@ export function AdminLiveMiniTestEditor({
                 className={`w-8 h-8 rounded-lg font-black border ${
                   correctOpt === op
                     ? "bg-emerald-600 text-white border-emerald-700"
-                    : "bg-white text-slate-700 border-slate-300"
+                    : "bg-white text-slate-950 border-slate-400"
                 }`}
               >
                 {op}
@@ -809,10 +900,11 @@ export function AdminLiveMiniTestEditor({
 
           <input
             type="text"
-            placeholder="व्याख्या / Solution (वैकल्पिक)"
+            placeholder="व्याख्या / Detailed Solution (वैकल्पिक)"
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
-            className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+            style={{ color: "#020617", backgroundColor: "#ffffff" }}
+            className={crispInputClass}
           />
         </div>
 
@@ -820,7 +912,7 @@ export function AdminLiveMiniTestEditor({
           <button
             type="button"
             onClick={handleAddOrUpdateQuestion}
-            className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs"
+            className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs"
           >
             {editingQIdx !== null ? `✓ Update Question #${editingQIdx + 1}` : "+ Add Question to Test"}
           </button>
@@ -830,7 +922,7 @@ export function AdminLiveMiniTestEditor({
               <button
                 type="button"
                 onClick={resetTestForm}
-                className="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs"
+                className="px-3 py-2 rounded-xl bg-slate-300 text-slate-950 font-bold text-xs"
               >
                 Cancel Edit
               </button>
@@ -842,25 +934,29 @@ export function AdminLiveMiniTestEditor({
               className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-xs"
             >
               {editingId ? "💾 Update & Save Live Test" : "💾 Save Live Mini-Test Permanently"}
-           
             </button>
           </div>
         </div>
-
-        {/* जोड़े गए प्रश्नों की सूची */}
+        
         {questions.length > 0 && (
-          <div className="max-h-40 overflow-y-auto divide-y divide-indigo-100 bg-white rounded-lg border border-indigo-100 mt-2">
+          <div className="max-h-48 overflow-y-auto divide-y divide-slate-200 bg-white rounded-xl border border-slate-300 mt-2">
             {questions.map((q, idx) => (
-              <div key={q.id} className="p-2 flex items-center justify-between gap-2">
-                <div className="min-w-0 truncate">
-                  <strong className="text-indigo-700">Q{idx + 1}.</strong> {q.question}{" "}
-                  <span className="text-emerald-700 font-bold">(Ans: {q.correctOption})</span>
+              <div key={q.id || idx} className="p-2.5 flex items-start justify-between gap-2 text-slate-950">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="font-extrabold text-xs text-slate-950">
+                    <span className="text-indigo-700">Q{idx + 1}.</span> {q.question}
+                  </div>
+                  <div className="text-[11px] font-semibold text-slate-700">
+                    A: {q.optionA} | B: {q.optionB} | C: {q.optionC} | D: {q.optionD}
+                    {q.optionE ? ` | E: ${q.optionE}` : ""} •{" "}
+                    <span className="text-emerald-700 font-black">Ans: {q.correctOption}</span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleEditQuestion(idx)}
-                    className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10.5px]"
+                    className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold text-[10.5px]"
                   >
                     Edit
                   </button>
@@ -878,25 +974,19 @@ export function AdminLiveMiniTestEditor({
         )}
       </div>
 
-      {/* 3. स्थायी रूप से सेव किए गए सभी लाइव टेस्ट की सूची */}
-      <div className="space-y-2">
-        <div className="text-xs font-extrabold text-slate-700">
+      <div className="space-y-2 text-slate-950">
+        <div className="text-xs font-black text-slate-950">
           📚 स्थायी रूप से सेव किए गए लाइव मिनी-टेस्ट ({(config.tests || []).length}):
         </div>
-        <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">
+        <div className="max-h-56 overflow-y-auto divide-y divide-slate-200 border border-slate-300 rounded-xl bg-white">
           {(config.tests || []).map((t) => (
-            <div
-              key={t.id}
-              className="p-2.5 flex items-center justify-between gap-2 text-xs bg-white"
-            >
+            <div key={t.id} className="p-2.5 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
-                <div className="font-extrabold text-slate-900 truncate">{t.title}</div>
-                <div className="text-[10.5px] text-slate-500">
+                <div className="font-black text-slate-950 truncate">{t.title}</div>
+                <div className="text-[11px] font-semibold text-slate-700">
                   Exams:{" "}
                   <strong className="text-indigo-700">
-                    {t.targetMode === "ALL"
-                      ? "All Exams"
-                      : (t.selectedExams || []).join(", ")}
+                    {t.targetMode === "ALL" ? "All Exams" : (t.selectedExams || []).join(", ")}
                   </strong>{" "}
                   •{" "}
                   <strong>
@@ -909,14 +999,14 @@ export function AdminLiveMiniTestEditor({
                 <button
                   type="button"
                   onClick={() => handleLoadForEdit(t)}
-                  className="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 font-bold text-[11px]"
+                  className="px-2.5 py-1 rounded bg-indigo-100 text-indigo-900 font-bold text-[11px]"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteTest(t.id)}
-                  className="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold text-[11px]"
+                  className="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold text-[11px]"
                 >
                   हटाएं
                 </button>
@@ -927,9 +1017,10 @@ export function AdminLiveMiniTestEditor({
       </div>
     </div>
   );
-}
+}   
 
 // 3. 100% REAL-TIME SUPABASE LIVE USERS & ATTEMPTED COUNTER (Zero Dummy Numbers)
+      
 export function RealTimeExamPulseBadge({
   examName,
   sbUrl,
