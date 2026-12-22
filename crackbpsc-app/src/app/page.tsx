@@ -2510,26 +2510,109 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 </span>
                 <div className="flex-1 min-w-0 space-y-2.5">
                   {(() => {
+                    
                     const renderFormattedLangBlock = (raw: string, keyPrefix: string) => {
                       const cleaned = raw
                         .replace(/\n\s*:\s*/g, ": ")
                         .replace(/^\s*:\s*$/gm, "")
+                        .replace(/^कूट\s*$/gm, "कूट:")
                         .replace(/\n{3,}/g, "\n\n")
                         .trim();
                       if (!cleaned) return null;
                       const lines = cleaned.split("\n").map((l) => l.trim()).filter(Boolean);
-                      const isListQ = /कालानुक्रम|निम्नलिखित कथनों|निम्नलिखित घटनाओं|निम्नलिखित सूचियों|chronological|following statements|following events|match the following/i.test(lines[0] || "");
+
+                      const isAssertionQ = /कथन\s*\(A\)|assertion\s*\(a\)/i.test(cleaned);
+                      if (isAssertionQ && lines.length >= 3) {
+                        const isEnBlock = !/[\u0900-\u097F]/.test(lines[0]);
+                        if (isEnBlock) {
+                          if (!/^Assertion\s*\(A\)/i.test(lines[1])) lines[1] = `Assertion (A): ${lines[1]}`;
+                          if (!/^Reason\s*\(R\)/i.test(lines[2])) lines[2] = `Reason (R): ${lines[2]}`;
+                        } else {
+                          if (!/^कथन\s*\(A\)/i.test(lines[1])) lines[1] = `कथन (A): ${lines[1]}`;
+                          if (!/^कारण\s*\(R\)/i.test(lines[2])) lines[2] = `कारण (R): ${lines[2]}`;
+                        }
+                      }
+
+                      const isMatchQ = /सूची[\s\-–]*(?:I|1)|match the following|list[\s\-–]*(?:I|1)/i.test(cleaned);
+                      const isListQ =
+                        !isMatchQ &&
+                        !isAssertionQ &&
+                        /कालानुक्रम|निम्नलिखित कथनों|निम्नलिखित घटनाओं|chronological|following statements|following events/i.test(lines[0] || "");
+
+                      if (isMatchQ && lines.length >= 4) {
+                        const headerLine = lines[0];
+                        const bodyLines = lines.slice(1);
+                        const list1Lines: string[] = [];
+                        const list2Lines: string[] = [];
+                        const footerLines: string[] = [];
+                        let section: "L1" | "L2" | "FOOT" = "L1";
+                        let l2Num = 1;
+
+                        bodyLines.forEach((ln) => {
+                          if (/^(?:कूट|codes?|उपरोक्त|which of the)/i.test(ln)) {
+                            section = "FOOT";
+                            footerLines.push(/^कूट\s*$/i.test(ln) ? "कूट:" : ln);
+                          } else if (/^(?:सूची[\s\-–]*(?:II|2)|list[\s\-–]*(?:II|2))/i.test(ln)) {
+                            section = "L2";
+                            list2Lines.push(ln);
+                          } else if (/^(?:सूची[\s\-–]*(?:I|1)|list[\s\-–]*(?:I|1))/i.test(ln)) {
+                            section = "L1";
+                            list1Lines.push(ln);
+                          } else if (section === "L1") {
+                            list1Lines.push(ln);
+                          } else if (section === "L2") {
+                            const hasNum = /^[1-5१-५][\.\)\:]/.test(ln);
+                            list2Lines.push(hasNum ? ln : `${l2Num++}. ${ln}`);
+                          } else {
+                            footerLines.push(ln);
+                          }
+                        });
+
+                        return (
+                          <div key={keyPrefix} className="space-y-2">
+                            <div className="pb-2 border-b border-slate-200 font-bold text-slate-950">
+                              {headerLine}
+                            </div>
+                            {list1Lines.length > 0 && (
+                              <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
+                                {list1Lines.map((l1, i) => (
+                                  <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
+                                    {l1}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {list2Lines.length > 0 && (
+                              <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
+                                {list2Lines.map((l2, i) => (
+                                  <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
+                                    {l2}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {footerLines.length > 0 && (
+                              <div className="font-bold text-slate-900 text-xs sm:text-sm pt-0.5">
+                                {footerLines.join(" ")}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+
                       const formattedLines =
                         isListQ && lines.length >= 4 && !/^[1१][\.\)]/.test(lines[1] || "")
                           ? (() => {
                               let num = 1;
                               return lines.map((ln, idx) => {
-                                if (idx === 0 || /^(?:कूट|codes?|उपरोक्त|which of the)/i.test(ln)) return ln;
+                                if (idx === 0 || /^(?:कूट|codes?|उपरोक्त|which of the)/i.test(ln)) {
+                                  return /^कूट\s*$/i.test(ln) ? "कूट:" : ln;
+                                }
                                 if (num <= 5) return `${num++}. ${ln}`;
                                 return ln;
                               });
                             })()
-                          : lines;
+                          : lines.map((ln) => (/^कूट\s*$/i.test(ln) ? "कूट:" : ln));
 
                       if (formattedLines.length === 1) {
                         return (
@@ -2550,6 +2633,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                         </div>
                       );
                     };
+
+
 
                     if (typeof q === "string") return renderFormattedLangBlock(q, "str-q");
                     const hiRaw = String(q?.hi || q?.q || q?.text || "");
