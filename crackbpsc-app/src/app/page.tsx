@@ -6460,15 +6460,19 @@ const subs = getExamSyllabusSubjects(exName);
                       
 <AdminMahaMockLauncher lang="EN" />
 
-                      
-                      <button onClick={() => {
-                        const t = prompt("Live Test का नाम लिखें (जैसे: 72वीं BPSC Maha-Mock #2):"); if (!t || !t.trim()) return;
-                        const stIn = prompt("कितने दिन/समय बाद आएगा? (जैसे: 3 दिन बाद, बुधवार शाम 7 बजे):", "3 दिन बाद") || "जल्द आ रहा है";
-                        const dur = Number(prompt("टेस्ट का समय (मिनट में):", "120")) || 120;
-                        setLiveTests([{ id: Date.now(), title: t.trim(), cat: selCat, subEx: selSubExam, startsIn: stIn, duration: dur, isLive: false }, ...liveTests]);
-                        alert("✅ Live Test शेड्यूल हो गया! अब नीचे से प्रश्न बनाकर इस Live Test में जोड़ें।");
-                      }} className="px-2 py-1 bg-rose-600 text-white font-bold rounded text-[10px]">➕ नया Live Test</button>
-                    </div>
+                      <div className="w-full mt-2">
+                    <AdminLiveMiniTestEditor
+                      sbUrl={SB_URL}
+                      sbKey={SB_KEY}
+                      examOptions={Object.values(CENTRAL_EXAM_CATALOG).flat()}
+                      activeExam={selSubExam}
+                      optionCount={getExamPatternRule(selSubExam).optionCount}
+                      defaultPos={getExamPatternRule(selSubExam).pos}
+                      defaultNeg={getExamPatternRule(selSubExam).neg}
+                      bulkQuestions={questions}
+                    />
+                  </div>
+</div>
                   </div>
                 </div>
               )}
