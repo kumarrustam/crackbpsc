@@ -2530,9 +2530,20 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 </button>
               </div>
             </div>
-
-            <div className="space-y-2">
-              
+           
+              <div
+                ref={(el) => {
+                  if (!el || (el as any)._zoomBound) return;
+                  (el as any)._zoomBound = true;
+                  const applyZoom = () => {
+                    const z = Number(document.documentElement.dataset.examZoom || "0");
+                    el.style.zoom = z === -1 ? "0.9" : z === 1 ? "1.12" : z === 2 ? "1.24" : "1";
+                  };
+                  applyZoom();
+                  window.addEventListener("examZoomChange", applyZoom);
+                }}
+                className="space-y-2"
+              >              
               <div className="flex items-start gap-3 text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed">
                 <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {safeIdx + 1}
@@ -2603,24 +2614,40 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                               </div>
                             )}
                           </div>
-
-                          {primary.list1Lines.length > 0 && (
-                            <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
-                              {primary.list1Lines.map((l1, i) => (
-                                <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
-                                  {secondary ? mergeItemLine(l1, secondary.list1Lines[i]) : l1}
+                          
+                          {(primary.list1Lines.length > 0 || primary.list2Lines.length > 0) && (
+                            <div className="border border-slate-300 rounded-lg overflow-hidden text-[13.5px] sm:text-[14.5px]">
+                              <div className="grid grid-cols-2 bg-slate-100 border-b border-slate-300 font-bold text-slate-900">
+                                <div className="p-2 border-r border-slate-300">
+                                  {secondary
+                                    ? mergeItemLine(primary.list1Lines[0] || "सूची-I", secondary.list1Lines[0])
+                                    : primary.list1Lines[0] || "सूची-I"}
                                 </div>
-                              ))}
-                            </div>
-                          )}
-
-                          {primary.list2Lines.length > 0 && (
-                            <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
-                              {primary.list2Lines.map((l2, i) => (
-                                <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
-                                  {secondary ? mergeItemLine(l2, secondary.list2Lines[i]) : l2}
+                                <div className="p-2">
+                                  {secondary
+                                    ? mergeItemLine(primary.list2Lines[0] || "सूची-II", secondary.list2Lines[0])
+                                    : primary.list2Lines[0] || "सूची-II"}
                                 </div>
-                              ))}
+                              </div>
+                              {Array.from({
+                                length: Math.max(primary.list1Lines.length - 1, primary.list2Lines.length - 1, 0),
+                              }).map((_, rIdx) => {
+                                const leftCell = primary.list1Lines[rIdx + 1] || "";
+                                const rightCell = primary.list2Lines[rIdx + 1] || "";
+                                return (
+                                  <div
+                                    key={rIdx}
+                                    className="grid grid-cols-2 border-b last:border-b-0 border-slate-200 font-medium text-slate-800 bg-white"
+                                  >
+                                    <div className="p-2 border-r border-slate-200">
+                                      {secondary ? mergeItemLine(leftCell, secondary.list1Lines[rIdx + 1]) : leftCell}
+                                    </div>
+                                    <div className="p-2">
+                                      {secondary ? mergeItemLine(rightCell, secondary.list2Lines[rIdx + 1]) : rightCell}
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
 
