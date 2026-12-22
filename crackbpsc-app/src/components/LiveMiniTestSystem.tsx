@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-
+import GeminiBulkStudio from "../app/GeminiBulkStudio";
 export interface LiveCustomQuestion {
   id: string;
   question: string;
@@ -356,7 +356,8 @@ export function AdminLiveMiniTestEditor({
 
   const [saving, setSaving] = useState<boolean>(false);
   const [msg, setMsg] = useState<string>("");
-  const [isStudioOpen, setIsStudioOpen] = useState<boolean>(false);
+  const [isStudioOpen, setIsStudioOpen] = useState<boolean>(false);  
+  const [showGeminiStudio, setShowGeminiStudio] = useState<boolean>(false);
   useEffect(() => {
     if (activeExam && activeExam !== "ALL" && !editingId) {
       setSelectedExams([activeExam]);
@@ -850,9 +851,67 @@ export function AdminLiveMiniTestEditor({
             className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-[11px] border border-amber-600 shadow-2xs"
           >
             ⚡ ऊपर के Bulk Studio से {questionCount} प्रश्न भरें
-          </button>
+          </button>      
+               <button
+                  type="button"
+                  onClick={() => setShowGeminiStudio((v) => !v)}
+                  className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shadow-2xs"
+                >
+                  {showGeminiStudio ? "✕ Close Bulk Studio" : "📋 एक साथ कई प्रश्न पेस्ट करें (Bulk Studio • Hindi + English)"}
+                </button>
         </div>
 
+              {showGeminiStudio && (
+                <div className="p-2.5 rounded-xl bg-white border-2 border-emerald-500">
+                  <GeminiBulkStudio
+                    geminiKey=""
+                    selCat="LIVE_MINI_TEST"
+                    selSubExam={activeExam}
+                    selSection="Live Mini-Test"
+                    targetSeriesNum={1}
+                    selTier="ALL"
+                    selTierSub=""
+                    selCaMode="ALL"
+                    shareScope="SINGLE"
+                    multiExamTargets={selectedExams}
+                    optionCount={optionCount}
+                    patternLabel={`${optionCount} Options Pattern`}
+                    masterPrompt=""
+                    onAddQuestions={(newQs: any[]) => {
+                      const letters: ("A" | "B" | "C" | "D" | "E")[] = ["A", "B", "C", "D", "E"];
+                      const converted = (Array.isArray(newQs) ? newQs : []).map((item: any, idx: number) => {
+                        const hiQ = String(item?.q || "").trim();
+                        const enQ = String(item?.q_en || "").trim();
+                        const hiOpts = Array.isArray(item?.opts) ? item.opts : [];
+                        const enOpts = Array.isArray(item?.opts_en) ? item.opts_en : [];
+                        const mergeOpt = (i: number) => {
+                          const h = String(hiOpts[i] || "").trim();
+                          const e = String(enOpts[i] || "").trim();
+                          return h && e && h !== e ? `${h} / ${e}` : h || e;
+                        };
+                        return {
+                          id: `gbs-${Date.now()}-${idx}`,
+                          question: hiQ && enQ && hiQ !== enQ ? `${hiQ}\n${enQ}` : hiQ || enQ,
+                          qHi: hiQ,
+                          qEn: enQ,
+                          optionA: mergeOpt(0),
+                          optionB: mergeOpt(1),
+                          optionC: mergeOpt(2),
+                          optionD: mergeOpt(3),
+                          optionE: optionCount >= 5 ? mergeOpt(4) || "उपरोक्त में से कोई नहीं / एक से अधिक" : "",
+                          correctOption: letters[Number(item?.correct) || 0] || "A",
+                          explanation: [item?.exp, item?.exp_en].filter(Boolean).join("\n"),
+                        };
+                      });
+                      setQuestions((prev) => [...prev, ...converted]);
+                      setShowGeminiStudio(false);
+                      setMsg(`✅ Bulk Studio से एक साथ ${converted.length} प्रश्न (हिन्दी व English अलग-अलग सेट होकर) जुड़ गए!`);
+                    }}
+                  />
+                </div>
+              )}
+
+        
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <textarea
             rows={2}
