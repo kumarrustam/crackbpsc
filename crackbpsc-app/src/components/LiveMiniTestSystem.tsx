@@ -356,7 +356,7 @@ export function AdminLiveMiniTestEditor({
 
   const [saving, setSaving] = useState<boolean>(false);
   const [msg, setMsg] = useState<string>("");
-
+  const [isStudioOpen, setIsStudioOpen] = useState<boolean>(false);
   useEffect(() => {
     if (activeExam && activeExam !== "ALL" && !editingId) {
       setSelectedExams([activeExam]);
