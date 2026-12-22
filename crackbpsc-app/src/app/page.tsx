@@ -2511,6 +2511,101 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 <div className="flex-1 min-w-0 space-y-2.5">
                   {(() => {
                     
+                    const parseMatchSections = (raw: string) => {
+                      const cleaned = raw
+                        .replace(/\n\s*:\s*/g, ": ")
+                        .replace(/^\s*:\s*$/gm, "")
+                        .replace(/^कूट\s*$/gm, "कूट:")
+                        .replace(/\n{3,}/g, "\n\n")
+                        .trim();
+                      const lines = cleaned.split("\n").map((l) => l.trim()).filter(Boolean);
+                      const headerLine = lines[0] || "";
+                      const bodyLines = lines.slice(1);
+                      const list1Lines: string[] = [];
+                      const list2Lines: string[] = [];
+                      const footerLines: string[] = [];
+                      let section: "L1" | "L2" | "FOOT" = "L1";
+                      let l2Num = 1;
+
+                      bodyLines.forEach((ln) => {
+                        if (/^(?:कूट|codes?|उपरोक्त|which of the)/i.test(ln)) {
+                          section = "FOOT";
+                          footerLines.push(/^कूट\s*$/i.test(ln) ? "कूट:" : ln);
+                        } else if (/^(?:सूची[\s\-–]*(?:II|2)|list[\s\-–]*(?:II|2))/i.test(ln)) {
+                          section = "L2";
+                          list2Lines.push(ln);
+                        } else if (/^(?:सूची[\s\-–]*(?:I|1)|list[\s\-–]*(?:I|1))/i.test(ln)) {
+                          section = "L1";
+                          list1Lines.push(ln);
+                        } else if (section === "L1") {
+                          list1Lines.push(ln);
+                        } else if (section === "L2") {
+                          const hasNum = /^[1-5१-५][\.\)\:]/.test(ln);
+                          list2Lines.push(hasNum ? ln : `${l2Num++}. ${ln}`);
+                        } else {
+                          footerLines.push(ln);
+                        }
+                      });
+                      return { headerLine, list1Lines, list2Lines, footerLines };
+                    };
+
+                    const renderMatchCard = (
+                      hiData: ReturnType<typeof parseMatchSections> | null,
+                      enData: ReturnType<typeof parseMatchSections> | null,
+                      mode: "HI" | "EN" | "BOTH"
+                    ) => {
+                      const primary = mode === "EN" ? (enData && enData.list1Lines.length > 0 ? enData : hiData) : hiData;
+                      const secondary = mode === "BOTH" && enData && enData.list1Lines.length > 0 ? enData : null;
+                      if (!primary) return null;
+
+                      const mergeItemLine = (hiLn: string, enLn?: string) => {
+                        if (!enLn || hiLn === enLn) return hiLn;
+                        const cleanEn = enLn.replace(/^(?:\(?[a-eA-E]\)|[1-5][\.\)])\s*/, "").trim();
+                        return cleanEn ? `${hiLn} / ${cleanEn}` : hiLn;
+                      };
+
+                      return (
+                        <div className="space-y-2">
+                          <div className="pb-2 border-b border-slate-200 font-bold text-slate-950">
+                            <div>{primary.headerLine}</div>
+                            {secondary?.headerLine && secondary.headerLine !== primary.headerLine && (
+                              <div className="text-[13.5px] sm:text-[14.5px] font-semibold text-slate-700 mt-0.5">
+                                {secondary.headerLine}
+                              </div>
+                            )}
+                          </div>
+
+                          {primary.list1Lines.length > 0 && (
+                            <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
+                              {primary.list1Lines.map((l1, i) => (
+                                <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
+                                  {secondary ? mergeItemLine(l1, secondary.list1Lines[i]) : l1}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {primary.list2Lines.length > 0 && (
+                            <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
+                              {primary.list2Lines.map((l2, i) => (
+                                <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
+                                  {secondary ? mergeItemLine(l2, secondary.list2Lines[i]) : l2}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {(primary.footerLines.length > 0 || (secondary && secondary.footerLines.length > 0)) && (
+                            <div className="font-bold text-slate-900 text-xs sm:text-sm pt-0.5">
+                              {secondary && secondary.footerLines.length > 0
+                                ? `${primary.footerLines.join(" ")} / ${secondary.footerLines.join(" ")}`
+                                : primary.footerLines.join(" ")}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    };
+
                     const renderFormattedLangBlock = (raw: string, keyPrefix: string) => {
                       const cleaned = raw
                         .replace(/\n\s*:\s*/g, ": ")
@@ -2533,72 +2628,9 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                         }
                       }
 
-                      const isMatchQ = /सूची[\s\-–]*(?:I|1)|match the following|list[\s\-–]*(?:I|1)/i.test(cleaned);
                       const isListQ =
-                        !isMatchQ &&
                         !isAssertionQ &&
                         /कालानुक्रम|निम्नलिखित कथनों|निम्नलिखित घटनाओं|chronological|following statements|following events/i.test(lines[0] || "");
-
-                      if (isMatchQ && lines.length >= 4) {
-                        const headerLine = lines[0];
-                        const bodyLines = lines.slice(1);
-                        const list1Lines: string[] = [];
-                        const list2Lines: string[] = [];
-                        const footerLines: string[] = [];
-                        let section: "L1" | "L2" | "FOOT" = "L1";
-                        let l2Num = 1;
-
-                        bodyLines.forEach((ln) => {
-                          if (/^(?:कूट|codes?|उपरोक्त|which of the)/i.test(ln)) {
-                            section = "FOOT";
-                            footerLines.push(/^कूट\s*$/i.test(ln) ? "कूट:" : ln);
-                          } else if (/^(?:सूची[\s\-–]*(?:II|2)|list[\s\-–]*(?:II|2))/i.test(ln)) {
-                            section = "L2";
-                            list2Lines.push(ln);
-                          } else if (/^(?:सूची[\s\-–]*(?:I|1)|list[\s\-–]*(?:I|1))/i.test(ln)) {
-                            section = "L1";
-                            list1Lines.push(ln);
-                          } else if (section === "L1") {
-                            list1Lines.push(ln);
-                          } else if (section === "L2") {
-                            const hasNum = /^[1-5१-५][\.\)\:]/.test(ln);
-                            list2Lines.push(hasNum ? ln : `${l2Num++}. ${ln}`);
-                          } else {
-                            footerLines.push(ln);
-                          }
-                        });
-
-                        return (
-                          <div key={keyPrefix} className="space-y-2">
-                            <div className="pb-2 border-b border-slate-200 font-bold text-slate-950">
-                              {headerLine}
-                            </div>
-                            {list1Lines.length > 0 && (
-                              <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
-                                {list1Lines.map((l1, i) => (
-                                  <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
-                                    {l1}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            {list2Lines.length > 0 && (
-                              <div className="pb-2 border-b border-slate-200 space-y-1 text-[14px] sm:text-[15px] font-medium text-slate-800">
-                                {list2Lines.map((l2, i) => (
-                                  <div key={i} className={i === 0 ? "font-bold text-slate-900" : "pl-1"}>
-                                    {l2}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            {footerLines.length > 0 && (
-                              <div className="font-bold text-slate-900 text-xs sm:text-sm pt-0.5">
-                                {footerLines.join(" ")}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      }
 
                       const formattedLines =
                         isListQ && lines.length >= 4 && !/^[1१][\.\)]/.test(lines[1] || "")
@@ -2634,11 +2666,18 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                       );
                     };
 
-
-
                     if (typeof q === "string") return renderFormattedLangBlock(q, "str-q");
                     const hiRaw = String(q?.hi || q?.q || q?.text || "");
                     const enRaw = String(q?.q_en || q?.qEn || q?.en || "");
+                    const isMatchBoth = /सूची[\s\-–]*(?:I|1)|match the following|list[\s\-–]*(?:I|1)/i.test(`${hiRaw}\n${enRaw}`);
+
+                    if (isMatchBoth) {
+                      const hiParsed = hiRaw ? parseMatchSections(hiRaw) : null;
+                      const enParsed = enRaw ? parseMatchSections(enRaw) : null;
+                      const mode: "HI" | "EN" | "BOTH" = examLang === "EN" ? "EN" : examLang === "HI" ? "HI" : "BOTH";
+                      return renderMatchCard(hiParsed, enParsed, mode);
+                    }
+
                     if (examLang === "EN") return renderFormattedLangBlock(enRaw || hiRaw, "en-q");
                     if (examLang === "HI") return renderFormattedLangBlock(hiRaw || enRaw, "hi-q");
                     return (
@@ -2650,7 +2689,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                           </div>
                         )}
                       </>
-                    );
+                    );                                                                                  
+        
                   })()}
                 </div>
               </div>
