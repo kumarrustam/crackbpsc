@@ -1610,12 +1610,46 @@ if (d.customTierSubs) setCustomTierSubs(d.customTierSubs);
   } catch {}
 
   const allSafeQs = Array.isArray(safeQuestions) ? safeQuestions : [];
-  const normTargetTitle = activeSetTitle.toLowerCase().trim();
+
+  const normTargetTitle = activeSetTitle.toLowerCase().replace(/[–—-]+/g, " ").replace(/\s+/g, " ").trim();
+  const setNumMatch = normTargetTitle.match(/(?:^|\s)0*(\d{1,2})(?:\s|$)/);
+  const targetSetNum = setNumMatch ? Number(setNumMatch[1]) : 0;
+  const targetSubjectPrefix = setNumMatch
+    ? normTargetTitle.slice(0, setNumMatch.index).trim()
+    : normTargetTitle;
+  const activeSecNorm = String(selSection || "").toLowerCase().trim();
 
   const exactSetMatchedQs = normTargetTitle
-    ? allSafeQs.filter((item: any) => {
-        const itemSet = String(item?.testTitle || item?.setTitle || item?.title || "").toLowerCase().trim();
-        return itemSet === normTargetTitle;
+    ? (examQs.length > 0 ? examQs : allSafeQs).filter((item: any) => {
+        const itemSet = String(item?.testTitle || item?.setTitle || item?.title || "")
+          .toLowerCase()
+          .replace(/[–—-]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (itemSet && (itemSet === normTargetTitle || itemSet.includes(normTargetTitle) || normTargetTitle.includes(itemSet))) {
+          return true;
+        }
+
+        const itemTopic = String(item?.chapter || item?.topic || "").toLowerCase().trim();
+        if (itemTopic && itemTopic.length >= 4 && normTargetTitle.includes(itemTopic)) {
+          return true;
+        }
+
+        const itemSeries = Number(item?.seriesNum || item?.setNum || item?.series || item?.setNo || 0);
+        const itemSub = String(item?.section || item?.sub || item?.subject || item?.category || "")
+          .toLowerCase()
+          .trim();
+
+        if (targetSetNum > 0 && itemSeries === targetSetNum) {
+          if (!itemSub) return true;
+          if (activeSecNorm && activeSecNorm !== "all" && (itemSub.includes(activeSecNorm) || activeSecNorm.includes(itemSub))) {
+            return true;
+          }
+          if (targetSubjectPrefix && (itemSub.includes(targetSubjectPrefix) || targetSubjectPrefix.includes(itemSub))) {
+            return true;
+          }
+        }
+        return false;
       })
     : [];
 
