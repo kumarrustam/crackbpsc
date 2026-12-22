@@ -2449,17 +2449,46 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               );
             })}
           </div>          
-        <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto px-4 py-4 pb-28 space-y-4">
-            <div className="flex items-center justify-between">
+        
+                  
+          <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto px-4 pb-28 space-y-3">
+            <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm py-2.5 -mx-4 px-4 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                
-                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
+                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
                   {q.year ? `PYP ${q.year}` : selSection || "PYP"}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">
-                  🕒 {String(Math.floor(qSec / 60)).padStart(2, "0")}:{String(qSec % 60).padStart(2, "0")}
+                  ⏱ {String(Math.floor(qSec / 60)).padStart(2, "0")}:{String(qSec % 60).padStart(2, "0")}
                 </span>
+                <div className="inline-flex items-center rounded border border-slate-300 bg-slate-50 overflow-hidden">
+                  <button
+                    type="button"
+                    title="Decrease Font Size"
+                    onClick={() => {
+                      const cur = Number(document.documentElement.dataset.examZoom || "0");
+                      document.documentElement.dataset.examZoom = String(Math.max(-1, cur - 1));
+                      window.dispatchEvent(new Event("examZoomChange"));
+                    }}
+                    className="px-1.5 py-0.5 text-[11px] font-black text-slate-700 hover:bg-slate-200 border-r border-slate-300"
+                  >
+                    A-
+                  </button>
+                  <button
+                    type="button"
+                    title="Increase Font Size"
+                    onClick={() => {
+                      const cur = Number(document.documentElement.dataset.examZoom || "0");
+                      document.documentElement.dataset.examZoom = String(Math.min(2, cur + 1));
+                      window.dispatchEvent(new Event("examZoomChange"));
+                    }}
+                    className="px-1.5 py-0.5 text-[11px] font-black text-slate-900 hover:bg-slate-200"
+                  >
+                    A+
+                  </button>
+                </div>
               </div>
+
+
 
               <div className="flex items-center gap-2">
                 {ans[safeIdx] !== undefined && (
