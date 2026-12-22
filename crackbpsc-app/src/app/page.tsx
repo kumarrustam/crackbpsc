@@ -2452,9 +2452,7 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
         <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto px-4 py-4 pb-28 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">
-                  {safeIdx + 1}
-                </span>
+                
                 <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
                   {q.year ? `PYP ${q.year}` : selSection || "PYP"}
                 </span>
@@ -2505,18 +2503,74 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             </div>
 
             <div className="space-y-2">
-              <div className="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">                
+              
+              <div className="flex items-start gap-3 text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed">
+                <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {safeIdx + 1}
+                </span>
+                <div className="flex-1 min-w-0 space-y-2.5">
+                  {(() => {
+                    const renderFormattedLangBlock = (raw: string, keyPrefix: string) => {
+                      const cleaned = raw
+                        .replace(/\n\s*:\s*/g, ": ")
+                        .replace(/^\s*:\s*$/gm, "")
+                        .replace(/\n{3,}/g, "\n\n")
+                        .trim();
+                      if (!cleaned) return null;
+                      const lines = cleaned.split("\n").map((l) => l.trim()).filter(Boolean);
+                      const isListQ = /कालानुक्रम|निम्नलिखित कथनों|निम्नलिखित घटनाओं|निम्नलिखित सूचियों|chronological|following statements|following events|match the following/i.test(lines[0] || "");
+                      const formattedLines =
+                        isListQ && lines.length >= 4 && !/^[1१][\.\)]/.test(lines[1] || "")
+                          ? (() => {
+                              let num = 1;
+                              return lines.map((ln, idx) => {
+                                if (idx === 0 || /^(?:कूट|codes?|उपरोक्त|which of the)/i.test(ln)) return ln;
+                                if (num <= 5) return `${num++}. ${ln}`;
+                                return ln;
+                              });
+                            })()
+                          : lines;
 
-                {(() => {
-                  if (typeof q === "string") return q;
-                  const hiTxt = String(q?.hi || q?.q || q?.text || "").trim();
-                  const enTxt = String(q?.q_en || q?.qEn || q?.en || "").trim();
-                  if (examLang === "EN") return enTxt || hiTxt;
-                  if (examLang === "HI") return hiTxt || enTxt;
-                  return hiTxt && enTxt && hiTxt !== enTxt ? `${hiTxt}\n\n${enTxt}` : hiTxt || enTxt;
-                })()}
+                      if (formattedLines.length === 1) {
+                        return (
+                          <div key={keyPrefix} className="whitespace-pre-line">
+                            {formattedLines[0]}
+                          </div>
+                        );
+                      }
 
+                      return (
+                        <div key={keyPrefix} className="space-y-2">
+                          <div className="pb-2 border-b border-slate-200 font-bold text-slate-950">
+                            {formattedLines[0]}
+                          </div>
+                          <div className="space-y-1 pl-0.5 text-[14px] sm:text-[15px] font-medium text-slate-800 whitespace-pre-line">
+                            {formattedLines.slice(1).join("\n")}
+                          </div>
+                        </div>
+                      );
+                    };
+
+                    if (typeof q === "string") return renderFormattedLangBlock(q, "str-q");
+                    const hiRaw = String(q?.hi || q?.q || q?.text || "");
+                    const enRaw = String(q?.q_en || q?.qEn || q?.en || "");
+                    if (examLang === "EN") return renderFormattedLangBlock(enRaw || hiRaw, "en-q");
+                    if (examLang === "HI") return renderFormattedLangBlock(hiRaw || enRaw, "hi-q");
+                    return (
+                      <>
+                        {renderFormattedLangBlock(hiRaw, "hi-both")}
+                        {enRaw && enRaw.trim() !== hiRaw.trim() && (
+                          <div className="pt-1.5 border-t border-dashed border-slate-300">
+                            {renderFormattedLangBlock(enRaw, "en-both")}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
               </div>
+
+
               <div className="flex items-center justify-end gap-1.5">
                   <span className="px-1.5 py-0.5 rounded bg-[#1e2530] text-white text-[10px] font-bold">
                     {isBiharExam ? "BPSC" : "UPSC"}
