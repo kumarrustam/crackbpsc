@@ -7171,21 +7171,73 @@ const subs = getExamSyllabusSubjects(exName);
             <div className="font-extrabold text-sm text-emerald-950 border-b border-emerald-200 pb-1.5">🏦 Master Question Bank (किसी भी परीक्षा में प्रश्न भेजें)</div>
             <div className="p-2 bg-white border border-emerald-300 rounded-lg space-y-1.5">
               <div className="text-[11px] font-extrabold text-indigo-950">🎯 1. लक्ष्य परीक्षा चुनें जहाँ प्रश्न भेजना है:</div>
-              <div className="flex flex-wrap gap-1 items-center">
-                {Object.keys(examTree).map((cat) => (
-                  <button key={cat} onClick={() => { setAdminBankCat(cat); setAdminBankSubEx((examTree[cat] || [""])); }} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (adminBankCat === cat ? "bg-indigo-700 text-white" : "bg-slate-50")}>{cat}</button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-1 items-center">
-                {(examTree[adminBankCat] || []).map((subEx: string) => (
-                  <button key={subEx} onClick={() => setAdminBankSubEx(subEx)} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (adminBankSubEx === subEx ? "bg-purple-700 text-white" : "bg-slate-50")}>{subEx}</button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-1 items-center">
-                {examSections.map((sec) => (
-                  <button key={sec} onClick={() => setAdminBankSec(sec)} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (adminBankSec === sec ? "bg-amber-600 text-white" : "bg-slate-50")}>{sec}</button>
-                ))}
-              </div>
+              
+                {(() => {
+                  const mergedCatalog: Record<string, string[]> = { ...CENTRAL_EXAM_CATALOG };
+                  Object.keys(examTree).forEach((k) => {
+                    mergedCatalog[k] = Array.from(new Set([...(mergedCatalog[k] || []), ...(examTree[k] || [])]));
+                  });
+                  const activeBankExList = mergedCatalog[adminBankCat] || Object.values(mergedCatalog)[0] || [];
+                  const dynamicSubs = Array.from(
+                    new Set([
+                      "Full Length Mocks",
+                      ...getExamSyllabusSubjects(adminBankSubEx, "EN").map((g: any) => g.name),
+                      ...subjects,
+                    ])
+                  );
+
+                  return (
+                    <>
+                      <div className="flex flex-wrap gap-1 items-center">
+                        {Object.keys(mergedCatalog).map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => {
+                              setAdminBankCat(cat);
+                              setAdminBankSubEx((mergedCatalog[cat] || [])[0] || "");
+                            }}
+                            className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                              adminBankCat === cat ? "bg-indigo-600 text-white border-indigo-700" : "bg-slate-100 text-slate-900 border-slate-300"
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap gap-1 items-center">
+                        {activeBankExList.map((subEx: string) => (
+                          <button
+                            key={subEx}
+                            type="button"
+                            onClick={() => setAdminBankSubEx(subEx)}
+                            className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                              adminBankSubEx === subEx ? "bg-emerald-600 text-white border-emerald-700" : "bg-emerald-50 text-emerald-950 border-emerald-300"
+                            }`}
+                          >
+                            {subEx}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap gap-1 items-center">
+                        {dynamicSubs.map((sec: string) => (
+                          <button
+                            key={sec}
+                            type="button"
+                            onClick={() => setAdminBankSec(sec)}
+                            className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                              adminBankSec === sec ? "bg-amber-500 text-slate-950 border-amber-600" : "bg-amber-50 text-amber-950 border-amber-300"
+                            }`}
+                          >
+                            {sec}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
+
+
             </div>
             <div className="flex flex-wrap gap-1">
               <button onClick={() => setBankSub("ALL")} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (bankSub === "ALL" ? "bg-slate-900 text-white" : "bg-white")}>सभी ({questions.length})</button>
