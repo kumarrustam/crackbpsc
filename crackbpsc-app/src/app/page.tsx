@@ -7298,6 +7298,9 @@ const subs = getExamSyllabusSubjects(exName);
                     </>
                   );
                 })()}
+                   </>
+                  );
+                })()}   
               </div>
               <div className="flex flex-wrap gap-1">
                 <button onClick={() => setBankSub("ALL")} className={`px-2 py-0.5 rounded font-bold text-[10px] ${bankSub === "ALL" ? "bg-slate-900 text-white" : "bg-white border"}`}>सभी ({questions.length})</button>
