@@ -603,7 +603,44 @@ export function AdminLiveMiniTestEditor({
   const crispInputClass =
     "w-full border-2 border-slate-400 focus:border-sky-600 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-950 placeholder-slate-500 bg-white focus:outline-none";
 
+  
   return (
+    <>
+      <div className="inline-flex flex-wrap items-center gap-2 bg-rose-50 border border-rose-300 px-3 py-1.5 rounded-xl">
+        <span className="text-xs font-black text-rose-900">
+          🔴 Live Mini-Test ({(config.tests || []).length})
+        </span>
+        <button
+          type="button"
+          onClick={handleToggleMaster}
+          disabled={saving}
+          className={`px-2.5 py-1 rounded-lg font-black text-[11px] ${
+            config.enabled ? "bg-emerald-600 text-white" : "bg-slate-800 text-white"
+          }`}
+        >
+          {config.enabled ? "🟢 ON" : "⚫ OFF"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsStudioOpen(true)}
+          className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-xs"
+        >
+          Open Live Mini-Test Studio ↗
+        </button>
+      </div>
+
+      {isStudioOpen && (
+        <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs overflow-y-auto p-3 flex justify-center items-start">
+          <div className="w-full max-w-4xl relative my-2">
+            <button
+              type="button"
+              onClick={() => setIsStudioOpen(false)}
+              className="mb-2 ml-auto block px-4 py-1.5 rounded-xl bg-white text-slate-950 font-black text-xs shadow-md"
+            >
+              ✕ बंद करें (Close Studio)
+            </button>
+
+            
     <div className="bg-white text-slate-950 rounded-2xl border-2 border-rose-300 p-3.5 shadow-sm space-y-3.5 text-left">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
         <div>
@@ -1017,6 +1054,10 @@ export function AdminLiveMiniTestEditor({
         </div>
       </div>
     </div>
+      </div>
+      </div>
+      )}
+      </>
   );
 }   
 
