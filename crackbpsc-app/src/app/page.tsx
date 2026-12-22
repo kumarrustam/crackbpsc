@@ -1640,8 +1640,8 @@ if (d.customTierSubs) setCustomTierSubs(d.customTierSubs);
           .toLowerCase()
           .trim();
 
-        if (targetSetNum > 0 && itemSeries === targetSetNum) {
-          if (!itemSub) return true;
+        if (targetSetNum > 0 && itemSeries === targetSetNum) {          
+          if (!itemSub || itemSub === "practice test" || itemSub === "general") return false;
           if (activeSecNorm && activeSecNorm !== "all" && (itemSub.includes(activeSecNorm) || activeSecNorm.includes(itemSub))) {
             return true;
           }
