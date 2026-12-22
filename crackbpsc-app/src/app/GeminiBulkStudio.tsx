@@ -211,10 +211,11 @@ function parseAllExamQuestions(rawInput: string) {
           continue;
         }
 
-        const isListHeader = /^(?:सूची|List)\s*[-–]?\s*(?:I|II|1|2)/i.test(l);
-        const hasList1 = /सूची\s*[-–]?\s*(?:I|1)|List\s*[-–]?\s*(?:I|1)/i.test(qHiLines.join("\n"));
-        const hasList2 = /सूची\s*[-–]?\s*(?:II|2)|List\s*[-–]?\s*(?:II|2)/i.test(qHiLines.join("\n"));
-        const isInsideVerticalList1 = hasList1 && !hasList2 && /^[\(\[]?[a-dक-घ][\)\.\:\-]\s+/i.test(l);
+      const isListHeader = /^(?:सूची|List)\s*[-–]?\s*(?:I|II|1|2)/i.test(l);       
+      const allQSoFar = [...qHiLines, ...qEnLines].join("\n");
+      const hasList1 = /(?:सूची\s*[\-–]?\s*(?:I|1)|List\s*[\-–]?\s*(?:I|1))/i.test(allQSoFar);
+      const hasList2 = /(?:सूची\s*[\-–]?\s*(?:II|2)|List\s*[\-–]?\s*(?:II|2))/i.test(allQSoFar);
+      const isInsideVerticalList1 = hasList1 && !hasList2 && /^[\(\[]?[a-dक-घ][\)\.\:\-]\s+/i.test(l);
 
         const optMatch =
           mode !== "EXP" && !isListHeader && !isInsideVerticalList1
