@@ -2378,8 +2378,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
       setInExam(false);
     };
 
-    return (      
-      <div className="fixed inset-0 z-20 bg-white text-slate-900 flex flex-col select-none overflow-hidden">
+    return (          
+    <div className="fixed inset-0 h-dvh max-h-dvh z-20 bg-white text-slate-900 flex flex-col select-none overflow-hidden overscroll-none">
         <div className="shrink-0 z-30 bg-white shadow-sm">
           <div className="bg-[#1e2530] text-white px-3.5 py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -2448,8 +2448,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 </button>
               );
             })}
-          </div>          
-        
+          </div>                  
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain w-full max-w-3xl mx-auto px-4 pb-28 space-y-3">
                   
           <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto px-4 pb-28 space-y-3">
             <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm py-2.5 -mx-4 px-4 border-b border-slate-200 flex items-center justify-between">
