@@ -7294,9 +7294,7 @@ const subs = getExamSyllabusSubjects(exName);
                                 })}
                               </div>
                             )}
-                          </>
-                        );
-                      })()}
+                          
                     </>
                   );
                 })()}
