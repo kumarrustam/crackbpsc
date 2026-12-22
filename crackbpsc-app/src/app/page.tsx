@@ -7221,45 +7221,138 @@ const subs = getExamSyllabusSubjects(exName);
                           </button>
                         ))}
                       </div>
-                      <div className="flex flex-wrap gap-1 items-center">
-                        {dynamicSubs.map((sec: string) => (
-                          <button
-                            key={sec}
-                            type="button"
-                            onClick={() => setAdminBankSec(sec)}
-                            className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
-                              adminBankSec === sec ? "bg-amber-500 text-slate-950 border-amber-600" : "bg-amber-50 text-amber-950 border-amber-300"
-                            }`}
-                          >
-                            {sec}
-                          </button>
-                        ))}
-                      </div>
+                      
+                      {(() => {
+                        const [activeSecOnly, activeSubChapOnly, activeSetTitleOnly] = String(adminBankSec || "").split("||");
+                        const currentSec = activeSecOnly || dynamicSubs[0] || "Full Length Mocks";
+                        const matchedSubObj = getExamSyllabusSubjects(adminBankSubEx, "EN").find(
+                          (g: any) => String(g?.name || "").toLowerCase() === currentSec.toLowerCase()
+                        );
+                        const subChapters: string[] = Array.isArray(matchedSubObj?.topics)
+                          ? matchedSubObj.topics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
+                          : Array.isArray(matchedSubObj?.subtopics)
+                          ? matchedSubObj.subtopics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
+                          : [];
+                        const catalogSets =
+                          getExamTestSets(adminBankSubEx, currentSec, "HI") ||
+                          getExamTestSets(adminBankSubEx, currentSec, "EN") ||
+                          [];
+
+                        return (
+                          <>
+                            {/* पट्टी 3: मुख्य विषय (Main Subject / Section) */}
+                            <div className="flex flex-wrap gap-1 items-center">
+                              {dynamicSubs.map((sec: string) => (
+                                <button
+                                  key={sec}
+                                  type="button"
+                                  onClick={() => setAdminBankSec(sec)}
+                                  className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                                    currentSec === sec
+                                      ? "bg-amber-500 text-slate-950 border-amber-600"
+                                      : "bg-amber-50 text-amber-950 border-amber-300"
+                                  }`}
+                                >
+                                  {sec}
+                                </button>
+                              ))}
+                            </div>
+
+                            {/* पट्टी 4: सब-सेक्शन / टॉपिक (यदि सिलेबस में बने हैं) */}
+                            {subChapters.length > 0 && (
+                              <div className="flex flex-wrap gap-1 items-center pt-1 border-t border-slate-200">
+                                {subChapters.map((chap: string) => (
+                                  <button
+                                    key={chap}
+                                    type="button"
+                                    onClick={() => setAdminBankSec(`${currentSec}||${chap}||`)}
+                                    className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                                      activeSubChapOnly === chap
+                                        ? "bg-sky-600 text-white border-sky-700"
+                                        : "bg-sky-50 text-sky-950 border-sky-300"
+                                    }`}
+                                  >
+                                    {chap}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* पट्टी 5: चैप्टर-वाइज सभी टेस्ट सेट (01, 02, 03...) */}
+                            {catalogSets.length > 0 && (
+                              <div className="flex flex-wrap gap-1 items-center pt-1 border-t border-slate-200">
+                                {catalogSets.map((st: any, sIdx: number) => {
+                                  const stLabel = String(st?.title || st?.name || `Set ${sIdx + 1}`);
+                                  const isSelected = activeSetTitleOnly === stLabel;
+                                  return (
+                                    <button
+                                      key={st?.id || sIdx}
+                                      type="button"
+                                      onClick={() => setAdminBankSec(`${currentSec}||${activeSubChapOnly || ""}||${stLabel}`)}
+                                      className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                                        isSelected
+                                          ? "bg-purple-600 text-white border-purple-700"
+                                          : "bg-purple-50 text-purple-950 border-purple-300"
+                                      }`}
+                                    >
+                                      {stLabel}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </>
                   );
                 })()}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                <button onClick={() => setBankSub("ALL")} className={`px-2 py-0.5 rounded font-bold text-[10px] ${bankSub === "ALL" ? "bg-slate-900 text-white" : "bg-white border"}`}>सभी ({questions.length})</button>
+                {subjects.map((s) => (
+                  <button key={s} onClick={() => setBankSub(s)} className={`px-2 py-0.5 rounded font-bold text-[10px] ${bankSub === s ? "bg-slate-900 text-white" : "bg-white border"}`}>{s}</button>
+                ))}
+              </div>
+              <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                {questions.filter((q) => bankSub === "ALL" || q.subject === bankSub).map((q: any, idx: number) => {
+                  const [secPart, chapPart, setPart] = String(adminBankSec || "").split("||");
+                  const cleanSec = secPart || adminBankSec;
+                  const targetTag = [adminBankCat, adminBankSubEx, cleanSec, chapPart, setPart].filter(Boolean).join(" > ");
+                  const qTags: string[] = q.tags || [];
+                  const alreadyAdded = qTags.includes(targetTag);
+                  const numMatch = String(setPart || "").match(/(?:^|\s)0*(\d{1,2})(?:\s|$)/);
+                  const targetSeries = numMatch ? Number(numMatch[1]) : q.seriesNum || 1;
+                  return (
+                    <div key={q.id} className="p-2 bg-white border rounded-lg space-y-1">
+                      <div className="flex justify-between items-start gap-2">
+                        <span className="font-bold text-slate-900 text-[11px]">[{q.subject}] प्र.{idx + 1}: {q.q || q.text}</span>
+                        <button
+                          onClick={() =>
+                            setQuestions(
+                              questions.map((item: any) =>
+                                item.id === q.id
+                                  ? {
+                                      ...item,
+                                      tags: alreadyAdded ? qTags : [...qTags, targetTag],
+                                      exam: adminBankSubEx,
+                                      subExam: adminBankSubEx,
+                                      section: cleanSec || item.section,
+                                      subject: cleanSec || item.subject,
+                                      ...(chapPart ? { chapter: chapPart, topic: chapPart } : {}),
+                                      ...(setPart ? { testTitle: setPart, setTitle: setPart, seriesNum: targetSeries } : {}),
+                                    }
+                                  : item
+                              )
+                            )
+                          }
+                          className={`px-2 py-0.5 rounded font-bold text-[10px] shrink-0 ${alreadyAdded ? "bg-emerald-100 text-emerald-900" : "bg-indigo-600 text-white"}`}
+                        >
+                          {alreadyAdded ? "✅ जुड़ा हुआ है" : "+ जोड़ें"}
+                        </button>
+                      </div>
 
 
-            </div>
-            <div className="flex flex-wrap gap-1">
-              <button onClick={() => setBankSub("ALL")} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (bankSub === "ALL" ? "bg-slate-900 text-white" : "bg-white")}>सभी ({questions.length})</button>
-              {subjects.map((s) => (
-                <button key={s} onClick={() => setBankSub(s)} className={"px-2 py-0.5 rounded font-bold text-[11px] border " + (bankSub === s ? "bg-blue-700 text-white" : "bg-white")}>{s}</button>
-              ))}
-            </div>
-            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-              {questions.filter((q) => bankSub === "ALL" || q.subject === bankSub).map((q: any, idx: number) => {
-                const targetTag = adminBankCat + " > " + adminBankSubEx + " > " + adminBankSec;
-                const qTags: string[] = q.tags || [];
-                const alreadyAdded = qTags.includes(targetTag);
-                return (
-                  <div key={q.id} className="p-2 bg-white border rounded-lg space-y-1">
-                    <div className="flex justify-between items-start gap-2">
-                      <span className="font-bold text-slate-900 text-[11px]">[{q.subject}] प्र.{idx + 1}: {q.text}</span>
-                      <button onClick={() => setQuestions(questions.map((item: any) => item.id === q.id ? { ...item, tags: alreadyAdded ? qTags.filter((t) => t !== targetTag) : [...qTags, targetTag] } : item))} className={"px-2 py-1 rounded font-black text-[10px] shrink-0 " + (alreadyAdded ? "bg-slate-700 text-white" : "bg-emerald-600 text-white")}>
-                        {alreadyAdded ? "✅ जुड़ा हुआ है" : "➕ जोड़ें"}
-                      </button>
-                    </div>
                     {qTags.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {qTags.map((tg, ti) => (
