@@ -228,10 +228,11 @@ function parseAllExamQuestions(rawInput: string) {
           optsEn.push(sp.en);
           continue;
         }
-
-        if (mode === "Q") {
-          const stripPrefix = new RegExp(`^${qStartPattern.source}`, "i");
-          const cleanedQ = l.replace(stripPrefix, "").replace(/^\*+|\*+$/g, "").trim();
+        if (mode === "Q") {          
+        const isFirstQLine = qHiLines.length === 0 && qEnLines.length === 0;
+        const stripPrefix = new RegExp(`^${qStartPattern.source}`, "i");
+        const baseLine = isFirstQLine ? l.replace(stripPrefix, "") : l;
+        const cleanedQ = baseLine.replace(/^\*+|\*+$/g, "").trim();
           if (cleanedQ) {
             const sp = splitBilingualFlexible(cleanedQ);
             if (sp.hi !== sp.en) {
