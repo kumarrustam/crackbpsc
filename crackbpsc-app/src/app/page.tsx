@@ -7232,12 +7232,11 @@ const subs = getExamSyllabusSubjects(exName);
                         const subChapters: string[] = Array.isArray(rawTopics)
                           ? rawTopics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
                           : [];
-                        
-                        const targetGroupKey = matchedSubObj?.id || currentSec;
+                                               
                         const catalogSets =
-                          getExamTestSets(adminBankSubEx, targetGroupKey, "HI") ||
-                          getExamTestSets(adminBankSubEx, currentSec, "HI") ||
-                          [];                      
+                          Array.isArray(matchedSubObj?.tests) && matchedSubObj.tests.length > 0
+                            ? matchedSubObj.tests
+                            : getExamTestSets(adminBankSubEx, currentSec, "HI") || [];
 
                         return (
                           <>
