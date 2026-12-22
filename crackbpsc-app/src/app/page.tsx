@@ -7220,23 +7220,16 @@ const subs = getExamSyllabusSubjects(exName);
                             {subEx}
                           </button>
                         ))}
-                      </div>
+                      </div>                    
                       
-                      {(() => {
-                        const [activeSecOnly, activeSubChapOnly, activeSetTitleOnly] = String(adminBankSec || "").split("||");
-                        const currentSec = activeSecOnly || dynamicSubs[0] || "Full Length Mocks";
-                        const matchedSubObj = getExamSyllabusSubjects(adminBankSubEx, "EN").find(
+                        const matchedSubObj: any = getExamSyllabusSubjects(adminBankSubEx, "EN").find(
                           (g: any) => String(g?.name || "").toLowerCase() === currentSec.toLowerCase()
                         );
-                        const subChapters: string[] = Array.isArray(matchedSubObj?.topics)
-                          ? matchedSubObj.topics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
-                          : Array.isArray(matchedSubObj?.subtopics)
-                          ? matchedSubObj.subtopics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
+                        const rawTopics = matchedSubObj?.topics || matchedSubObj?.subtopics || matchedSubObj?.chapters || [];
+                        const subChapters: string[] = Array.isArray(rawTopics)
+                          ? rawTopics.map((t: any) => (typeof t === "string" ? t : t?.name || t?.title)).filter(Boolean)
                           : [];
-                        const catalogSets =
-                          getExamTestSets(adminBankSubEx, currentSec, "HI") ||
-                          getExamTestSets(adminBankSubEx, currentSec, "EN") ||
-                          [];
+
 
                         return (
                           <>
