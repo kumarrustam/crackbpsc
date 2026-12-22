@@ -10,7 +10,8 @@ export interface LiveCustomQuestion {
   optionB: string;
   optionC: string;
   optionD: string;
-  correctOption: "A" | "B" | "C" | "D";
+  optionE: string;
+  correctOption: "A" | "B" | "C" | "D" | "E";
   explanation: string;
 }
 
