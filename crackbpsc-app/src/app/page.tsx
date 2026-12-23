@@ -477,6 +477,81 @@ recordAppHistory(rawTxt, "TESTS", "TESTS");
     return () => document.removeEventListener("click", onGlobalClick, true);
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onUniversalSaveOrReport = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest("button") as HTMLElement | null;
+      if (!btn) return;
+      const btnText = (btn.innerText || "").replace(/\s+/g, " ").trim();
+
+      if (/^(☆\s*Save|★\s*Saved|Save|Bookmark)$/i.test(btnText)) {
+        setTimeout(() => {
+          try {
+            const modalOrMain = (btn.closest("[role='dialog'], .fixed, main, body") || document.body) as HTMLElement;
+            const qNode = Array.from(modalOrMain.querySelectorAll("div, p, h2, h3")).find((el) => {
+              const t = (el.textContent || "").trim();
+              return t.length > 18 && t.length < 450 && !/Save|Report|Clear|Submit|Previous|Next/i.test(t);
+            });
+            const qTitle = (qNode?.textContent || "").replace(/\s+/g, " ").trim();
+            if (!qTitle) return;
+
+            const prevList: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
+            const exists = prevList.some((item: any) => item?.q === qTitle);
+            let nextList: any[];
+            if (exists && /Saved/i.test(btnText)) {
+              nextList = prevList.filter((item: any) => item?.q !== qTitle);
+            } else if (!exists) {
+              nextList = [
+                {
+                  q: qTitle,
+                  qIdx: 0,
+                  ans: "",
+                  exp: "Saved from Test / Weak Areas Practice",
+                  savedAt: new Date().toLocaleDateString("en-IN"),
+                },
+                ...prevList,
+              ];
+            } else {
+              nextList = prevList;
+            }
+            localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
+            setSavedBms(nextList);
+          } catch {}
+        }, 80);
+      }
+
+      if (/^(⚠️\s*Report|▲\s*Report|Report|Report Question)$/i.test(btnText)) {
+        setTimeout(() => {
+          try {
+            const modalOrMain = (btn.closest("[role='dialog'], .fixed, main, body") || document.body) as HTMLElement;
+            const qNode = Array.from(modalOrMain.querySelectorAll("div, p, h2, h3")).find((el) => {
+              const t = (el.textContent || "").trim();
+              return t.length > 18 && t.length < 450 && !/Save|Report|Clear|Submit|Previous|Next/i.test(t);
+            });
+            const qTitle = (qNode?.textContent || "").replace(/\s+/g, " ").trim();
+            if (!qTitle) return;
+            const prevRep: any[] = JSON.parse(localStorage.getItem("cb_permanent_reported_v1") || "[]");
+            if (!prevRep.some((item: any) => item?.q === qTitle)) {
+              const nextRep = [
+                {
+                  q: qTitle,
+                  reason: "Reported by student during test practice",
+                  reportedAt: new Date().toLocaleDateString("en-IN"),
+                },
+                ...prevRep,
+              ];
+              localStorage.setItem("cb_permanent_reported_v1", JSON.stringify(nextRep));
+            }
+          } catch {}
+        }, 80);
+      }
+    };
+    document.addEventListener("click", onUniversalSaveOrReport, true);
+    return () => document.removeEventListener("click", onUniversalSaveOrReport, true);
+  }, []);
+
+
   const getPassDaysLeftCount = (): number | null => {
     try {
       const prof: any = studentProfile;
@@ -3933,18 +4008,11 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               {/* Saved Questions (Star Icon) */}
               <button
                 type="button"
+                
                 onClick={() => {
                   setMenuOpen(false);
-                  setBottomTab("TESTS");
-                  setSelSection("SAVED");
+                  setSelSection("SAVED_QUESTIONS_VIEW");
                   recordAppHistory("Saved Questions", "SAVED", "SAVED");
-                  setTimeout(() => {
-                    const el = Array.from(document.querySelectorAll("button")).find((b) =>
-                      /saved|bookmark|सेव/i.test((b.textContent || "").trim())
-                    ) as HTMLElement | undefined;
-                    if (el) el.click();
-                    window.scrollTo({ top: 320, behavior: "smooth" });
-                  }, 140);
                 }}
                 className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
               >
@@ -3957,18 +4025,11 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               {/* Reported Questions */}
               <button
                 type="button"
+                
                 onClick={() => {
                   setMenuOpen(false);
-                  setBottomTab("TESTS");
-                  setSelSection("REPORTED");
+                  setSelSection("REPORTED_QUESTIONS_VIEW");
                   recordAppHistory("Reported Questions", "REPORTED", "REPORTED");
-                  setTimeout(() => {
-                    const el = Array.from(document.querySelectorAll("button")).find((b) =>
-                      /reported|report|रिपोर्ट/i.test((b.textContent || "").trim())
-                    ) as HTMLElement | undefined;
-                    if (el) el.click();
-                    window.scrollTo({ top: 320, behavior: "smooth" });
-                  }, 140);
                 }}
                 className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
               >
