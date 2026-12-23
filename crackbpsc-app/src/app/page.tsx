@@ -470,12 +470,12 @@ const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TE
       if (!btn) return;
       const rawTxt = (btn.innerText || btn.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
       if (!rawTxt || rawTxt.length < 3 || rawTxt.length > 75) return;
-      if (/^(✕|☰|▲|▼|A|B|C|D|E|\d+)$/.test(rawTxt)) return;
-      recordAppHistory(rawTxt, bottomTab || "TESTS", bottomTab || "TESTS");
+      if (/^(✕|☰|▲|▼|A|B|C|D|E|\d+)$/.test(rawTxt)) return;      
+recordAppHistory(rawTxt, "TESTS", "TESTS");
     };
     document.addEventListener("click", onGlobalClick, true);
     return () => document.removeEventListener("click", onGlobalClick, true);
-  }, [bottomTab]);
+  }, []);
 
   const getPassDaysLeftCount = (): number | null => {
     try {
