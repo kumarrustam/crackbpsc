@@ -1,7 +1,7 @@
 
 "use client";
 import React, { useState } from "react";
-import { CENTRAL_EXAM_CATALOG, getExamSyllabusSubjects, getExamTestSets } from "./ExamSyllabusCatalog";
+import { EXAM_BLUEPRINTS } from "./ExamSyllabusCatalog";
 interface GeminiBulkStudioProps {
   geminiKey: string;
   selCat: string;
@@ -645,21 +645,23 @@ Explanation:
   const handleSaveExtractedToAllTargets = () => {
     if (extractedPreviewItems.length === 0) return;
 
-    const allBoards = Object.keys(CENTRAL_EXAM_CATALOG);
+    
+    const allBoards = Array.from(new Set(EXAM_BLUEPRINTS.map((b) => b.group)));
     const fallbackBoard = studioBoard || selCat || allBoards[0] || "BPSC";
-    const fallbackExams = CENTRAL_EXAM_CATALOG[fallbackBoard] || [];
-    const fallbackEx = fallbackExams.includes(studioExam)
-      ? studioExam
-      : fallbackExams.includes(selSubExam)
-      ? selSubExam
-      : fallbackExams[0] || selSubExam;
-    const fallbackGroups = getExamSyllabusSubjects(fallbackEx, "EN") || [];
-    const fallbackSubs = Array.from(new Set(["Full Length Mocks", ...fallbackGroups.map((g: any) => g.name)]));
+    const boardBlueprints = EXAM_BLUEPRINTS.filter((b) => b.group === fallbackBoard);
+    const activeBp =
+      boardBlueprints.find((b) => b.name === studioExam) ||
+      boardBlueprints.find((b) => b.name === selSubExam) ||
+      boardBlueprints[0];
+    const fallbackEx = activeBp?.name || studioExam || selSubExam;
+    const fallbackSubs = (activeBp?.categories || []).map((c: any) => c.label);
     const fallbackSub = fallbackSubs.includes(studioSubject)
       ? studioSubject
       : fallbackSubs.includes(selSection)
       ? selSection
       : fallbackSubs[0] || selSection;
+
+
 
     const targets =
       selectedDestinations.length > 0
@@ -741,28 +743,26 @@ Explanation:
 
       {/* Exact Student-View Live Preview + Inline Editor + Multi-Destination Picker */}
       {(() => {
-        const allBoards = Object.keys(CENTRAL_EXAM_CATALOG);
-        const activeBoard = studioBoard || selCat || allBoards[0] || "BPSC";
-        const boardExams = CENTRAL_EXAM_CATALOG[activeBoard] || [];
-        const activeEx = boardExams.includes(studioExam)
-          ? studioExam
-          : boardExams.includes(selSubExam)
-          ? selSubExam
-          : boardExams[0] || "";
-        const examGroups = getExamSyllabusSubjects(activeEx, "EN") || [];
-        const subNames = Array.from(new Set(["Full Length Mocks", ...examGroups.map((g: any) => g.name)]));
-        const activeSub = subNames.includes(studioSubject)
-          ? studioSubject
-          : subNames.includes(selSection)
-          ? selSection
-          : subNames[0] || "Full Length Mocks";
-        const matchedGrp: any = examGroups.find(
-          (g: any) => String(g?.name || "").toLowerCase() === activeSub.toLowerCase()
-        );
-        const lessonSets =
-          Array.isArray(matchedGrp?.tests) && matchedGrp.tests.length > 0
-            ? matchedGrp.tests
-            : getExamTestSets(activeEx, activeSub, "HI") || [];
+        
+        const allBoards = Array.from(new Set(EXAM_BLUEPRINTS.map((b) => b.group)));
+        const activeBoard = allBoards.includes(studioBoard) ? studioBoard : allBoards.includes(selCat) ? selCat : allBoards[0] || "BPSC";
+        const boardBlueprints = EXAM_BLUEPRINTS.filter((b) => b.group === activeBoard);
+        const boardExams = boardBlueprints.map((b) => b.name);
+        const activeBp =
+          boardBlueprints.find((b) => b.name === studioExam) ||
+          boardBlueprints.find((b) => b.name === selSubExam) ||
+          boardBlueprints[0];
+        const activeEx = activeBp?.name || "";
+        const subNames = (activeBp?.categories || []).map((c: any) => c.label);
+        const activeSub = subNames.includes(studioSubject) ? studioSubject : subNames.includes(selSection) ? selSection : subNames[0] || "";
+        const matchedCat: any = (activeBp?.categories || []).find((c: any) => c.label === activeSub);
+        const lessonSets = Array.isArray(matchedCat?.subTopics) && matchedCat.subTopics.length > 0
+          ? matchedCat.subTopics
+          : Array.from({ length: Math.min(Number(matchedCat?.count || 10), 30) }, (_, i) => ({
+              id: `set_${i + 1}`,
+              title: `${activeSub} - सेट ${String(i + 1).padStart(2, "0")}`,
+            }));
+
 
         const toggleDestination = (lessonTitle: string) => {
           const fullLabel = [activeBoard, activeEx, activeSub, lessonTitle].filter(Boolean).join(" > ");
