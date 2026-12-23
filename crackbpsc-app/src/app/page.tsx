@@ -3180,13 +3180,14 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">      
 
-      <div className="bg-slate-900 text-white px-2 py-2 flex items-center justify-between gap-1.5 w-full overflow-hidden">
-        <div className="flex items-center gap-1.5 shrink-0">
+
+      <div className="bg-slate-900 text-white px-1.5 sm:px-3 py-2 flex items-center justify-between gap-1 sm:gap-2.5 w-full overflow-hidden">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
-            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-white font-black text-base shrink-0"
+            className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-white font-black text-sm sm:text-base shrink-0"
           >
             ☰
           </button>
@@ -3198,19 +3199,36 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               setGoalRegion("");
               setSelectedState("");
             }}
-            className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1 text-xs font-extrabold whitespace-nowrap shrink-0"
+            className="px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0"
           >
             <span>My Exams</span>
-            <span className="px-1.5 py-0.2 bg-slate-700 text-slate-200 rounded-full text-[10px] font-black">
+            <span className="px-1 sm:px-1.5 py-0.2 bg-slate-700 text-slate-200 rounded-full text-[9px] sm:text-[10px] font-black">
               {enrolledExams.length}
             </span>
-            <span className="text-[10px] text-slate-300">{myExamsOpen ? "▲" : "▼"}</span>
+            <span className="text-[9px] sm:text-[10px] text-slate-300">{myExamsOpen ? "▲" : "▼"}</span>
           </button>
         </div>
-        <div className="flex-1 min-w-0 max-w-md">
+
+        <div className="flex-1 min-w-0 max-w-xl">
           <SearchBar />
         </div>
+
+        <button
+          type="button"
+          onClick={() => setNotifOpen(!notifOpen)}
+          aria-label="Notifications"
+          className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-300 shrink-0"
+        >
+          <span className="text-xs sm:text-sm">🔔</span>
+          {Array.isArray(notifs) && notifs.length > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">
+              {notifs.length}
+            </span>
+          )}
+        </button>
       </div>
+
+
            
           {myExamsOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-start sm:pt-12 sm:pl-3" onClick={() => setMyExamsOpen(false)}>
@@ -3538,18 +3556,15 @@ return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => 
             </div>
           </div>
 
- <div className="flex flex-wrap items-center gap-1">
-          <button onClick={() => setNotifOpen(!notifOpen)} className="bg-slate-800 px-2 py-1 rounded-full">🔔 {notifs.length}</button>
-         
-{portalMode !== "PUBLIC" && (
-  <div className="flex flex-wrap gap-1">
-    {(portalMode === "ADMIN" ? (["STUDENT", "WRITER", "MOD", "ADTEAM", "ADMIN"] as const) : (["WRITER", "MOD", "ADTEAM", "STUDENT"] as const)).map((r) => (
-      <button key={r} onClick={() => setRole(r)} className="px-2 py-1 rounded font-bold text-[10px] bg-amber-400 text-slate-950">{r}</button>
-    ))}
-  </div>
-)}
-      
-      </div>
+      {portalMode !== "PUBLIC" && (
+        <div className="bg-slate-900 text-white px-2 py-1.5 flex flex-wrap items-center gap-1 border-t border-slate-800">
+          {(portalMode === "ADMIN" ? (["STUDENT", "WRITER", "MOD", "ADTEAM", "ADMIN"] as const) : (["STUDENT", "WRITER"] as const)).map((r) => (
+            <button key={r} onClick={() => setRole(r)} className={`px-2 py-1 rounded font-bold text-[10px] ${role === r ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-200"}`}>{r}</button>
+          ))}
+        </div>
+      )}
+
+
       {notifOpen && (
         <div className="fixed top-12 right-3 bg-white border shadow-xl rounded-xl p-3 w-64 z-50 text-xs space-y-2">
           <div className="flex justify-between font-bold"><span>🔔 सूचनाएं</span><button onClick={() => setNotifOpen(false)}>✕</button></div>
