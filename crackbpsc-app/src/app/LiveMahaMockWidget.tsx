@@ -133,23 +133,51 @@ export function StudentMahaMockCard({
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [toastMsg, setToastMsg] = useState<string>("");
 
+  
   useEffect(() => {
-    const syncAll = () => {
-      const latest = loadMahaMockConfig();
-      setCfg(latest);
+    const applyCfg = (remoteCfg: any) => {
+      if (!remoteCfg || typeof remoteCfg !== "object") return;
+      const merged = { ...DEFAULT_CFG, ...remoteCfg };
       try {
-        const regKey = `${STORAGE_REG_KEY}_${latest.title}_${latest.dateStr}_${latest.timeStr}`;
+        localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(merged));
+      } catch {}
+      setCfg(merged);
+      try {
+        const regKey = `${STORAGE_REG_KEY}_${merged.title}_${merged.dateStr}_${merged.timeStr}`;
         setRegistered(localStorage.getItem(regKey) === "1");
       } catch {}
     };
+
+    const syncAll = () => {
+      applyCfg(loadMahaMockConfig());
+    };
+
     syncAll();
-    window.addEventListener("cb_mahamock_updated", syncAll);
+    pullGlobalData("live_maha_mock_v1").then((remote) => {
+      if (remote) applyCfg(remote);
+    }).catch(() => {});
+
+    const unsub = subscribeGlobalData("live_maha_mock_v1", (remote) => {
+      if (remote) applyCfg(remote);
+    });
+
+    const cloudPoll = setInterval(() => {
+      pullGlobalData("live_maha_mock_v1").then((remote) => {
+        if (remote) applyCfg(remote);
+      }).catch(() => {});
+    }, 3000);
+
+    window.addEventListener("cb_mahanock_updated", syncAll);
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => {
-      window.removeEventListener("cb_mahamock_updated", syncAll);
+      window.removeEventListener("cb_mahanock_updated", syncAll);
       clearInterval(timer);
+      clearInterval(cloudPoll);
+      if (typeof unsub === "function") unsub();
     };
   }, []);
+
+
 
   const targetMs = getTargetTimestamp(cfg);
   const diffSec = isNaN(targetMs) ? 0 : Math.floor((targetMs - nowMs) / 1000);
