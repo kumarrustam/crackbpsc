@@ -1,7 +1,7 @@
 
 "use client";
 import React, { useState } from "react";
-
+import { CENTRAL_EXAM_CATALOG, getExamSyllabusSubjects, getExamTestSets } from "./ExamSyllabusCatalog";
 interface GeminiBulkStudioProps {
   geminiKey: string;
   selCat: string;
@@ -475,6 +475,170 @@ Explanation:
     setAiLoading(false);
   };
 
+  const [studioBoard, setStudioBoard] = useState<string>("");
+  const [studioExam, setStudioExam] = useState<string>("");
+  const [studioSubject, setStudioSubject] = useState<string>("");
+  const [studioLesson, setStudioLesson] = useState<string>("");
+  const [selectedDestinations, setSelectedDestinations] = useState<
+    Array<{ board: string; exam: string; subject: string; lesson: string; label: string }>
+  >([]);
+  const [extractedPreviewItems, setExtractedPreviewItems] = useState<any[]>([]);
+  const [extractStatusMsg, setExtractStatusMsg] = useState<string>("");
+  const [previewLang, setPreviewLang] = useState<"HI" | "EN">("HI");
+  const [editingPreviewIdx, setEditingPreviewIdx] = useState<number | null>(null);
+
+  const handleUniversalFileExtract = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setAiLoading(true);
+    setExtractStatusMsg(`⏳ \({files.length} फ़ाइल पढ़ी जा रही है...`); let combinedRaw = "";  const loadScriptOnce = (src: string, globalCheck: () => any) => new Promise<any>((resolve, reject) => { if (globalCheck()) return resolve(globalCheck()); const existing = document.querySelector(`script[src="\){src}"]`);
+        if (existing) {
+          existing.addEventListener("load", () => resolve(globalCheck()));
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(globalCheck());
+        s.onerror = () => reject(new Error("Library load failed"));
+        document.head.appendChild(s);
+      });
+
+    const extractOfflineFromFile = async (file: File): Promise<string> => {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+      if (["txt", "md", "csv", "tsv", "json", "html", "htm", "xml", "rtf", "log"].includes(ext)) {
+        const raw = await file.text();
+        return raw.replace(/<[^>]+>/g, " ").trim();
+      }
+
+      if (ext === "docx") {
+        const mammoth = await loadScriptOnce(
+          "https://cloudflare.com",
+          () => (window as any).mammoth
+        );
+        const buf = await file.arrayBuffer();
+        const res = await mammoth.extractRawText({ arrayBuffer: buf });
+        return String(res?.value || "").trim();
+      }
+
+      if (["xlsx", "xls"].includes(ext)) {
+        const XLSX = await loadScriptOnce(
+          "https://cloudflare.com",
+          () => (window as any).XLSX
+        );
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        let sheetTxt = "";
+        for (const name of wb.SheetNames) {
+          const rows: any[][] = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1 });
+          for (const r of rows) {
+            const cleanRow = (r || []).map((c) => String(c ?? "").trim()).filter(Boolean);
+            if (cleanRow.length) sheetTxt += cleanRow.join(" | ") + "\n";
+          }
+        }
+        return sheetTxt.trim();
+      }
+
+      if (ext === "pdf" || file.type === "application/pdf") {
+        const pdfjsLib = await loadScriptOnce(
+          "https://cloudflare.com",
+          () => (window as any).pdfjsLib
+        );
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cloudflare.com";
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let pdfText = "";
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          setExtractStatusMsg(`⏳ PDF पेज \({p}/\){pdf.numPages} पढ़ा जा रहा है...`);
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const linesMap: Record<number, string[]> = {};
+          for (const item of content.items as any[]) {
+            const y = Math.round((item.transform?.[5] || 0) / 6) * 6;
+            if (!linesMap[y]) linesMap[y] = [];
+            linesMap[y].push(item.str || "");
+          }
+          const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+          const pageLines = sortedYs.map((y) => linesMap[y].join(" ").replace(/\s+/g, " ").trim()).filter(Boolean);
+          pdfText += pageLines.join("\n") + "\n\n";
+        }
+
+        if (pdfText.replace(/\s+/g, "").length >= 40) {
+          return pdfText.trim();
+        }
+
+        const Tesseract = await loadScriptOnce(
+          "https://jsdelivr.net",
+          () => (window as any).Tesseract
+        );
+        let scannedText = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          setExtractStatusMsg(`⏳ स्कैन PDF पेज \({p}/\){pdf.numPages} OCR हो रहा है...`);
+          const page = await pdf.getPage(p);
+          const viewport = page.getViewport({ scale: 2.0 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d")!;
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const ocrRes = await Tesseract.recognize(canvas, "hin+eng");
+          scannedText += (ocrRes?.data?.text || "") + "\n\n";
+        }
+        return scannedText.trim();
+      }
+
+      const Tesseract = await loadScriptOnce(
+        "https://jsdelivr.net",
+        () => (window as any).Tesseract
+      );
+      const ocrRes = await Tesseract.recognize(file, "hin+eng");
+      return String(ocrRes?.data?.text || "").trim();
+    };
+
+    try {
+      for (const file of files) {
+        const offlineRawText = await extractOfflineFromFile(file);
+        if (!offlineRawText) continue;
+
+        if (geminiKey && offlineRawText.length <= 40000) {
+          try {
+            setExtractStatusMsg("✨ AI द्वारा हिंदी + English प्रश्न, विकल्प व व्याख्या सजाए जा रहे हैं...");
+            const aiFormatPrompt = `Convert this extracted exam text into clean bilingual MCQs (Hindi / English separated by " / " on each line) with Answer (उत्तर: A/B/C/D) and 4-section explanation. Preserve every single question accurately:\n\n\${offlineRawText}`;
+            const res = await fetch("/api/gemini", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ apiKey: geminiKey, prompt: aiFormatPrompt }),
+            });
+            const data = await res.json();
+            const aiOut = String(data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+            if (res.ok && aiOut) {
+              combinedRaw += (combinedRaw ? "\n\n" : "") + aiOut;
+              continue;
+            }
+          } catch {}
+        }
+
+        combinedRaw += (combinedRaw ? "\n\n" : "") + offlineRawText;
+      }
+
+      const parsed = parseAllExamQuestions(combinedRaw.trim());
+      if (parsed.length > 0) {
+        setExtractedPreviewItems((prev) => [...prev, ...parsed]);
+        setExtractStatusMsg(`✅ कुल \({parsed.length} प्रश्न हूबहू छात्र व्यू में तैयार हैं! नीचे जांचें या सुधारें।`); } else { setExtractStatusMsg("⚠️ फ़ाइल से मानक प्रश्न-विकल्प पैटर्न नहीं मिल पाया।"); alert("⚠️ फ़ाइल से प्रश्न नहीं निकल पाए। कृपया स्पष्ट PDF, फोटो या डॉक्यूमेंट चुनें।"); } } catch (err: any) { setExtractStatusMsg("❌ त्रुटि: " + (err?.message \vert{}\vert{} "पुनः प्रयास करें")); alert("❌ फ़ाइल पढ़ने में त्रुटि: " + (err?.message \vert{}\vert{} "पुनः प्रयास करें")); } finally { setAiLoading(false); } };  const handleSaveExtractedToAllTargets = () => { if (extractedPreviewItems.length === 0) return;  const allBoards = Object.keys(CENTRAL_EXAM_CATALOG); const fallbackBoard = studioBoard \vert{}\vert{} selCat \vert{}\vert{} allBoards[0] \vert{}\vert{} "BPSC"; const fallbackExams = CENTRAL_EXAM_CATALOG[fallbackBoard] \vert{}\vert{} []; const fallbackEx = fallbackExams.includes(studioExam) ? studioExam : fallbackExams.includes(selSubExam) ? selSubExam : fallbackExams[0] \vert{}\vert{} selSubExam; const fallbackGroups = getExamSyllabusSubjects(fallbackEx, "EN") \vert{}\vert{} []; const fallbackSubs = Array.from(new Set(["Full Length Mocks", ...fallbackGroups.map((g: any) => g.name)])); const fallbackSub = fallbackSubs.includes(studioSubject) ? studioSubject : fallbackSubs.includes(selSection) ? selSection : fallbackSubs[0] \vert{}\vert{} selSection;  const targets = selectedDestinations.length > 0 ? selectedDestinations : [ { board: fallbackBoard, exam: fallbackEx, subject: fallbackSub, lesson: studioLesson, label: [fallbackBoard, fallbackEx, fallbackSub, studioLesson].filter(Boolean).join(" > "), }, ];  const primaryTarget = targets[0]; const allTags = targets.map((t) => t.label).filter(Boolean); const allTargetExams = Array.from(new Set(targets.map((t) => t.exam).filter(Boolean))); const numMatch = String(primaryTarget.lesson \vert{}\vert{} "").match(/(?:^\vert{}\s)0*(\d{1,2})(?:\s\vert{}$)/); const resolvedSeries = numMatch ? Number(numMatch[1]) : targetSeriesNum \vert{}\vert{} 1;  const baseTs = Date.now(); const added = extractedPreviewItems.map((item, i) => ({ id: baseTs + i, cat: primaryTarget.board, subEx: primaryTarget.exam, exam: primaryTarget.exam, sec: primaryTarget.subject, section: primaryTarget.subject, sub: detectAutoSubject(item.q + " " + item.q_en, primaryTarget.subject), text: item.q, type: item.type, q: item.q, q_en: item.q_en, opts: item.opts, opts_en: item.opts_en, correct: item.correct, exp: item.exp, exp_en: item.exp_en, seriesNum: resolvedSeries, ...(primaryTarget.lesson ? { testTitle: primaryTarget.lesson, setTitle: primaryTarget.lesson } : {}), tags: allTags, tier: selTier, tierSub: selTierSub, caMode: selCaMode, shareScope: targets.length > 1 ? "MULTI_EXAM" : shareScope, targetExams: allTargetExams, }));  onAddQuestions(added); const msg = `🎉 कुल \){added.length} प्रश्न एक साथ \({targets.length} चुनी हुई जगहों (\){allTags.join(" | ")}) में सेव हो गए! अब आप अपनी PDF/फोटो डिलीट कर सकते हैं।`;
+    setLastSummary(msg);
+    setExtractedPreviewItems([]);
+    setSelectedDestinations([]);
+    setEditingPreviewIdx(null);
+    setExtractStatusMsg("");
+    alert(msg);
+  };
+
+
   const copyText = (txt: string, label: string) => {
     navigator.clipboard.writeText(txt);
     alert(`📋 ${label} कॉपी हो गया! अब Gemini में पेस्ट करें।`);
@@ -493,6 +657,475 @@ Explanation:
           {optionCount} Opts • Infinite
         </span>
       </div>
+
+      {/* Exact Student-View Live Preview + Inline Editor + Multi-Destination Picker */}
+      {(() => {
+        const allBoards = Object.keys(CENTRAL_EXAM_CATALOG);
+        const activeBoard = studioBoard || selCat || allBoards[0] || "BPSC";
+        const boardExams = CENTRAL_EXAM_CATALOG[activeBoard] || [];
+        const activeEx = boardExams.includes(studioExam)
+          ? studioExam
+          : boardExams.includes(selSubExam)
+          ? selSubExam
+          : boardExams[0] || "";
+        const examGroups = getExamSyllabusSubjects(activeEx, "EN") || [];
+        const subNames = Array.from(new Set(["Full Length Mocks", ...examGroups.map((g: any) => g.name)]));
+        const activeSub = subNames.includes(studioSubject)
+          ? studioSubject
+          : subNames.includes(selSection)
+          ? selSection
+          : subNames[0] || "Full Length Mocks";
+        const matchedGrp: any = examGroups.find(
+          (g: any) => String(g?.name || "").toLowerCase() === activeSub.toLowerCase()
+        );
+        const lessonSets =
+          Array.isArray(matchedGrp?.tests) && matchedGrp.tests.length > 0
+            ? matchedGrp.tests
+            : getExamTestSets(activeEx, activeSub, "HI") || [];
+
+        const toggleDestination = (lessonTitle: string) => {
+          const fullLabel = [activeBoard, activeEx, activeSub, lessonTitle].filter(Boolean).join(" > ");
+          setStudioLesson(lessonTitle);
+          setSelectedDestinations((prev) => {
+            const exists = prev.some((d) => d.label === fullLabel);
+            if (exists) return prev.filter((d) => d.label !== fullLabel);
+            return [...prev, { board: activeBoard, exam: activeEx, subject: activeSub, lesson: lessonTitle, label: fullLabel }];
+          });
+        };
+
+        const renderStudentViewQuestionBody = (rawQText: string) => {
+          const lines = String(rawQText || "").split("\n").map((l) => l.trim()).filter(Boolean);
+          const l1Idx = lines.findIndex((l) => /^(?:सूची\s*[-–]?\s*(?:I|1)|List\s*[-–]?\s*(?:I|1))/i.test(l));
+          const l2Idx = lines.findIndex((l) => /^(?:सूची\s*[-–]?\s*(?:II|2)|List\s*[-–]?\s*(?:II|2))/i.test(l));
+          if (l1Idx !== -1 && l2Idx > l1Idx) {
+            const headerLines = lines.slice(0, l1Idx);
+            const list1 = lines.slice(l1Idx, l2Idx);
+            const rest = lines.slice(l2Idx);
+            const footerIdx = rest.findIndex((l) => /^(?:कूट|Code|नीचे\s*दिए|Select\s*the\s*correct)/i.test(l));
+            const list2 = footerIdx === -1 ? rest : rest.slice(0, footerIdx);
+            const footer = footerIdx === -1 ? [] : rest.slice(footerIdx);
+            return (
+              <div className="space-y-2">
+                {headerLines.map((hl, i) => (
+                  <div key={i} className="font-semibold text-slate-900">{hl}</div>
+                ))}
+                <div className="border border-slate-300 rounded-lg overflow-hidden text-xs">
+                  <div className="grid grid-cols-2 bg-slate-100 border-b border-slate-300 font-bold text-slate-900">
+                    <div className="p-2 border-r border-slate-300">{list1[0] || "सूची-I"}</div>
+                    <div className="p-2">{list2[0] || "सूची-II"}</div>
+                  </div>
+                  {Array.from({ length: Math.max(list1.length - 1, list2.length - 1, 0) }).map((_, rIdx) => (
+                    <div key={rIdx} className="grid grid-cols-2 border-b last:border-b-0 border-slate-200 bg-white text-slate-800">
+                      <div className="p-2 border-r border-slate-200">{list1[rIdx + 1] || ""}</div>
+                      <div className="p-2">{list2[rIdx + 1] || ""}</div>
+                    </div>
+                  ))}
+                </div>
+                {footer.map((fl, i) => (
+                  <div key={i} className="font-semibold text-slate-900">{fl}</div>
+                ))}
+              </div>
+            );
+          }
+          return <div className="font-semibold text-slate-900 whitespace-pre-line leading-relaxed">{rawQText}</div>;
+        };
+        return (
+          <div className="p-2.5 bg-slate-900/95 border-2 border-amber-400/80 rounded-xl space-y-2">
+            <div className="text-[11px] font-black text-amber-300">
+              📂 ऑल-फ़ॉर्मेट फ़ाइल एक्सट्रैक्टर एवं हूबहू छात्र-व्यू प्रीव्यू (PDF, फोटो, स्क्रीनशॉट, Word, Excel, Text)
+            </div>
+
+            <label className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs cursor-pointer text-center shadow">
+              <span>
+                {aiLoading
+                  ? "⏳ फ़ाइल से हिंदी + English प्रश्न, विकल्प व व्याख्या निकाले जा रहे हैं..."
+                  : "📤 फ़ाइल डालें (PDF / फोटो / स्क्रीनशॉट / Word / Excel / Text)"}
+              </span>
+              <input
+                type="file"
+                multiple
+                disabled={aiLoading}
+                accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.svg,.docx,.doc,.xlsx,.xls,.csv,.tsv,.txt,.md,.html,.htm,.xml,.json,.rtf,application/pdf,image/*"
+                onChange={handleUniversalFileExtract}
+                className="hidden"
+              />
+            </label>
+
+            {extractStatusMsg && (
+              <div className="text-[11px] font-bold text-amber-300 bg-slate-950/70 px-2 py-1 rounded">
+                {extractStatusMsg}
+              </div>
+            )}
+
+            {extractedPreviewItems.length > 0 && (
+              <div className="p-2 bg-slate-100 text-slate-900 border-2 border-emerald-500 rounded-xl space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 sticky top-0 z-10">
+                  <span className="text-xs font-black text-slate-900">
+                    👁️ छात्र-व्यू प्रीव्यू ({extractedPreviewItems.length} प्रश्न)
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewLang((l) => (l === "HI" ? "EN" : "HI"))}
+                      className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-black"
+                    >
+                      {previewLang === "HI" ? "अ (हिन्दी) ⇄ E" : "E (English) ⇄ अ"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExtractedPreviewItems([]);
+                        setEditingPreviewIdx(null);
+                        setExtractStatusMsg("");
+                      }}
+                      className="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold"
+                    >
+                      🗑️ साफ़
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1">
+                  {extractedPreviewItems.map((it: any, idx: number) => {
+                    const isEditing = editingPreviewIdx === idx;
+                    const activeQText = previewLang === "EN" && it.q_en ? it.q_en : it.q;
+                    const activeOpts = previewLang === "EN" && Array.isArray(it.opts_en) && it.opts_en.length ? it.opts_en : it.opts;
+                    const activeExp = previewLang === "EN" && it.exp_en ? it.exp_en : it.exp;
+
+                    return (
+                      <div key={idx} className="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
+                        <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs inline-flex items-center justify-center">
+                              {idx + 1}
+                            </span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                              +1.0 / -0.33
+                            </span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                              {previewLang === "HI" ? "हिन्दी व्यू" : "English View"}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setEditingPreviewIdx(isEditing ? null : idx)}
+                              className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]"
+                            >
+                              {isEditing ? "✅ ठीक हो गया" : "✏️ सुधारें"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExtractedPreviewItems((prev) => prev.filter((_, pIdx) => pIdx !== idx))
+                              }
+                              className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]"
+                            >
+                              ✕ हटाएं
+                            </button>
+                          </div>
+                        </div>
+
+                        {isEditing ? (
+                          <div className="p-3 space-y-2 bg-amber-50/60 text-xs">
+                            <div>
+                              <label className="font-bold text-slate-700 block mb-0.5">हिन्दी प्रश्न:</label>
+                              <textarea
+                                rows={3}
+                                value={it.q || ""}
+                                onChange={(e) => {
+                                  const v = e.target.value;
+                                  setExtractedPreviewItems((prev) =>
+                                    prev.map((row, rI) => (rI === idx ? { ...row, q: v } : row))
+                                  );
+                                }}
+                                className="w-full p-1.5 border border-slate-300 rounded bg-white text-slate-900"
+                              />
+                            </div>
+                            <div>
+                              <label className="font-bold text-slate-700 block mb-0.5">English Question:</label>
+                              <textarea
+                                rows={3}
+                                value={it.q_en || ""}
+                                onChange={(e) => {
+                                  const v = e.target.value;
+                                  setExtractedPreviewItems((prev) =>
+                                    prev.map((row, rI) => (rI === idx ? { ...row, q_en: v } : row))
+                                  );
+                                }}
+                                className="w-full p-1.5 border border-slate-300 rounded bg-white text-slate-900"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {(it.opts || []).map((oVal: string, oIdx: number) => {
+                                const lettr = ["A", "B", "C", "D", "E"][oIdx] || "A";
+                                return (
+                                  <div key={oIdx} className="space-y-1 p-1.5 bg-white rounded border">
+                                    <span className="font-black text-[10px] text-indigo-700">विकल्प {lettr} (HI / EN):</span>
+                                    <input
+                                      value={oVal || ""}
+                                      onChange={(e) => {
+                                        const v = e.target.value;
+                                        setExtractedPreviewItems((prev) =>
+                                          prev.map((row, rI) => {
+                                            if (rI !== idx) return row;
+                                            const nextOpts = [...(row.opts || [])];
+                                            nextOpts[oIdx] = v;
+                                            return { ...row, opts: nextOpts };
+                                          })
+                                        );
+                                      }}
+                                      className="w-full px-1.5 py-1 border rounded text-slate-900"
+                                    />
+                                    <input
+                                      value={it.opts_en?.[oIdx] || ""}
+                                      onChange={(e) => {
+                                        const v = e.target.value;
+                                        setExtractedPreviewItems((prev) =>
+                                          prev.map((row, rI) => {
+                                            if (rI !== idx) return row;
+                                            const nextEn = [...(row.opts_en || row.opts || [])];
+                                            nextEn[oIdx] = v;
+                                            return { ...row, opts_en: nextEn };
+                                          })
+                                        );
+                                      }}
+                                      className="w-full px-1.5 py-1 border rounded text-slate-700"
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold">सही उत्तर:</span>
+                              {["A", "B", "C", "D", "E"].slice(0, (it.opts || []).length).map((ansL) => (
+                                <button
+                                  key={ansL}
+                                  type="button"
+                                  onClick={() =>
+                                    setExtractedPreviewItems((prev) =>
+                                      prev.map((row, rI) => (rI === idx ? { ...row, correct: ansL } : row))
+                                    )
+                                  }
+                                  className={`px-2.5 py-1 rounded font-black ${
+                                    String(it.correct || "").toUpperCase() === ansL
+                                      ? "bg-emerald-600 text-white"
+                                      : "bg-white border text-slate-800"
+                                  }`}
+                                >
+                                  {ansL}
+                                </button>
+                              ))}
+                            </div>
+                            <div>
+                              <label className="font-bold text-slate-700 block mb-0.5">व्याख्या (Explanation):</label>
+                              <textarea
+                                rows={3}
+                                value={it.exp || ""}
+                                onChange={(e) => {
+                                  const v = e.target.value;
+                                  setExtractedPreviewItems((prev) =>
+                                    prev.map((row, rI) => (rI === idx ? { ...row, exp: v } : row))
+                                  );
+                                }}
+                                className="w-full p-1.5 border border-slate-300 rounded bg-white text-slate-900"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="p-3 space-y-2.5 text-[13.5px]">
+                            {renderStudentViewQuestionBody(activeQText)}
+
+                            <div className="space-y-1.5">
+                              {(activeOpts || []).map((optTxt: string, oIdx: number) => {
+                                const letter = ["A", "B", "C", "D", "E"][oIdx] || "A";
+                                const isAns = String(it.correct || "").toUpperCase() === letter;
+                                return (
+                                  <div
+                                    key={oIdx}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs ${
+                                      isAns
+                                        ? "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold"
+                                        : "bg-white border-slate-200 text-slate-800 font-medium"
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-6 h-6 rounded-full inline-flex items-center justify-center font-black text-xs shrink-0 ${
+                                        isAns
+                                          ? "bg-emerald-600 text-white"
+                                          : "bg-slate-100 border border-slate-300 text-slate-700"
+                                      }`}
+                                    >
+                                      {letter}
+                                    </span>
+                                    <span className="flex-1">{optTxt}</span>
+                                    {isAns && <span className="text-[10px] font-black text-emerald-700">✓ सही उत्तर</span>}
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {activeExp && (
+                              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                                <div className="font-black text-amber-900 mb-1">💡 विस्तृत व्याख्या एवं एनालिसिस:</div>
+                                {activeExp}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="p-2 bg-slate-950/80 border border-indigo-400/60 rounded-xl space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-black text-indigo-300">
+                  🎯 आप इन प्रश्नों को कहां-कहां डालना चाहते हैं? (जितने चाहें उतने सेक्शन/लेसन जोड़ें)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleDestination("")}
+                  className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-black shrink-0"
+                >
+                  \+ पूरा {activeSub} जोड़ें
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-1">
+                {allBoards.map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => {
+                      setStudioBoard(b);
+                      setStudioExam("");
+                      setStudioSubject("");
+                      setStudioLesson("");
+                    }}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      activeBoard === b
+                        ? "bg-indigo-600 text-white border-indigo-400"
+                        : "bg-slate-800 text-slate-200 border-slate-700"
+                    }`}
+                  >
+                    {b}
+                  </button>
+                ))}
+              </div>
+
+              {boardExams.length > 0 && (
+                <div className="flex flex-wrap gap-1 pt-1 border-t border-slate-800">
+                  {boardExams.map((ex) => (
+                    <button
+                      key={ex}
+                      type="button"
+                      onClick={() => {
+                        setStudioExam(ex);
+                        setStudioSubject("");
+                        setStudioLesson("");
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                        activeEx === ex
+                          ? "bg-emerald-600 text-white border-emerald-400"
+                          : "bg-slate-800 text-emerald-200 border-slate-700"
+                      }`}
+                    >
+                      {ex}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {subNames.length > 0 && (
+                <div className="flex flex-wrap gap-1 pt-1 border-t border-slate-800">
+                  {subNames.map((sb) => (
+                    <button
+                      key={sb}
+                      type="button"
+                      onClick={() => {
+                        setStudioSubject(sb);
+                        setStudioLesson("");
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                        activeSub === sb
+                          ? "bg-amber-400 text-slate-950 border-amber-300"
+                          : "bg-slate-800 text-amber-200 border-slate-700"
+                      }`}
+                    >
+                      {sb}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {lessonSets.length > 0 && (
+                <div className="flex flex-wrap gap-1 pt-1 border-t border-slate-800 max-h-28 overflow-y-auto">
+                  {lessonSets.map((ls: any, lIdx: number) => {
+                    const lsTitle = String(ls?.title || ls?.name || `Set ${lIdx + 1}`);
+                    const fullLabel = [activeBoard, activeEx, activeSub, lsTitle].filter(Boolean).join(" > ");
+                    const isPicked = selectedDestinations.some((d) => d.label === fullLabel);
+                    return (
+                      <button
+                        key={ls?.id || lIdx}
+                        type="button"
+                        onClick={() => toggleDestination(lsTitle)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                          isPicked
+                            ? "bg-purple-600 text-white border-purple-300"
+                            : "bg-slate-800 text-purple-200 border-slate-700"
+                        }`}
+                      >
+                        {isPicked ? `✅ ${lsTitle}` : `+ ${lsTitle}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedDestinations.length > 0 && (
+                <div className="p-1.5 bg-slate-900 rounded-lg border border-purple-400/50 space-y-1">
+                  <div className="text-[10px] font-black text-purple-300">
+                    📌 चुनी हुई जगहें ({selectedDestinations.length}):
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {selectedDestinations.map((dest) => (
+                      <span
+                        key={dest.label}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-bold"
+                      >
+                        {dest.label}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedDestinations((prev) => prev.filter((d) => d.label !== dest.label))
+                          }
+                          className="ml-1 text-amber-200 hover:text-white font-black"
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {extractedPreviewItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleSaveExtractedToAllTargets}
+                  className="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg"
+                >
+                  ✅ इन सभी {extractedPreviewItems.length} प्रश्नों को चुनी हुई {selectedDestinations.length || 1} जगहों पर सेव करें
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Direct AI Topic Box */}
       <div className="space-y-1.5">
