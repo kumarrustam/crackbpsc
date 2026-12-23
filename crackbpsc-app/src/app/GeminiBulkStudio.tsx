@@ -491,20 +491,10 @@ Explanation:
     const files = Array.from(e.target.files || []);
     e.target.value = "";
     if (files.length === 0) return;
-
+    
     setAiLoading(true);
-    setExtractStatusMsg(`⏳ \({files.length} फ़ाइल पढ़ी जा रही है...`); let combinedRaw = "";  const loadScriptOnce = (src: string, globalCheck: () => any) => new Promise<any>((resolve, reject) => { if (globalCheck()) return resolve(globalCheck()); const existing = document.querySelector(`script[src="\){src}"]`);
-        if (existing) {
-          existing.addEventListener("load", () => resolve(globalCheck()));
-          return;
-        }
-        const s = document.createElement("script");
-        s.src = src;
-        s.async = true;
-        s.onload = () => resolve(globalCheck());
-        s.onerror = () => reject(new Error("Library load failed"));
-        document.head.appendChild(s);
-      });
+    setExtractStatusMsg("⏳ " + files.length + " फ़ाइल पढ़ी जा रही है...");
+    let combinedRaw = "";
 
     const extractOfflineFromFile = async (file: File): Promise<string> => {
       const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -514,22 +504,17 @@ Explanation:
         return raw.replace(/<[^>]+>/g, " ").trim();
       }
 
-    
       if (ext === "docx") {
-        const mammoth = await loadScriptOnce(
-          ["https:/", "cloudflare.com", "ajax", "libs", "mammoth", "1.8.0", "mammoth.browser.min.js"].join("/"),
-          () => (window as any).mammoth
-        );
+        const mammothMod: any = await import("mammoth");
+        const mammoth = mammothMod.default || mammothMod;
         const buf = await file.arrayBuffer();
         const res = await mammoth.extractRawText({ arrayBuffer: buf });
         return String(res?.value || "").trim();
       }
 
       if (["xlsx", "xls"].includes(ext)) {
-        const XLSX = await loadScriptOnce(
-          ["https:/", "cloudflare.com", "ajax", "libs", "xlsx", "0.18.5", "xlsx.full.min.js"].join("/"),
-          () => (window as any).XLSX
-        );
+        const xlsxMod: any = await import("xlsx");
+        const XLSX = xlsxMod.default || xlsxMod;
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
         let sheetTxt = "";
@@ -568,12 +553,8 @@ Explanation:
       }
 
       if (ext === "pdf" || file.type === "application/pdf") {
-        const pdfjsLib = await loadScriptOnce(
-          ["https:/", "cloudflare.com", "ajax", "libs", "pdf.js", "3.11.174", "pdf.min.js"].join("/"),
-          () => (window as any).pdfjsLib
-        );
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          ["https:/", "cloudflare.com", "ajax", "libs", "pdf.js", "3.11.174", "pdf.worker.min.js"].join("/");
+        const pdfjsLib: any = await import("pdfjs-dist");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com{pdfjsLib.version || "3.11.174"}/build/pdf.worker.min.js`;
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         let pdfText = "";
@@ -597,10 +578,8 @@ Explanation:
           return pdfText.trim();
         }
 
-        const Tesseract = await loadScriptOnce(
-          ["https:/", "cdn.jsdelivr.net", "npm", "tesseract.js@5", "dist", "tesseract.min.js"].join("/"),
-          () => (window as any).Tesseract
-        );
+        const tesseractMod: any = await import("tesseract.js");
+        const Tesseract = tesseractMod.default || tesseractMod;
         let scannedText = "";
         for (let p = 1; p <= pdf.numPages; p++) {
           setExtractStatusMsg("⏳ स्कैन PDF पेज " + p + "/" + pdf.numPages + " OCR हो रहा है...");
@@ -617,16 +596,11 @@ Explanation:
         return scannedText.trim();
       }
 
-      const Tesseract = await loadScriptOnce(
-        ["https:/", "cdn.jsdelivr.net", "npm", "tesseract.js@5", "dist", "tesseract.min.js"].join("/"),
-        () => (window as any).Tesseract
-      );
+      const tesseractMod: any = await import("tesseract.js");
+      const Tesseract = tesseractMod.default || tesseractMod;
       const ocrRes = await Tesseract.recognize(file, "hin+eng");
       return String(ocrRes?.data?.text || "").trim();
-    };
-
-  
-        
+    };     
 
     try {
       for (const file of files) {
