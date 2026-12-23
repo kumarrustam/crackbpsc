@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react"; 
+import { pushGlobalData, pullGlobalData, subscribeGlobalData } from "./cloudSync";
 import confetti from "canvas-confetti";
 import WeakAreasPlayerModal from "./WeakAreasPro"; 
 import WeakAreasAdminStudio from "./WeakAreasAdminStudio";
