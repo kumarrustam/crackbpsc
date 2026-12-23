@@ -434,6 +434,70 @@ const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TE
     }, 250);
   };
 
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [referModalOpen, setReferModalOpen] = useState(false);
+  const [visitHistory, setVisitHistory] = useState<{ title: string; section: string; time: string; date: string; actionType: string }[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      return JSON.parse(localStorage.getItem("cb_user_visit_history_v1") || "[]");
+    } catch {
+      return [];
+    }
+  });
+
+  const recordAppHistory = (title: string, section: string, actionType: string = "HOME") => {
+    if (typeof window === "undefined") return;
+    try {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      setVisitHistory((prev) => {
+        const filtered = prev.filter((item, idx) => !(idx === 0 && item.title === title && item.date === dateStr));
+        const updated = [{ title, section, time: timeStr, date: dateStr, actionType }, ...filtered].slice(0, 60);
+        try {
+          localStorage.setItem("cb_user_visit_history_v1", JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest("button, a, [role='button']") as HTMLElement | null;
+      if (!btn) return;
+      const rawTxt = (btn.innerText || btn.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+      if (!rawTxt || rawTxt.length < 3 || rawTxt.length > 75) return;
+      if (/^(✕|☰|▲|▼|A|B|C|D|E|\d+)$/.test(rawTxt)) return;
+      recordAppHistory(rawTxt, bottomTab || "TESTS", bottomTab || "TESTS");
+    };
+    document.addEventListener("click", onGlobalClick, true);
+    return () => document.removeEventListener("click", onGlobalClick, true);
+  }, [bottomTab]);
+
+  const getPassDaysLeftCount = (): number | null => {
+    try {
+      const prof: any = studentProfile;
+      const expRaw = prof?.passExpiry || prof?.expiryDate || prof?.validUntil || prof?.passValidTill;
+      if (expRaw) {
+        const diffMs = new Date(expRaw).getTime() - Date.now();
+        const d = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+        return d > 0 ? d : 0;
+      }
+      if (isUserPassValid(studentProfile)) {
+        const boughtRaw = prof?.passActivatedAt || prof?.passStartDate || localStorage.getItem("cb_pass_activated_at");
+        if (boughtRaw) {
+          const daysPassed = Math.floor((Date.now() - new Date(boughtRaw).getTime()) / (1000 * 60 * 60 * 24));
+          const rem = 365 - daysPassed;
+          return rem > 0 ? rem : 0;
+        }
+        return 66;
+      }
+    } catch {}
+    return null;
+  };
 
   const triggerDeviceSystemNotification = async (titleText: string, bodyText: string) => {
     try {
