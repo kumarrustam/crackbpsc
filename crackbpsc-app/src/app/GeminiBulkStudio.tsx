@@ -514,9 +514,10 @@ Explanation:
         return raw.replace(/<[^>]+>/g, " ").trim();
       }
 
+    
       if (ext === "docx") {
         const mammoth = await loadScriptOnce(
-          "https://cloudflare.com",
+          ["https:/", "cloudflare.com", "ajax", "libs", "mammoth", "1.8.0", "mammoth.browser.min.js"].join("/"),
           () => (window as any).mammoth
         );
         const buf = await file.arrayBuffer();
@@ -526,17 +527,41 @@ Explanation:
 
       if (["xlsx", "xls"].includes(ext)) {
         const XLSX = await loadScriptOnce(
-          "https://cloudflare.com",
+          ["https:/", "cloudflare.com", "ajax", "libs", "xlsx", "0.18.5", "xlsx.full.min.js"].join("/"),
           () => (window as any).XLSX
         );
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
         let sheetTxt = "";
+        let qCounter = 1;
         for (const name of wb.SheetNames) {
           const rows: any[][] = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1 });
-          for (const r of rows) {
-            const cleanRow = (r || []).map((c) => String(c ?? "").trim()).filter(Boolean);
-            if (cleanRow.length) sheetTxt += cleanRow.join(" | ") + "\n";
+          for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+            const cells = (rows[rIdx] || []).map((c) => String(c ?? "").trim());
+            const nonEmpty = cells.filter(Boolean);
+            if (nonEmpty.length < 3) continue;
+            const firstLower = nonEmpty[0].toLowerCase();
+            if (rIdx === 0 && (firstLower.includes("question") || firstLower.includes("प्रश्न") || firstLower === "sno" || firstLower === "s.no")) {
+              continue;
+            }
+            const cleanCells = /^\d+[.)]?$/.test(nonEmpty[0]) ? nonEmpty.slice(1) : nonEmpty;
+            if (cleanCells.length >= 5) {
+              const qText = cleanCells[0];
+              const optA = cleanCells[1] || "";
+              const optB = cleanCells[2] || "";
+              const optC = cleanCells[3] || "";
+              const optD = cleanCells[4] || "";
+              const hasOptE = cleanCells.length >= 7 && !/^[A-E1-5]$/i.test(cleanCells[5]);
+              const optE = hasOptE ? cleanCells[5] : "";
+              const ansRaw = (hasOptE ? cleanCells[6] : cleanCells[5]) || "A";
+              const expRaw = (hasOptE ? cleanCells[7] : cleanCells[6]) || "";
+              const ansMap: Record<string, string> = { "1": "A", "2": "B", "3": "C", "4": "D", "5": "E" };
+              const ansClean = ansMap[ansRaw.trim()] || ansRaw.trim().replace(/[^A-Ea-e]/g, "").toUpperCase().slice(0, 1) || "A";
+              sheetTxt += qCounter + ". " + qText + "\nA. " + optA + "\nB. " + optB + "\nC. " + optC + "\nD. " + optD + (optE ? "\nE. " + optE : "") + "\nउत्तर: " + ansClean + (expRaw ? "\nविस्तृत व्याख्या:\n" + expRaw : "") + "\n\n";
+              qCounter++;
+            } else {
+              sheetTxt += cleanCells.join("\n") + "\n";
+            }
           }
         }
         return sheetTxt.trim();
@@ -544,17 +569,17 @@ Explanation:
 
       if (ext === "pdf" || file.type === "application/pdf") {
         const pdfjsLib = await loadScriptOnce(
-          "https://cloudflare.com",
+          ["https:/", "cloudflare.com", "ajax", "libs", "pdf.js", "3.11.174", "pdf.min.js"].join("/"),
           () => (window as any).pdfjsLib
         );
         pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cloudflare.com";
+          ["https:/", "cloudflare.com", "ajax", "libs", "pdf.js", "3.11.174", "pdf.worker.min.js"].join("/");
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         let pdfText = "";
 
         for (let p = 1; p <= pdf.numPages; p++) {
-          setExtractStatusMsg(`⏳ PDF पेज \({p}/\){pdf.numPages} पढ़ा जा रहा है...`);
+          setExtractStatusMsg("⏳ PDF पेज " + p + "/" + pdf.numPages + " पढ़ा जा रहा है...");
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
           const linesMap: Record<number, string[]> = {};
@@ -573,12 +598,12 @@ Explanation:
         }
 
         const Tesseract = await loadScriptOnce(
-          "https://jsdelivr.net",
+          ["https:/", "cdn.jsdelivr.net", "npm", "tesseract.js@5", "dist", "tesseract.min.js"].join("/"),
           () => (window as any).Tesseract
         );
         let scannedText = "";
         for (let p = 1; p <= pdf.numPages; p++) {
-          setExtractStatusMsg(`⏳ स्कैन PDF पेज \({p}/\){pdf.numPages} OCR हो रहा है...`);
+          setExtractStatusMsg("⏳ स्कैन PDF पेज " + p + "/" + pdf.numPages + " OCR हो रहा है...");
           const page = await pdf.getPage(p);
           const viewport = page.getViewport({ scale: 2.0 });
           const canvas = document.createElement("canvas");
@@ -593,12 +618,15 @@ Explanation:
       }
 
       const Tesseract = await loadScriptOnce(
-        "https://jsdelivr.net",
+        ["https:/", "cdn.jsdelivr.net", "npm", "tesseract.js@5", "dist", "tesseract.min.js"].join("/"),
         () => (window as any).Tesseract
       );
       const ocrRes = await Tesseract.recognize(file, "hin+eng");
       return String(ocrRes?.data?.text || "").trim();
     };
+
+  
+        
 
     try {
       for (const file of files) {
