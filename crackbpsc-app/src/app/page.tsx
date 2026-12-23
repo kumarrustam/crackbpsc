@@ -4206,40 +4206,46 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                   Your Selected Exams ({enrolledExams.length})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {enrolledExams.map((ex, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white flex items-center justify-between gap-2 transition"
-                    >
+                  
+                  {enrolledExams.map((item, idx) => {
+                    const examName = typeof item === "string" ? item : item.ex;
+                    return (
                       <div
-                        onClick={() => {
-                          setSelSubExam(ex);
-                          setSelSection("ALL");
-                          setBottomTab("TESTS");
-                        }}
-                        className="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1"
+                        key={idx}
+                        className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white flex items-center justify-between gap-2 transition"
                       >
-                        <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0">
-                          {ex[0] || "E"}
-                        </span>
-                        <span className="text-xs font-bold text-slate-800 truncate">{ex}</span>
+                        <div
+                          onClick={() => {
+                            setSelSubExam(examName);
+                            setSelSection("ALL");
+                            setBottomTab("TESTS");
+                          }}
+                          className="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1"
+                        >
+                          <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0">
+                            {examName[0] || "E"}
+                          </span>
+                          <span className="text-xs font-bold text-slate-800 truncate">{examName}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = enrolledExams.filter((_, i) => i !== idx);
+                            setEnrolledExams(updated);
+                            try {
+                              localStorage.setItem("cb_enrolled_exams_v1", JSON.stringify(updated));
+                            } catch {}
+                          }}
+                          title="Remove Exam"
+                          className="text-slate-400 hover:text-rose-600 font-black px-1.5 text-sm"
+                        >
+                          ⋮
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = enrolledExams.filter((item) => item !== ex);
-                          setEnrolledExams(updated);
-                          try {
-                            localStorage.setItem("cb_enrolled_exams_v1", JSON.stringify(updated));
-                          } catch {}
-                        }}
-                        title="Remove Exam"
-                        className="text-slate-400 hover:text-rose-600 font-black px-1.5 text-sm"
-                      >
-                        ⋮
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
+
+
                 </div>
                 <div className="mt-6 flex justify-center">
                   <button
