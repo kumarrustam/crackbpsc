@@ -3671,178 +3671,835 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           )}
           <div className="hidden">
           </div>
-          {menuOpen && (
-            <div className="fixed inset-0 z-50 bg-black/50 flex" onClick={() => setMenuOpen(false)}>
-              <div className="w-80 max-w-[88vw] bg-white text-slate-900 h-full flex flex-col justify-between shadow-2xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-                <div>
-                  <div className="p-3.5 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 bg-amber-400 text-slate-950 rounded text-[10px] font-black">⚡ CRACKBPSC PRO</span>
-                      <button type="button" onClick={() => setMenuOpen(false)} className="px-2 py-0.5 bg-white/15 rounded text-xs font-black">✕</button>
+          
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 flex transition-opacity"
+          onClick={() => setMenuOpen(false)}
+        >
+          <style>{`
+            @keyframes cbLogoWobble {
+              0%, 100% { transform: rotate(-7deg) scale(1); }
+              50% { transform: rotate(7deg) scale(1.07); }
+            }
+          `}</style>
+          <div
+            className="w-[278px] max-w-[85vw] bg-[#2B2D2F] text-[#E8EAED] h-full flex flex-col shadow-2xl select-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Header: Close X + White Square Box with Wiggling Blue 'C' + Clickable CRACKBPSC */}
+            <div className="px-4 py-3 flex items-center justify-between border-b border-white/10">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close Menu"
+                  className="text-white/90 hover:text-white text-lg leading-none p-1"
+                >
+                  ✕
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setBottomTab("HOME");
+                    setDrillStep(1);
+                    recordAppHistory("CRACKBPSC Home", "HOME", "HOME");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="flex items-center gap-2.5 group"
+                >
+                  <span className="w-7 h-7 rounded-md bg-white flex items-center justify-center shadow-sm shrink-0">
+                    <span
+                      style={{ animation: "cbLogoWobble 1.8s ease-in-out infinite" }}
+                      className="text-[#0EA5E9] font-black text-lg leading-none inline-block"
+                    >
+                      C
+                    </span>
+                  </span>
+                  <span className="text-white font-bold tracking-wide text-[17px] group-hover:text-sky-300 transition">
+                    CRACKBPSC
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Top Student Profile Strip */}
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setSelSection("SETTINGS_PROFILE");
+                recordAppHistory("Settings & Profile", "PROFILE", "PROFILE");
+              }}
+              className="w-full px-4 py-3 bg-[#222426] hover:bg-white/5 border-b border-white/10 flex items-center justify-between gap-2.5 text-left transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {(studentProfile as any)?.photoUrl ? (
+                  <img
+                    src={(studentProfile as any).photoUrl}
+                    alt="Profile"
+                    className="w-10 h-10 rounded-full object-cover border border-white/30 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#3B82F6] border border-white/25 flex items-center justify-center text-white font-bold text-base shrink-0">
+                    {((studentProfile?.name || user || "S").trim()[0] || "S").toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-white font-semibold text-[14px] truncate">
+                    {studentProfile?.name || user || "Student Guest"}
+                  </div>
+                  <div className="text-[11px] text-amber-300 font-medium truncate flex items-center gap-1 mt-0.5">
+                    <span>🎯</span>
+                    <span className="truncate">{selSubExam || "72वीं BPSC CCE"}</span>
+                  </div>
+                </div>
+              </div>
+              <span className="text-[#9AA0A6] text-sm font-semibold shrink-0">›</span>
+            </button>
+
+            {/* Scrollable Exact Menu List */}
+            <div className="flex-1 overflow-y-auto py-2 text-[13.5px] font-medium">
+              {/* Home */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("HOME");
+                  setDrillStep(1);
+                  recordAppHistory("Home", "HOME", "HOME");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`w-full px-4 py-2.5 flex items-center gap-3.5 transition ${
+                  bottomTab === "HOME"
+                    ? "bg-[#3A434D] text-white border-l-[3px] border-[#38BDF8]"
+                    : "text-[#E8EAED] hover:bg-white/5"
+                }`}
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 10.5L12 3l9 7.5" />
+                  <path d="M5 9.5V20h5v-6h4v6h5V9.5" />
+                </svg>
+                <span>Home</span>
+              </button>
+
+              {/* TESTS Section */}
+              <div className="px-4 pt-4 pb-1.5 text-[10.5px] font-semibold tracking-wider text-[#9AA0A6] uppercase">
+                TESTS
+              </div>
+
+              {/* Test Series */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("TESTS");
+                  setDrillStep(1);
+                  setSelSection("ALL");
+                  recordAppHistory("Test Series", "TESTS", "TESTS");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`w-full px-4 py-2.5 flex items-center gap-3.5 transition ${
+                  bottomTab === "TESTS" && selSection !== "PYQ"
+                    ? "bg-[#3A434D] text-white"
+                    : "text-[#E8EAED] hover:bg-white/5"
+                }`}
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="5" y="3" width="14" height="18" rx="2" />
+                  <path d="M9 8h6M9 12h6M9 16h4" />
+                </svg>
+                <span>Test Series</span>
+              </button>
+
+              {/* Previous Year Papers */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("TESTS");
+                  setSelSection("PYQ");
+                  recordAppHistory("Previous Year Papers", "PYQ", "PYQ");
+                  setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 120);
+                }}
+                className={`w-full px-4 py-2.5 flex items-center gap-3.5 transition ${
+                  selSection === "PYQ" ? "bg-[#3A434D] text-white" : "text-[#E8EAED] hover:bg-white/5"
+                }`}
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="13" y2="17" />
+                </svg>
+                <span>Previous Year Papers</span>
+              </button>
+
+              {/* Attempted Tests */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("TESTS");
+                  setSelSection("ATTEMPTED");
+                  recordAppHistory("Attempted Tests", "ATTEMPTED", "ATTEMPTED");
+                  setTimeout(() => {
+                    const el = Array.from(document.querySelectorAll("button")).find((b) =>
+                      /attempted|my attempts|history/i.test((b.textContent || "").trim())
+                    ) as HTMLElement | undefined;
+                    if (el) el.click();
+                    window.scrollTo({ top: 320, behavior: "smooth" });
+                  }, 140);
+                }}
+                className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12a9 9 0 1 1-6.2-8.56" />
+                  <polyline points="9 11.5 12 14.5 22 4.5" />
+                </svg>
+                <span>Attempted Tests</span>
+              </button>
+
+              {/* Pass + Auto-Decrementing Days Left Pill */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSelSection("SETTINGS_PASS");
+                  recordAppHistory("Pass & SuperPass", "PASS", "PASS");
+                }}
+                className={`w-full px-4 py-2.5 flex items-center justify-between transition ${
+                  bottomTab === "PASS" ? "bg-[#3A434D] text-white" : "text-[#E8EAED] hover:bg-white/5"
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9z" />
+                    <line x1="13" y1="7" x2="13" y2="17" strokeDasharray="2 2" />
+                  </svg>
+                  <span>Pass</span>
+                </div>
+                {(() => {
+                  const daysLeft = getPassDaysLeftCount();
+                  return daysLeft !== null ? (
+                    <span className="px-2 py-0.5 rounded bg-[#1E1F20] text-[#E8EAED] text-[10.5px] font-semibold">
+                      {daysLeft} Days Left
+                    </span>
+                  ) : null;
+                })()}
+              </button>
+
+
+              {/* MISCELLANEOUS Section */}
+              <div className="px-4 pt-4 pb-1.5 text-[10.5px] font-semibold tracking-wider text-[#9AA0A6] uppercase">
+                MISCELLANEOUS
+              </div>
+
+              {/* Exams */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSelSection("SETTINGS_EXAMS");
+                  recordAppHistory("Your Exams Settings", "EXAMS", "EXAMS");
+                }}
+                className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                <span>Exams</span>
+              </button>
+
+              {/* Saved Questions (Star Icon) */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("TESTS");
+                  setSelSection("SAVED");
+                  recordAppHistory("Saved Questions", "SAVED", "SAVED");
+                  setTimeout(() => {
+                    const el = Array.from(document.querySelectorAll("button")).find((b) =>
+                      /saved|bookmark|सेव/i.test((b.textContent || "").trim())
+                    ) as HTMLElement | undefined;
+                    if (el) el.click();
+                    window.scrollTo({ top: 320, behavior: "smooth" });
+                  }, 140);
+                }}
+                className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                <span>Saved Questions</span>
+              </button>
+
+              {/* Reported Questions */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("TESTS");
+                  setSelSection("REPORTED");
+                  recordAppHistory("Reported Questions", "REPORTED", "REPORTED");
+                  setTimeout(() => {
+                    const el = Array.from(document.querySelectorAll("button")).find((b) =>
+                      /reported|report|रिपोर्ट/i.test((b.textContent || "").trim())
+                    ) as HTMLElement | undefined;
+                    if (el) el.click();
+                    window.scrollTo({ top: 320, behavior: "smooth" });
+                  }, 140);
+                }}
+                className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span>Reported Questions</span>
+              </button>
+
+              {/* GK & Current Affairs */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBottomTab("CA");
+                  recordAppHistory("GK & Current Affairs", "CA", "CA");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`w-full px-4 py-2.5 flex items-center gap-3.5 transition ${
+                  bottomTab === "CA" ? "bg-[#3A434D] text-white" : "text-[#E8EAED] hover:bg-white/5"
+                }`}
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span>GK &amp; Current Affairs</span>
+              </button>
+
+              {/* History */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setHistoryOpen(true);
+                }}
+                className="w-full px-4 py-2.5 flex items-center justify-between text-[#E8EAED] hover:bg-white/5 transition"
+              >
+                <div className="flex items-center gap-3.5">
+                  <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                    <polyline points="12 7 12 12 15 14" />
+                  </svg>
+                  <span>History</span>
+                </div>
+                {visitHistory.length > 0 && (
+                  <span className="text-[10.5px] text-[#9AA0A6] font-semibold">
+                    {visitHistory.length}
+                  </span>
+                )}
+              </button>
+
+              {/* MORE Section */}
+              <div className="px-4 pt-4 pb-1.5 text-[10.5px] font-semibold tracking-wider text-[#9AA0A6] uppercase">
+                MORE
+              </div>
+
+              {/* Refer & Earn */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setReferModalOpen(true);
+                  recordAppHistory("Refer & Earn", "REFER", "REFER");
+                }}
+                className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
+              >
+                <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 12 20 22 4 22 4 12" />
+                  <rect x="2" y="7" width="20" height="5" />
+                  <line x1="12" y1="22" x2="12" y2="7" />
+                  <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                  <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                </svg>
+                <span>Refer &amp; Earn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(selSection === "SETTINGS_PROFILE" ||
+        selSection === "SETTINGS_EXAMS" ||
+        selSection === "SETTINGS_ACCOUNT" ||
+        selSection === "SETTINGS_PASS") && (
+        <div className="fixed inset-0 z-50 bg-[#F4F6F8] text-slate-800 overflow-y-auto">
+          <div className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSelSection("ALL")}
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-base"
+              >
+                ←
+              </button>
+              <span className="font-bold text-lg text-slate-900">Settings</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelSection("ALL")}
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+            >
+              Done ✕
+            </button>
+          </div>
+
+          <div className="max-w-3xl mx-auto px-3 sm:px-6 pt-5 pb-16">
+            <div className="flex items-center gap-6 border-b border-slate-200 text-sm font-semibold overflow-x-auto">
+              {[
+                { key: "SETTINGS_PROFILE", label: "Profile" },
+                { key: "SETTINGS_EXAMS", label: "Your Exams" },
+                { key: "SETTINGS_ACCOUNT", label: "Account" },
+                { key: "SETTINGS_PASS", label: "Pass" },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setSelSection(t.key)}
+                  className={`pb-2.5 border-b-2 whitespace-nowrap transition ${
+                    selSection === t.key
+                      ? "border-[#0EA5E9] text-[#0EA5E9] font-bold"
+                      : "border-transparent text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {selSection === "SETTINGS_PROFILE" && (
+              <div className="mt-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 sm:p-8">
+                <div className="flex justify-end mb-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextName = window.prompt("Full Name:", studentProfile?.name || user || "");
+                      if (nextName === null) return;
+                      const nextDob = window.prompt("Date of Birth (e.g. 15 Aug 1998):", (studentProfile as any)?.dob || "");
+                      const nextEdu = window.prompt("Education (e.g. Graduate / B.Ed / Post Graduate):", (studentProfile as any)?.education || "");
+                      const nextCat = window.prompt("Category (General / OBC / EWS / SC / ST):", (studentProfile as any)?.category || "General");
+                      const nextLoc = window.prompt("Location (District, State):", studentProfile?.district || "Patna, Bihar");
+                      const nextLang = window.prompt("Default Language (English / Hindi):", (studentProfile as any)?.language || "English");
+                      const updated: any = {
+                        ...(studentProfile || {}),
+                        loggedIn: true,
+                        name: nextName.trim() || studentProfile?.name || "Student",
+                        dob: nextDob !== null ? nextDob.trim() : (studentProfile as any)?.dob || "",
+                        education: nextEdu !== null ? nextEdu.trim() : (studentProfile as any)?.education || "",
+                        category: nextCat !== null ? nextCat.trim() : (studentProfile as any)?.category || "General",
+                        district: nextLoc !== null ? nextLoc.trim() : studentProfile?.district || "Patna, Bihar",
+                        language: nextLang !== null ? nextLang.trim() : (studentProfile as any)?.language || "English",
+                      };
+                      setStudentProfile(updated);
+                      try {
+                        localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
+                      } catch {}
+                    }}
+                    className="text-xs font-bold text-[#0EA5E9] hover:underline"
+                  >
+                    Edit
+                  </button>
+                </div>
+
+                <div className="space-y-5 max-w-md mx-auto text-xs sm:text-sm">
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Profile Picture :</span>
+                    <div className="flex items-center gap-3">
+                      {(studentProfile as any)?.photoUrl ? (
+                        <img
+                          src={(studentProfile as any).photoUrl}
+                          alt="Profile"
+                          className="w-12 h-12 rounded-full object-cover border border-slate-300"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-indigo-600 text-white font-black text-lg flex items-center justify-center">
+                          {((studentProfile?.name || user || "S").trim()[0] || "S").toUpperCase()}
+                        </div>
+                      )}
+                      <label className="text-xs font-bold text-[#0EA5E9] cursor-pointer hover:underline">
+                        Change
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              const updated: any = {
+                                ...(studentProfile || { name: user || "Student", loggedIn: true }),
+                                photoUrl: String(reader.result || ""),
+                              };
+                              setStudentProfile(updated);
+                              try {
+                                localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
+                              } catch {}
+                            };
+                            reader.readAsDataURL(f);
+                          }}
+                        />
+                      </label>
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-full bg-indigo-600 border-2 border-amber-400 flex items-center justify-center font-black text-base text-white">{user ? user.slice(0, 1).toUpperCase() : "S"}</div>
-                      <div>
-                        <div className="font-black text-sm">{user || "Student Guest"}</div>
-                        <div className="text-[10px] text-amber-300 font-bold">🎯 {selSubExam}</div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Full Name :</span>
+                    <span className="font-semibold text-slate-900">{studentProfile?.name || user || "Student Guest"}</span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Date of Birth :</span>
+                    <span className="font-medium text-[#0EA5E9]">
+                      {(studentProfile as any)?.dob || "Add Date Of Birth"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Education :</span>
+                    <span className="font-medium text-[#0EA5E9]">
+                      {(studentProfile as any)?.education || "Add Education"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Category :</span>
+                    <span className="font-semibold text-slate-800">{(studentProfile as any)?.category || "General"}</span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Location :</span>
+                    <span className="font-medium text-[#0EA5E9]">
+                      {studentProfile?.district || "Add Location"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="w-36 text-right text-slate-500 font-medium">Default Language :</span>
+                    <span className="font-semibold text-slate-800">{(studentProfile as any)?.language || "English"}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selSection === "SETTINGS_EXAMS" && (
+              <div className="mt-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
+                <div className="text-xs font-bold text-slate-500 mb-3">
+                  Your Selected Exams ({enrolledExams.length})
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {enrolledExams.map((ex, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white flex items-center justify-between gap-2 transition"
+                    >
+                      <div
+                        onClick={() => {
+                          setSelSubExam(ex);
+                          setSelSection("ALL");
+                          setBottomTab("TESTS");
+                        }}
+                        className="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1"
+                      >
+                        <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0">
+                          {ex[0] || "E"}
+                        </span>
+                        <span className="text-xs font-bold text-slate-800 truncate">{ex}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = enrolledExams.filter((item) => item !== ex);
+                          setEnrolledExams(updated);
+                          try {
+                            localStorage.setItem("cb_enrolled_exams_v1", JSON.stringify(updated));
+                          } catch {}
+                        }}
+                        title="Remove Exam"
+                        className="text-slate-400 hover:text-rose-600 font-black px-1.5 text-sm"
+                      >
+                        ⋮
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelSection("ALL");
+                      setMyExamsOpen(true);
+                    }}
+                    className="px-6 py-2.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold shadow-sm"
+                  >
+                    Add More Exams
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {selSection === "SETTINGS_ACCOUNT" && (
+              <div className="mt-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 sm:p-8 space-y-5 text-xs sm:text-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
+                  <span className="w-40 text-slate-500 font-medium">Email :</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-slate-900">
+                      {(studentProfile as any)?.email || (studentProfile as any)?.gmail || "Not Added"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const em = window.prompt("Enter your Gmail / Email:", (studentProfile as any)?.email || "");
+                        if (em && em.trim()) {
+                          const updated: any = { ...(studentProfile || { name: user || "Student", loggedIn: true }), email: em.trim() };
+                          setStudentProfile(updated);
+                          try { localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated)); } catch {}
+                        }
+                      }}
+                      className="text-xs font-bold text-[#0EA5E9] hover:underline"
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
+                  <span className="w-40 text-slate-500 font-medium">Mobile number :</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-slate-900">
+                      {(studentProfile as any)?.phone || (studentProfile as any)?.mobile || "Not Added"}
+                    </span>
+                    {(studentProfile as any)?.phone && (
+                      <span className="text-[11px] font-bold text-emerald-600">✓ Verified</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ph = window.prompt("Enter Mobile Number:", (studentProfile as any)?.phone || "");
+                        if (ph && ph.trim()) {
+                          const updated: any = { ...(studentProfile || { name: user || "Student", loggedIn: true }), phone: ph.trim() };
+                          setStudentProfile(updated);
+                          try { localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated)); } catch {}
+                        }
+                      }}
+                      className="text-xs font-bold text-[#0EA5E9] hover:underline"
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
+                  <span className="w-40 text-slate-500 font-medium">Username :</span>
+                  <span className="font-semibold text-slate-900">
+                    {(studentProfile?.name || user || "student").toLowerCase().replace(/\s+/g, "")}
+                  </span>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelSection("ALL");
+                      setAuthModalOpen(true);
+                    }}
+                    className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+                  >
+                    Switch Account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        const updated = { ...(studentProfile || {}), loggedIn: false };
+                        localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
+                      } catch {}
+                      setStudentProfile(null);
+                      setSelSection("ALL");
+                      setAuthModalOpen(true);
+                    }}
+                    className="px-4 py-2 rounded-lg bg-[#EF4444] hover:bg-rose-600 text-white text-xs font-bold"
+                  >
+                    Logout Account
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {selSection === "SETTINGS_PASS" && (
+              <div className="mt-5 space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-4 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-black">
+                      🎟️
+                    </span>
+                    <div>
+                      <div className="text-sm font-black text-slate-900">
+                        {(() => {
+                          const d = getPassDaysLeftCount();
+                          return d !== null ? `${d} Days Left` : "No Active Pass";
+                        })()}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-medium">
+                        {getPassDaysLeftCount() !== null
+                          ? "from your CRACKBPSC SuperPass (Auto-updates daily)"
+                          : "Unlock all BPSC, TRE 4.0, SSC & Railway Mock Tests"}
                       </div>
                     </div>
                   </div>
-                  <div className="p-2.5 space-y-1.5 text-xs font-bold">
-                    <div className="bg-indigo-50/80 border-2 border-indigo-200 rounded-xl overflow-hidden">
-                      <button type="button" onClick={() => setShowGoalPicker(!showGoalPicker)} className="w-full p-2.5 flex items-center justify-between text-left bg-indigo-600 text-white">
-                        <div>              
-                        <div className="text-[9px] text-indigo-200 uppercase">🎯 आपकी परीक्षा (MY EXAMS)</div>                      
-                          <div className="font-black text-xs">{goalRegion === "CENTRAL" ? "All-India" : selectedState} ➔ {selSubExam}</div>
-                        </div>
-                        <span className="text-xs font-black">{showGoalPicker ? "▲" : "▼"}</span>
-                      </button>
-                      {showGoalPicker && (
-                        <div className="p-2 space-y-2 bg-white">
-                          <div className="grid grid-cols-2 gap-1">
-                            <button type="button" onClick={() => setGoalRegion("STATE")} className={"py-1.5 px-2 rounded-lg font-black text-[10px] border " + (goalRegion === "STATE" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700")}>📍 State-Wise</button>
-                            
-{!["UPSC CSE (IAS/IPS)", "CDS / NDA / CAPF", "CTET (Paper 1 & 2)", "UGC NET / JRF", "KVS / NVS / DSSSB"].every((ce) => hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === ce.trim().toLowerCase())) && (
-  <button type="button" onClick={() => setGoalRegion("CENTRAL")} className={"py-1.5 px-2 rounded-lg font-black text-[10px] border " + (goalRegion === "CENTRAL" ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700")}>🇮🇳 Central / India</button>
-)}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelSection("ALL");
+                      setBottomTab("PASS");
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold"
+                  >
+                    {getPassDaysLeftCount() !== null ? "Extend Pass" : "Buy SuperPass"}
+                  </button>
+                </div>
 
-                          </div>
-                          {goalRegion === "STATE" ? (
-                            <div className="space-y-1.5">
-                              <div className="flex flex-wrap gap-1">
-                                
-{["Bihar", "Uttar Pradesh", "Jharkhand", "Madhya Pradesh", "Rajasthan", "Delhi"].filter((st) => st === "Bihar" || !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase().includes(st.toLowerCase()))).map((st) => (
-                                  <button key={st} type="button" onClick={() => setSelectedState(st)} className={"px-2 py-0.5 rounded-full text-[10px] font-black border " + (selectedState === st ? "bg-amber-400 text-slate-950 border-amber-500" : "bg-slate-100 text-slate-700")}>{st}</button>
-                                ))}
-                              </div>
-                              <div className="max-h-52 overflow-y-auto space-y-1 pr-0.5">
-                                {(() => {
-                                  const biharMaster = [
-                                    { cat: "BPSC", ex: "72वीं BPSC CCE" },
-                                    { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 1–5 PRT)" },
-                                    { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 6–8)" },
-                                    { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 9–10 TGT)" },
-                                    { cat: "BPSC", ex: "BPSC TRE 4.0 (Class 11–12 PGT)" },
-                                    { cat: "BPSC", ex: "BPSC Head Teacher (प्रधान शिक्षक)" },
-                                    { cat: "BPSC", ex: "BPSC Headmaster (प्रधानाध्यापक)" },
-                                    { cat: "BPSC", ex: "BPSC CDPO" },
-                                    { cat: "BPSC", ex: "BPSC AE / Polytechnic Lecturer" },
-                                    { cat: "BPSC", ex: "BPSC Auditor / Project Manager" },
-                                    { cat: "BSSC", ex: "BSSC CGL-4 (सचिवालय सहायक)" },
-                                    { cat: "BSSC", ex: "BSSC Inter Level (10+2)" },
-                                    { cat: "Bihar Police", ex: "Bihar Police SI (दरोगा)" },
-                                    { cat: "Bihar Police", ex: "Bihar Police Constable (सिपाही)" },
-                                    { cat: "Bihar Police", ex: "Bihar Excise SI / Prohibition" },
-                                    { cat: "Bihar Teaching", ex: "Bihar STET (Paper 1 & 2)" },
-                                    { cat: "Bihar Teaching", ex: "BTET / Bihar D.El.Ed" },
-                                    { cat: "Bihar Court & Others", ex: "Patna High Court Assistant" },
-                                    { cat: "Bihar Court & Others", ex: "Bihar Civil Court Clerk / Peon" },
-                                    { cat: "Bihar Court & Others", ex: "Bihar Vidhan Sabha / Parishad" },
-                                    { cat: "Bihar Court & Others", ex: "Beltron DEO / Stenographer" },
-                                    { cat: "Bihar Court & Others", ex: "Bihar Amin / LRC Revenue" }
-                                  ];
-                                  const existingBihar = Object.entries(examTree).filter(([c]) => /bpsc|tre|bihar|bssc|police|daroga|stet/i.test(c)).flatMap(([c, list]: any) => list.map((ex: string) => ({ cat: c, ex })));
-                                  const mergedBihar = [...existingBihar];
-                                  biharMaster.forEach((bm) => { if (!mergedBihar.some((x) => x.ex.toLowerCase() === bm.ex.toLowerCase())) mergedBihar.push(bm); });
-                                  const listToShow = selectedState === "Bihar"
-                                    ? mergedBihar
-                                    : selectedState === "Uttar Pradesh"
-                                    ? [{ cat: "UPPSC & UP Exams", ex: "UPPSC PCS" }, { cat: "UPPSC & UP Exams", ex: "UP RO/ARO" }, { cat: "UPPSC & UP Exams", ex: "UP Police Constable & SI" }, { cat: "UPPSC & UP Exams", ex: "UPSSSC PET" }, { cat: "UPPSC & UP Exams", ex: "UPTET / Super TET" }]
-                                    : selectedState === "Jharkhand"
-                                    ? [{ cat: "JPSC & JSSC", ex: "JPSC Civil Services" }, { cat: "JPSC & JSSC", ex: "JSSC CGL" }, { cat: "JPSC & JSSC", ex: "Jharkhand Police & TET" }]
-                                    : [{ cat: selectedState + " PSC", ex: selectedState + " State PSC" }, { cat: selectedState + " Exams", ex: selectedState + " Police & SI" }, { cat: selectedState + " Exams", ex: selectedState + " TET / Teacher" }];                                  
-return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => (
-                                    <button key={idx} type="button" onClick={() => {
-                                      if (examTree[item.cat]) { setSelCat(item.cat); }
-                                      setSelSubExam(item.ex);
-                                      setDrillStep(3);
-                                      setMenuOpen(false);
-                                    }} className={"w-full p-1.5 rounded-lg border text-left flex items-center justify-between " + (selSubExam === item.ex ? "bg-emerald-50 border-emerald-400 text-emerald-950" : "bg-slate-50 hover:bg-indigo-50 border-slate-200")}>
-                                      <div>
-                                        <div className="font-black text-[11px]">{item.ex}</div>
-                                        <div className="text-[9px] text-slate-500">{item.cat}</div>
-                                      </div>
-                                      <span className="font-black text-[11px] text-indigo-600">{selSubExam === item.ex ? "✓" : "➔"}</span>
-                                    </button>
-                                  ));
-                                })()}
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="max-h-52 overflow-y-auto space-y-1 pr-0.5">
-                              {[
-                                ...Object.entries(examTree).filter(([c]) => !/bpsc|tre|bihar|bssc/i.test(c)).flatMap(([c, list]: any) => list.map((ex: string) => ({ cat: c, ex }))),
-                                { cat: "UPSC & Civil Services", ex: "UPSC CSE (IAS/IPS)" },
-                                { cat: "UPSC & Civil Services", ex: "CDS / NDA / CAPF" },
-                                { cat: "Central Teaching", ex: "CTET (Paper 1 & 2)" },
-                                { cat: "Central Teaching", ex: "UGC NET / JRF" },  
-                                { cat: "Central Teaching", ex: "KVS / NVS / DSSSB" }
-                      
-].filter((item: any) => !hiddenCatalogExams.some((h: string) => h.trim().toLowerCase() === item.ex.trim().toLowerCase())).map((item: any, idx: number) => (
-                                <button key={idx} type="button" onClick={() => {
-                                  if (examTree[item.cat]) { setSelCat(item.cat); }
-                                  setSelSubExam(item.ex);
-                                  setDrillStep(3);
-                                  setMenuOpen(false);
-                                }} className={"w-full p-1.5 rounded-lg border text-left flex items-center justify-between " + (selSubExam === item.ex ? "bg-emerald-50 border-emerald-400 text-emerald-950" : "bg-slate-50 hover:bg-indigo-50 border-slate-200")}>
-                                  <div>
-                                    <div className="font-black text-[11px]">{item.ex}</div>
-                                    <div className="text-[9px] text-slate-500">{item.cat}</div>
-                                  </div>
-                                  <span className="font-black text-[11px] text-indigo-600">{selSubExam === item.ex ? "✓" : "➔"}</span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <button type="button" onClick={() => { setMenuOpen(false); setDrillStep(3); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2.5">🏠 होम डैशबोर्ड (Home)</button>
-                    <button type="button" onClick={() => { setMenuOpen(false); setSelSection("Practice Test"); setDrillStep(3); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center justify-between"><span>📝 मॉक टेस्ट सीरीज़ (Test Series)</span><span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[9px]">Active</span></button>
-                    <button type="button" onClick={() => { setMenuOpen(false); setSelSection("PYQs"); setDrillStep(3); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center justify-between"><span>📜 पिछले वर्ष के प्रश्न (PYQs)</span><span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[9px]">Active</span></button>
-                    <button type="button" onClick={() => { setMenuOpen(false); setSelSection("Current Affairs"); setDrillStep(3); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2.5"><span>📰 Daily Current Affairs</span></button>
-                    <button type="button" onClick={() => { setMenuOpen(false); setNotifOpen(true); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2.5"><span>🔔 सूचना व अपडेट्स (Alerts)</span></button>
+                <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                  <div className="text-center font-black text-base text-slate-900">
+                    Get All Exams With <span className="text-[#0EA5E9]">CRACKBPSC SuperPass</span>
                   </div>
-                </div>               
-<div className="p-3 border-t bg-white text-[11px]">
-  {studentProfile?.loggedIn ? (
-    <div className="flex items-center justify-between gap-2">
-      <button
-        type="button"
-        onClick={() => { setMenuOpen(false); setAuthModalOpen(true); }}
-        className="text-left font-bold text-slate-800 truncate"
-      >
-        👤 {studentProfile.name}{studentProfile.district ? ` (${studentProfile.district})` : ""}
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          try {
-            const updated = { ...studentProfile, loggedIn: false };
-            localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
-          } catch {}
-          setStudentProfile(null);
-          setMenuOpen(false);
-          setAuthModalOpen(true);
-        }}
-        className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 font-bold shrink-0"
-      >
-        Logout
-      </button>
-    </div>
-  ) : (
-    <button
-      type="button"
-      onClick={() => { setMenuOpen(false); setAuthModalOpen(true); }}
-      className="w-full py-2 rounded-xl bg-slate-900 text-white font-bold text-xs text-center"
-    >
-      👤 Login
-    </button>
-  )}
-</div>
-           </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 font-medium pt-2">
+                    <div>✅ 15,000+ Mock Tests with Re-attempt mode</div>
+                    <div>✅ 5000+ Previous Year Papers (PYQs)</div>
+                    <div>✅ All-Bihar Live Rankers Test Series</div>
+                    <div>✅ Bilingual Study Notes &amp; PDFs(Coming Soon)</div>
+                    <div>✅ Unlimited Topic &amp; Chapter Practice</div>
+                    <div>✅ Unlimited Live Mini &amp; Mega Mocks</div>
+                  </div>
+                  <div className="pt-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelSection("ALL");
+                        setBottomTab("PASS");
+                      }}
+                      className="w-full py-3 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-sm shadow-sm"
+                    >
+                      View Special Pass Offers &amp; Plans →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {historyOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3" onClick={() => setHistoryOpen(false)}>
+          <div className="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl text-slate-900 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b pb-2">
+              <div className="flex items-center gap-2 font-black text-sm text-slate-800">
+                <span>🕒</span>
+                <span>Activity History (आज की गतिविधि)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {visitHistory.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisitHistory([]);
+                      try { localStorage.removeItem("cb_user_visit_history_v1"); } catch {}
+                    }}
+                    className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold hover:bg-rose-100"
+                  >
+                    Clear
+                  </button>
+                )}
+                <button type="button" onClick={() => setHistoryOpen(false)} className="w-7 h-7 rounded-full bg-slate-100 font-black text-xs">✕</button>
+              </div>
             </div>
-          )}
+            <div className="max-h-80 overflow-y-auto space-y-2">
+              {visitHistory.length === 0 ? (
+                <div className="text-center py-8 text-xs text-slate-500 font-semibold">
+                  अभी तक कोई गतिविधि रिकॉर्ड नहीं हुई है। ऐप में किसी भी टेस्ट या सेक्शन पर क्लिक करें, वह यहाँ अपने आप दिखेगा!
+                </div>
+              ) : (
+                visitHistory.map((item, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => {
+                      setHistoryOpen(false);
+                      if (item.actionType === "PASS") setBottomTab("PASS");
+                      else if (item.actionType === "CA") setBottomTab("CA");
+                      else if (item.actionType === "HOME") setBottomTab("HOME");
+                      else setBottomTab("TESTS");
+                    }}
+                    className="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 cursor-pointer flex items-center justify-between gap-2 transition"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-extrabold text-slate-800 truncate">{item.title}</div>
+                      <div className="text-[10px] text-slate-500 font-semibold mt-0.5">{item.date} • {item.time}</div>
+                    </div>
+                    <span className="text-[10px] font-black text-indigo-600 shrink-0">खोलें →</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {referModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3" onClick={() => setReferModalOpen(false)}>
+          <div className="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl text-slate-900 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b pb-2">
+              <div className="font-black text-sm text-slate-800">🎁 Refer &amp; Earn</div>
+              <button type="button" onClick={() => setReferModalOpen(false)} className="w-7 h-7 rounded-full bg-slate-100 font-black text-xs">✕</button>
+            </div>
+            <p className="text-xs text-slate-600 font-medium leading-relaxed">
+              अपने सहपाठियों और दोस्तों के साथ <b>CRACKBPSC</b> ऐप शेयर करें। आपके लिंक से जुड़ने पर आपको और आपके मित्र को <b>SuperPass</b> पर विशेष बोनस व फ्री मॉक टेस्ट अनलॉक मिलेगा!
+            </p>
+            <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between gap-2">
+              <span className="text-xs font-mono font-bold text-slate-800 truncate">
+                {typeof window !== "undefined" ? `${window.location.origin}/?ref=${encodeURIComponent(studentProfile?.name || "CRACKBPSC")}` : "https://crackbpsc.com"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl = `${window.location.origin}/?ref=${encodeURIComponent(studentProfile?.name || "CRACKBPSC")}`;
+                  if (navigator.share) {
+                    navigator.share({ title: "CRACKBPSC Mock Tests", text: "BPSC, TRE 4.0, SSC और Railway के लाइव मॉक टेस्ट के लिए CRACKBPSC जॉइन करें!", url: shareUrl }).catch(() => {});
+                  } else {
+                    navigator.clipboard?.writeText(shareUrl);
+                    alert("रेफ़रल लिंक कॉपी हो गया है! अब WhatsApp या Telegram पर शेयर करें।");
+                  }
+                }}
+                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shrink-0"
+              >
+                Share Link
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
           
           <div className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 shadow-2xl">
             <div className="max-w-3xl mx-auto grid grid-cols-5">
