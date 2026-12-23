@@ -3469,20 +3469,26 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
         <div className="flex-1 min-w-0 max-w-xl">
           <SearchBar />
         </div>
-
+        
         <button
           type="button"
-          onClick={() => setNotifOpen(!notifOpen)}
+          onClick={() => {
+            const nextState = !notifOpen;
+            setNotifOpen(nextState);
+            if (nextState) markAllNotifsAsRead(notifs);
+          }}
           aria-label="Notifications"
           className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-300 shrink-0"
         >
           <span className="text-xs sm:text-sm">🔔</span>
-          {Array.isArray(notifs) && notifs.length > 0 && (
+          {unreadNotifCount > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">
-              {notifs.length}
+              {unreadNotifCount}
             </span>
           )}
         </button>
+
+
       </div>
 
 
