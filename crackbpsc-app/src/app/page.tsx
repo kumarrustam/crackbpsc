@@ -3548,7 +3548,7 @@ return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => 
     ))}
   </div>
 )}
-      </div>
+      
       </div>
       {notifOpen && (
         <div className="fixed top-12 right-3 bg-white border shadow-xl rounded-xl p-3 w-64 z-50 text-xs space-y-2">
