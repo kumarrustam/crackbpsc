@@ -3831,14 +3831,27 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
 
               {/* Previous Year Papers */}
               <button
-                type="button"
+                type="button"              
                 onClick={() => {
                   setMenuOpen(false);
                   setBottomTab("TESTS");
-                  setSelSection("PYQ");
+                  setDrillStep(2);
+                  setSelSection("Previous Year Papers");
                   recordAppHistory("Previous Year Papers", "PYQ", "PYQ");
-                  setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 120);
+                  setTimeout(() => {
+                    try {
+                      const pyqPill = Array.from(document.querySelectorAll("button")).find((b) =>
+                        /previous year papers/i.test((b.textContent || "").trim()) &&
+                        !(b.textContent || "").includes("History")
+                      ) as HTMLElement | undefined;
+                      if (pyqPill) {
+                        pyqPill.click();
+                        pyqPill.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }
+                    } catch {}
+                  }, 150);
                 }}
+
                 className={`w-full px-4 py-2.5 flex items-center gap-3.5 transition ${
                   selSection === "PYQ" ? "bg-[#3A434D] text-white" : "text-[#E8EAED] hover:bg-white/5"
                 }`}
@@ -3854,20 +3867,31 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
 
               {/* Attempted Tests */}
               <button
-                type="button"
+                type="button"                
                 onClick={() => {
                   setMenuOpen(false);
                   setBottomTab("TESTS");
-                  setSelSection("ATTEMPTED");
-                  recordAppHistory("Attempted Tests", "ATTEMPTED", "ATTEMPTED");
+                  setDrillStep(2);
+                  recordAppHistory("Attempted Tests & Quizzes", "ATTEMPTED", "ATTEMPTED");
                   setTimeout(() => {
-                    const el = Array.from(document.querySelectorAll("button")).find((b) =>
-                      /attempted|my attempts|history/i.test((b.textContent || "").trim())
-                    ) as HTMLElement | undefined;
-                    if (el) el.click();
-                    window.scrollTo({ top: 320, behavior: "smooth" });
-                  }, 140);
+                    try {
+                      const attemptedBadge = Array.from(document.querySelectorAll("button, span, div")).find((el) => {
+                        const txt = (el.textContent || "").trim();
+                        return /^\d+\s*Attempted$/i.test(txt) || /^Attempted\s*\(\d+\)$/i.test(txt);
+                      }) as HTMLElement | undefined;
+                      if (attemptedBadge) {
+                        attemptedBadge.click();
+                        return;
+                      }
+                      const fallbackBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+                        /attempted/i.test((b.textContent || "").trim()) &&
+                        !(b.textContent || "").includes("History")
+                      ) as HTMLElement | undefined;
+                      if (fallbackBtn) fallbackBtn.click();
+                    } catch {}
+                  }, 160);
                 }}
+
                 className="w-full px-4 py-2.5 flex items-center gap-3.5 text-[#E8EAED] hover:bg-white/5 transition"
               >
                 <svg className="w-[18px] h-[18px] shrink-0 text-[#BDC1C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
