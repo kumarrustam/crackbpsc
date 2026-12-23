@@ -3886,36 +3886,53 @@ return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => 
                 </button>
               </div>
             </div>
-          )}
-
+          )}          
           <div className="max-h-60 overflow-y-auto space-y-1.5">
-            {notifs.map((n, i) => (
-              <div key={i} className="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200/80 text-[11px] font-semibold text-slate-800 flex items-start justify-between gap-2">
-                <span className="leading-snug">{n}</span>
-                {portalMode !== "PUBLIC" && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const updated = notifs.filter((_, idx) => idx !== i);
-                      setNotifs(updated);
-                      try {
-                        localStorage.setItem("cb_global_notifs_v2", JSON.stringify(updated));
-                      } catch {}
-                      await pushGlobalData("global_notifs_v2", updated);
-                    }}
-                    className="text-rose-500 hover:text-rose-700 text-[10px] font-black shrink-0"
-                    title="हटाएं"
-                  >
-                    🗑️
-                  </button>
-                )}
-              </div>
-            ))}
+            {notifs.map((n, i) => {
+              const low = n.toLowerCase();
+              const actionBadge =
+                low.includes("pass") || low.includes("superpass") || low.includes("ऑफर") || low.includes("₹") || low.includes("99")
+                  ? "👑 SuperPass ऑफर खोलें →"
+                  : low.includes("live") || low.includes("लाइव") || low.includes("mini") || low.includes("मिनी")
+                  ? "⚡ लाइव टेस्ट पर जाएं →"
+                  : "🎯 सीधे संबंधित टेस्ट शुरू करें →";
+              return (
+                <div
+                  key={i}
+                  onClick={() => handleNotificationClick(n)}
+                  role="button"
+                  tabIndex={0}
+                  className="p-2.5 bg-slate-50 hover:bg-indigo-50/80 active:scale-[0.99] cursor-pointer rounded-xl border border-slate-200/80 hover:border-indigo-300 text-[11px] font-semibold text-slate-800 flex items-start justify-between gap-2 transition"
+                >
+                  <div className="flex-1 min-w-0">
+                    <span className="leading-snug block">{n}</span>
+                    <span className="text-[10px] font-extrabold text-indigo-600 mt-1 inline-flex items-center gap-0.5">
+                      {actionBadge}
+                    </span>
+                  </div>
+                  {portalMode !== "PUBLIC" && (
+                    <button
+                      type="button"
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        const updated = notifs.filter((_, idx) => idx !== i);
+                        setNotifs(updated);
+                        try {
+                          localStorage.setItem("cb_global_notifs_v2", JSON.stringify(updated));
+                        } catch {}
+                        await pushGlobalData("global_notifs_v2", updated);
+                      }}
+                      className="text-rose-500 hover:text-rose-700 text-[10px] font-black shrink-0 p-1"
+                      title="हटाएं"
+                    >
+                      🗑️
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        </div>
       )}
-
-
       
 <StudentAuthGate externalOpen={authModalOpen} onCloseExternal={() => setAuthModalOpen(false)} onProfileChange={setStudentProfile} />
 
