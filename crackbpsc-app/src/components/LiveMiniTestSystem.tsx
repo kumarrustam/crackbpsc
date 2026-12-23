@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import GeminiBulkStudio from "../app/GeminiBulkStudio";
+import { pushGlobalData, pullGlobalData, subscribeGlobalData } from "../app/cloudSync";
 export interface LiveCustomQuestion {
   id: string;
   question: string;
@@ -107,37 +108,47 @@ export function SuggestedLiveTestSection({
     return () => clearInterval(iv);
   }, []);
 
+  
   useEffect(() => {
+    const applyMiniCfg = (val: any) => {
+      if (!val || typeof val !== "object") return;
+      if (typeof val.enabled === "boolean" && Array.isArray(val.tests)) {
+        setConfig(val);
+        try {
+          localStorage.setItem("cb_live_minitests_v3", JSON.stringify(val));
+        } catch {}
+      }
+    };
+
     try {
       const savedReg = localStorage.getItem("cb_live_reg_v1");
       if (savedReg) setRegisteredIds(JSON.parse(savedReg));
       const localCfg = localStorage.getItem("cb_live_minitests_v3");
-      if (localCfg) {
-        const parsed = JSON.parse(localCfg);
-        if (typeof parsed.enabled === "boolean" && Array.isArray(parsed.tests)) {
-          setConfig(parsed);
-        }
-      }
+      if (localCfg) applyMiniCfg(JSON.parse(localCfg));
     } catch {}
 
-    if (sbUrl && sbKey) {
-      fetch(`${sbUrl}/rest/v1/app_settings?key=eq.live_mini_tests&select=value`, {
-        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+    pullGlobalData("live_mini_tests_v3", DEFAULT_LIVE_CONFIG)
+      .then((remote: any) => {
+        if (remote) applyMiniCfg(remote);
       })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((rows) => {
-          if (Array.isArray(rows) && rows[0]?.value) {
-            const val = rows[0].value;
-            if (typeof val.enabled === "boolean" && Array.isArray(val.tests)) {
-              setConfig(val);
-              try {
-                localStorage.setItem("cb_live_minitests_v3", JSON.stringify(val));
-              } catch {}
-            }
-          }
+      .catch(() => {});
+
+    const unsub = subscribeGlobalData("live_mini_tests_v3", DEFAULT_LIVE_CONFIG, (remote: any) => {
+      if (remote) applyMiniCfg(remote);
+    });
+
+    const pollIv = setInterval(() => {
+      pullGlobalData("live_mini_tests_v3", DEFAULT_LIVE_CONFIG)
+        .then((remote: any) => {
+          if (remote) applyMiniCfg(remote);
         })
         .catch(() => {});
-    }
+    }, 3000);
+
+    return () => {
+      clearInterval(pollIv);
+      if (typeof unsub === "function") unsub();
+    };
   }, [sbUrl, sbKey]);
 
   // Strict check: Matches ALL mode OR exact match inside selectedExams array (1, 2, or multiple exams)
@@ -367,6 +378,7 @@ export function AdminLiveMiniTestEditor({
     setNegativeMarks(defaultNeg);
   }, [activeExam, defaultPos, defaultNeg, editingId]);
 
+  
   useEffect(() => {
     try {
       const localCfg = localStorage.getItem("cb_live_minitests_v3");
@@ -378,18 +390,16 @@ export function AdminLiveMiniTestEditor({
       }
     } catch {}
 
-    if (sbUrl && sbKey) {
-      fetch(`${sbUrl}/rest/v1/app_settings?key=eq.live_mini_tests&select=value`, {
-        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+    pullGlobalData("live_mini_tests_v3", DEFAULT_LIVE_CONFIG)
+      .then((remote: any) => {
+        if (remote && typeof remote.enabled === "boolean" && Array.isArray(remote.tests)) {
+          setConfig(remote);
+          try {
+            localStorage.setItem("cb_live_minitests_v3", JSON.stringify(remote));
+          } catch {}
+        }
       })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((rows) => {
-          if (Array.isArray(rows) && rows[0]?.value) {
-            setConfig(rows[0].value);
-          }
-        })
-        .catch(() => {});
-    }
+      .catch(() => {});
   }, [sbUrl, sbKey]);
 
   const persistConfig = async (nextCfg: LiveMiniTestConfig, successText: string) => {
@@ -397,6 +407,10 @@ export function AdminLiveMiniTestEditor({
     setConfig(nextCfg);
     try {
       localStorage.setItem("cb_live_minitests_v3", JSON.stringify(nextCfg));
+    } catch {}
+
+    try {
+      await pushGlobalData("live_mini_tests_v3", nextCfg);
     } catch {}
 
     if (sbUrl && sbKey) {
@@ -416,6 +430,8 @@ export function AdminLiveMiniTestEditor({
     setMsg(successText);
     setSaving(false);
   };
+
+
 
   const handleToggleMaster = () => {
     const nextEnabled = !config.enabled;
