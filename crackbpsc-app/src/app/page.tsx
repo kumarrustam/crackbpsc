@@ -277,8 +277,116 @@ const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TE
   const [loginOpen, setLoginOpen] = useState(false);
   const [contact, setContact] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifs, setNotifs] = useState(["🎉 71st BPSC नया मॉक टेस्ट लाइव है!"]);
+  
+  const DEFAULT_LIVE_NOTIFS = [
+    "🔥 72वीं BPSC CCE एवं TRE 4.0 का नया फुल-लेंथ एवं मिनी लाइव मॉक टेस्ट लाइव है!",
+    "⚡ सभी विषयों के द्विभाषी (हिंदी + English) प्रैक्टिस सेट और PDF नोट्स अपडेट हो गए हैं।",
+  ];
+  const [notifs, setNotifs] = useState<string[]>(DEFAULT_LIVE_NOTIFS);
   const [newNotif, setNewNotif] = useState("");
+  const [pushPerm, setPushPerm] = useState<string>("default");
+
+  const triggerDeviceSystemNotification = async (titleText: string, bodyText: string) => {
+    try {
+      if (typeof window === "undefined" || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      const options: NotificationOptions = {
+        body: bodyText,
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: "crackbpsc-live-alert",
+        renotify: true,
+      } as any;
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(titleText, options);
+          return;
+        }
+      }
+      new Notification(titleText, options);
+    } catch {}
+  };
+
+  const requestPhonePushPermission = async () => {
+    try {
+      if (typeof window === "undefined" || !("Notification" in window)) {
+        alert("इस ब्राउज़र में सिस्टम नोटिफिकेशन समर्थित नहीं है। कृपया Chrome या इंस्टॉल किए गए ऐप से खोलें।");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      setPushPerm(perm);
+      if (perm === "granted") {
+        await triggerDeviceSystemNotification(
+          "CRACKBPSC लाइव अलर्ट चालू ✅",
+          "अब हर नया मॉक टेस्ट, लाइव क्विज़ और परीक्षा नोटिस सीधे आपके फ़ोन पर आएगा!"
+        );
+      } else if (perm === "denied") {
+        alert("⚠️ फ़ोन की सेटिंग में ब्राउज़र के लिए Notifications ब्लॉक हैं। कृपया Site Settings -> Notifications से Allow करें।");
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("Notification" in window) {
+      setPushPerm(Notification.permission);
+      if (Notification.permission === "default") {
+        const askTimer = setTimeout(() => {
+          Notification.requestPermission().then((p) => setPushPerm(p)).catch(() => {});
+        }, 4000);
+        return () => clearTimeout(askTimer);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleIncomingNotifs = (incoming: any) => {
+      if (!Array.isArray(incoming) || incoming.length === 0) return;
+      const cleaned = incoming
+        .map((x) => String(x || "").trim())
+        .filter((x) => x && !x.includes("71st BPSC"));
+      if (cleaned.length === 0) return;
+      setNotifs(cleaned);
+      try {
+        const latestMsg = cleaned[0];
+        const prevSeen = localStorage.getItem("cb_last_seen_notif_v2") || "";
+        if (latestMsg && latestMsg !== prevSeen) {
+          localStorage.setItem("cb_last_seen_notif_v2", latestMsg);
+          if (prevSeen) {
+            triggerDeviceSystemNotification("CRACKBPSC • नया लाइव अपडेट 🔔", latestMsg);
+          }
+        }
+      } catch {}
+    };
+
+    try {
+      const localN = localStorage.getItem("cb_global_notifs_v2");
+      if (localN) handleIncomingNotifs(JSON.parse(localN));
+    } catch {}
+
+    pullGlobalData("global_notifs_v2", DEFAULT_LIVE_NOTIFS)
+      .then((remote: any) => handleIncomingNotifs(remote))
+      .catch(() => {});
+
+    const unsub = subscribeGlobalData("global_notifs_v2", DEFAULT_LIVE_NOTIFS, (remote: any) => {
+      handleIncomingNotifs(remote);
+    });
+
+    const pollN = setInterval(() => {
+      pullGlobalData("global_notifs_v2", DEFAULT_LIVE_NOTIFS)
+        .then((remote: any) => handleIncomingNotifs(remote))
+        .catch(() => {});
+    }, 4000);
+
+    return () => {
+      clearInterval(pollN);
+      if (typeof unsub === "function") unsub();
+    };
+  }, []);
+
+
   const [negMark, setNegMark] = useState(0.33);
   const [allowWriter, setAllowWriter] = useState(true);
   const [writerCanDelete, setWriterCanDelete] = useState(false);
@@ -3565,12 +3673,94 @@ return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => 
       )}
 
 
+      
       {notifOpen && (
-        <div className="fixed top-12 right-3 bg-white border shadow-xl rounded-xl p-3 w-64 z-50 text-xs space-y-2">
-          <div className="flex justify-between font-bold"><span>🔔 सूचनाएं</span><button onClick={() => setNotifOpen(false)}>✕</button></div>
-          {notifs.map((n, i) => <div key={i} className="p-2 bg-slate-50 rounded border">{n}</div>)}
+        <div className="fixed top-12 right-2 sm:right-3 bg-white border border-slate-200 shadow-2xl rounded-2xl p-3 w-72 sm:w-80 z-50 text-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+            <span className="font-black text-xs text-slate-800 flex items-center gap-1.5">
+              🔔 लाइव सूचनाएं एवं अलर्ट ({notifs.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => setNotifOpen(false)}
+              className="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-xs flex items-center justify-center"
+            >
+              ✕
+            </button>
+          </div>
+
+          {pushPerm !== "granted" && (
+            <button
+              type="button"
+              onClick={requestPhonePushPermission}
+              className="w-full mb-2.5 py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              📲 फ़ोन की नोटिफिकेशन बार पर लाइव अलर्ट चालू करें
+            </button>
+          )}
+
+          {portalMode !== "PUBLIC" && (
+            <div className="mb-2.5 p-2 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div className="text-[10px] font-black text-amber-800">📢 नया लाइव नोटिस सभी फ़ोन पर भेजें:</div>
+              <div className="flex gap-1">
+                <input
+                  type="text"
+                  value={newNotif}
+                  onChange={(e) => setNewNotif(e.target.value)}
+                  placeholder="जैसे: 72वीं BPSC सेट #05 लाइव हो गया है..."
+                  className="flex-1 min-w-0 px-2 py-1 rounded-lg border border-amber-300 bg-white text-[11px] font-semibold"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const txt = newNotif.trim();
+                    if (!txt) return;
+                    const updated = [txt, ...notifs.filter((x) => x !== txt)].slice(0, 15);
+                    setNotifs(updated);
+                    setNewNotif("");
+                    try {
+                      localStorage.setItem("cb_global_notifs_v2", JSON.stringify(updated));
+                      localStorage.setItem("cb_last_seen_notif_v2", txt);
+                    } catch {}
+                    await pushGlobalData("global_notifs_v2", updated);
+                    await triggerDeviceSystemNotification("CRACKBPSC • नया लाइव नोटिस 🔔", txt);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shrink-0"
+                >
+                  भेजें
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="max-h-60 overflow-y-auto space-y-1.5">
+            {notifs.map((n, i) => (
+              <div key={i} className="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200/80 text-[11px] font-semibold text-slate-800 flex items-start justify-between gap-2">
+                <span className="leading-snug">{n}</span>
+                {portalMode !== "PUBLIC" && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const updated = notifs.filter((_, idx) => idx !== i);
+                      setNotifs(updated);
+                      try {
+                        localStorage.setItem("cb_global_notifs_v2", JSON.stringify(updated));
+                      } catch {}
+                      await pushGlobalData("global_notifs_v2", updated);
+                    }}
+                    className="text-rose-500 hover:text-rose-700 text-[10px] font-black shrink-0"
+                    title="हटाएं"
+                  >
+                    🗑️
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
+
+
       
 <StudentAuthGate externalOpen={authModalOpen} onCloseExternal={() => setAuthModalOpen(false)} onProfileChange={setStudentProfile} />
 
