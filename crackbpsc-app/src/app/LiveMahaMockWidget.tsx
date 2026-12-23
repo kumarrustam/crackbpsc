@@ -153,19 +153,22 @@ export function StudentMahaMockCard({
     };
 
     syncAll();
-    pullGlobalData("live_maha_mock_v1").then((remote) => {
+    
+    pullGlobalData("live_maha_mock_v1", DEFAULT_CFG).then((remote: any) => {
       if (remote) applyCfg(remote);
     }).catch(() => {});
 
-    const unsub = subscribeGlobalData("live_maha_mock_v1", (remote) => {
+    const unsub = subscribeGlobalData("live_maha_mock_v1", DEFAULT_CFG, (remote: any) => {
       if (remote) applyCfg(remote);
     });
 
     const cloudPoll = setInterval(() => {
-      pullGlobalData("live_maha_mock_v1").then((remote) => {
+      pullGlobalData("live_maha_mock_v1", DEFAULT_CFG).then((remote: any) => {
         if (remote) applyCfg(remote);
       }).catch(() => {});
     }, 3000);
+
+
 
     window.addEventListener("cb_mahanock_updated", syncAll);
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
