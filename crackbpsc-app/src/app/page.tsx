@@ -3932,6 +3932,7 @@ return listToShow.filter((item: any) => !hiddenCatalogExams.some((h: string) => 
               );
             })}
           </div>
+          </div>
       )}
       
 <StudentAuthGate externalOpen={authModalOpen} onCloseExternal={() => setAuthModalOpen(false)} onProfileChange={setStudentProfile} />
