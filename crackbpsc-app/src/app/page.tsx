@@ -4390,7 +4390,7 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 font-medium pt-2">
                     <div>✅ 15,000+ Mock Tests with Re-attempt mode</div>
                     <div>✅ 5000+ Previous Year Papers (PYQs)</div>
-                    <div>✅ All-Bihar Live Rankers Test Series</div>
+                    <div>✅ All-India Live Test Series</div>
                     <div>✅ Bilingual Study Notes &amp; PDFs(Coming Soon)</div>
                     <div>✅ Unlimited Topic &amp; Chapter Practice</div>
                     <div>✅ Unlimited Live Mini &amp; Mega Mocks</div>
