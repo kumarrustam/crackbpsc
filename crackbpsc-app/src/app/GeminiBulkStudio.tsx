@@ -629,8 +629,89 @@ Explanation:
       const parsed = parseAllExamQuestions(combinedRaw.trim());
       if (parsed.length > 0) {
         setExtractedPreviewItems((prev) => [...prev, ...parsed]);
-        setExtractStatusMsg(`✅ कुल \({parsed.length} प्रश्न हूबहू छात्र व्यू में तैयार हैं! नीचे जांचें या सुधारें।`); } else { setExtractStatusMsg("⚠️ फ़ाइल से मानक प्रश्न-विकल्प पैटर्न नहीं मिल पाया।"); alert("⚠️ फ़ाइल से प्रश्न नहीं निकल पाए। कृपया स्पष्ट PDF, फोटो या डॉक्यूमेंट चुनें।"); } } catch (err: any) { setExtractStatusMsg("❌ त्रुटि: " + (err?.message \vert{}\vert{} "पुनः प्रयास करें")); alert("❌ फ़ाइल पढ़ने में त्रुटि: " + (err?.message \vert{}\vert{} "पुनः प्रयास करें")); } finally { setAiLoading(false); } };  const handleSaveExtractedToAllTargets = () => { if (extractedPreviewItems.length === 0) return;  const allBoards = Object.keys(CENTRAL_EXAM_CATALOG); const fallbackBoard = studioBoard \vert{}\vert{} selCat \vert{}\vert{} allBoards[0] \vert{}\vert{} "BPSC"; const fallbackExams = CENTRAL_EXAM_CATALOG[fallbackBoard] \vert{}\vert{} []; const fallbackEx = fallbackExams.includes(studioExam) ? studioExam : fallbackExams.includes(selSubExam) ? selSubExam : fallbackExams[0] \vert{}\vert{} selSubExam; const fallbackGroups = getExamSyllabusSubjects(fallbackEx, "EN") \vert{}\vert{} []; const fallbackSubs = Array.from(new Set(["Full Length Mocks", ...fallbackGroups.map((g: any) => g.name)])); const fallbackSub = fallbackSubs.includes(studioSubject) ? studioSubject : fallbackSubs.includes(selSection) ? selSection : fallbackSubs[0] \vert{}\vert{} selSection;  const targets = selectedDestinations.length > 0 ? selectedDestinations : [ { board: fallbackBoard, exam: fallbackEx, subject: fallbackSub, lesson: studioLesson, label: [fallbackBoard, fallbackEx, fallbackSub, studioLesson].filter(Boolean).join(" > "), }, ];  const primaryTarget = targets[0]; const allTags = targets.map((t) => t.label).filter(Boolean); const allTargetExams = Array.from(new Set(targets.map((t) => t.exam).filter(Boolean))); const numMatch = String(primaryTarget.lesson \vert{}\vert{} "").match(/(?:^\vert{}\s)0*(\d{1,2})(?:\s\vert{}$)/); const resolvedSeries = numMatch ? Number(numMatch[1]) : targetSeriesNum \vert{}\vert{} 1;  const baseTs = Date.now(); const added = extractedPreviewItems.map((item, i) => ({ id: baseTs + i, cat: primaryTarget.board, subEx: primaryTarget.exam, exam: primaryTarget.exam, sec: primaryTarget.subject, section: primaryTarget.subject, sub: detectAutoSubject(item.q + " " + item.q_en, primaryTarget.subject), text: item.q, type: item.type, q: item.q, q_en: item.q_en, opts: item.opts, opts_en: item.opts_en, correct: item.correct, exp: item.exp, exp_en: item.exp_en, seriesNum: resolvedSeries, ...(primaryTarget.lesson ? { testTitle: primaryTarget.lesson, setTitle: primaryTarget.lesson } : {}), tags: allTags, tier: selTier, tierSub: selTierSub, caMode: selCaMode, shareScope: targets.length > 1 ? "MULTI_EXAM" : shareScope, targetExams: allTargetExams, }));  onAddQuestions(added); const msg = `🎉 कुल \){added.length} प्रश्न एक साथ \({targets.length} चुनी हुई जगहों (\){allTags.join(" | ")}) में सेव हो गए! अब आप अपनी PDF/फोटो डिलीट कर सकते हैं।`;
-    setLastSummary(msg);
+        setExtractStatusMsg(`✅ कुल ${parsed.length} प्रश्न हूबहू छात्र व्यू में तैयार हैं! नीचे जांचें या सुधारें।`);
+      } else {
+        setExtractStatusMsg("⚠️ फ़ाइल से मानक प्रश्न-विकल्प पैटर्न नहीं मिल पाया।");
+        alert("⚠️ फ़ाइल से प्रश्न नहीं निकल पाए। कृपया स्पष्ट PDF, फोटो या डॉक्यूमेंट चुनें।");
+      }
+    } catch (err: any) {
+      setExtractStatusMsg("❌ त्रुटि: " + (err?.message || "पुनः प्रयास करें"));
+      alert("❌ फ़ाइल पढ़ने में त्रुटि: " + (err?.message || "पुनः प्रयास करें"));
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleSaveExtractedToAllTargets = () => {
+    if (extractedPreviewItems.length === 0) return;
+
+    const allBoards = Object.keys(CENTRAL_EXAM_CATALOG);
+    const fallbackBoard = studioBoard || selCat || allBoards[0] || "BPSC";
+    const fallbackExams = CENTRAL_EXAM_CATALOG[fallbackBoard] || [];
+    const fallbackEx = fallbackExams.includes(studioExam)
+      ? studioExam
+      : fallbackExams.includes(selSubExam)
+      ? selSubExam
+      : fallbackExams[0] || selSubExam;
+    const fallbackGroups = getExamSyllabusSubjects(fallbackEx, "EN") || [];
+    const fallbackSubs = Array.from(new Set(["Full Length Mocks", ...fallbackGroups.map((g: any) => g.name)]));
+    const fallbackSub = fallbackSubs.includes(studioSubject)
+      ? studioSubject
+      : fallbackSubs.includes(selSection)
+      ? selSection
+      : fallbackSubs[0] || selSection;
+
+    const targets =
+      selectedDestinations.length > 0
+        ? selectedDestinations
+        : [
+            {
+              board: fallbackBoard,
+              exam: fallbackEx,
+              subject: fallbackSub,
+              lesson: studioLesson,
+              label: [fallbackBoard, fallbackEx, fallbackSub, studioLesson].filter(Boolean).join(" > "),
+            },
+          ];
+
+    const primaryTarget = targets[0];
+    const allTags = targets.map((t) => t.label).filter(Boolean);
+    const allTargetExams = Array.from(new Set(targets.map((t) => t.exam).filter(Boolean)));
+    const numMatch = String(primaryTarget.lesson || "").match(/(?:^|\s)0*(\d{1,2})(?:\s|$)/);
+    const resolvedSeries = numMatch ? Number(numMatch[1]) : targetSeriesNum || 1;
+
+    const baseTs = Date.now();
+    const added = extractedPreviewItems.map((item, i) => ({
+      id: baseTs + i,
+      cat: primaryTarget.board,
+      subEx: primaryTarget.exam,
+      exam: primaryTarget.exam,
+      sec: primaryTarget.subject,
+      section: primaryTarget.subject,
+      sub: detectAutoSubject(item.q + " " + item.q_en, primaryTarget.subject),
+      text: item.q,
+      type: item.type,
+      q: item.q,
+      q_en: item.q_en,
+      opts: item.opts,
+      opts_en: item.opts_en,
+      correct: item.correct,
+      exp: item.exp,
+      exp_en: item.exp_en,
+      seriesNum: resolvedSeries,
+      ...(primaryTarget.lesson ? { testTitle: primaryTarget.lesson, setTitle: primaryTarget.lesson } : {}),
+      tags: allTags,
+      tier: selTier,
+      tierSub: selTierSub,
+      caMode: selCaMode,
+      shareScope: targets.length > 1 ? "MULTI_EXAM" : shareScope,
+      targetExams: allTargetExams,
+    }));
+
+    onAddQuestions(added);
+    const msg = `🎉 कुल ${added.length} प्रश्न एक साथ ${targets.length} चुनी हुई जगहों (${allTags.join(" | ")}) में सेव हो गए! अब आप अपनी PDF/फोटो डिलीट कर सकते हैं।`;
+        
+  setLastSummary(msg);
     setExtractedPreviewItems([]);
     setSelectedDestinations([]);
     setEditingPreviewIdx(null);
