@@ -287,6 +287,154 @@ const m = p.startsWith("/cb-kr-1996-hq") ? "ADMIN" : p.startsWith("/team") ? "TE
   const [newNotif, setNewNotif] = useState("");
   const [pushPerm, setPushPerm] = useState<string>("default");
 
+  const [readNotifsList, setReadNotifsList] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      return JSON.parse(localStorage.getItem("cb_read_notifs_v2") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const unreadNotifCount = notifs.filter((n) => !readNotifsList.includes(n)).length;
+  const markAllNotifsAsRead = (items: string[] = notifs) => {
+    const merged = Array.from(new Set([...readNotifsList, ...items])).slice(-50);
+    setReadNotifsList(merged);
+    try {
+      localStorage.setItem("cb_read_notifs_v2", JSON.stringify(merged));
+    } catch {}
+  };
+
+  const handleNotificationClick = (notifText: string) => {
+    markAllNotifsAsRead([notifText]);
+    setNotifOpen(false);
+    const low = notifText.toLowerCase();
+
+    // 1. यदि पास / SuperPass / ₹99 ऑफर का नोटिफिकेशन है -> सीधे PassStoreView खोलें
+    if (
+      low.includes("pass") ||
+      low.includes("superpass") ||
+      low.includes("ऑफर") ||
+      low.includes("offer") ||
+      low.includes("₹") ||
+      low.includes("99") ||
+      low.includes("प्रो") ||
+      low.includes("pro")
+    ) {
+      setBottomTab("PASS");
+      setTimeout(() => {
+        try {
+          const passBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /pass|superpass|unlock|ऑफर|खरीदें|pass store/i.test((b.textContent || "").trim())
+          ) as HTMLElement | undefined;
+          if (passBtn) passBtn.click();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch {}
+      }, 150);
+      return;
+    }
+
+    // 2. यदि नौकरी / वैकेंसी / Job Alert का नोटिफिकेशन है -> सीधे Job Alerts खोलें
+    if (low.includes("job") || low.includes("vacancy") || low.includes("भर्ती") || low.includes("वैकेंसी") || low.includes("notification")) {
+      setBottomTab("JOBS");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // 3. सही परीक्षा / बोर्ड सेट करें (72वीं BPSC, TRE 4.0, SSC, Railway, Police, BSSC, UPSC, Banking, Defence)
+    if (low.includes("tre 4") || low.includes("tre4") || low.includes("teacher") || low.includes("शिक्षक")) {
+      setGoal("Bihar Teacher (TRE)");
+      setBottomTab("TESTS");
+    } else if (low.includes("72") || low.includes("bpsc")) {
+      setGoal("BPSC");
+      setBottomTab("TESTS");
+    } else if (low.includes("ssc")) {
+      setGoal("SSC");
+      setBottomTab("TESTS");
+    } else if (low.includes("rrb") || low.includes("railway") || low.includes("रेलवे")) {
+      setGoal("Railway");
+      setBottomTab("TESTS");
+    } else if (low.includes("police") || low.includes("si") || low.includes("daroga") || low.includes("दरोगा")) {
+      setGoal("Bihar Police");
+      setBottomTab("TESTS");
+    } else if (low.includes("bssc")) {
+      setGoal("BSSC & State");
+      setBottomTab("TESTS");
+    } else if (low.includes("upsc")) {
+      setGoal("UPSC");
+      setBottomTab("TESTS");
+    } else if (low.includes("bank") || low.includes("ibps") || low.includes("sbi")) {
+      setGoal("Banking");
+      setBottomTab("TESTS");
+    } else if (low.includes("defence") || low.includes("nda") || low.includes("cds") || low.includes("agniveer")) {
+      setGoal("Defence");
+      setBottomTab("TESTS");
+    } else if (low.includes("free") || low.includes("मुफ़्त") || low.includes("फ्री")) {
+      setBottomTab("FREE");
+    } else if (low.includes("ca") || low.includes("current") || low.includes("करेंट") || low.includes("अफेयर्स")) {
+      setBottomTab("CA");
+    } else {
+      setBottomTab("TESTS");
+    }
+
+    // 4. नोटिस में लिखा खास टेस्ट नंबर निकालें (जैसे Test #1, Test 2, Set #3, मॉक 1 आदि)
+    const numMatch =
+      notifText.match(/(?:test|mock|set|टेस्ट|मॉक|सेट|प्रैक्टिस|practice)\s*#?\s*0*(\d+)/i) ||
+      notifText.match(/#\s*0*(\d+)/);
+    const targetTestNum = numMatch ? numMatch[1] : null;
+
+    setTimeout(() => {
+      try {
+        // यदि लाइव मिनी टेस्ट या लाइव महा-मॉक का नोटिस है -> सीधे लाइव सेक्शन पर ले जाएं और हाइलाइट करें
+        if (low.includes("live") || low.includes("लाइव") || low.includes("mini") || low.includes("मिनी") || low.includes("महा")) {
+          const liveBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+            /live test now|attempt live|join live|लाइव टेस्ट|महा-मॉक/i.test((b.textContent || "").trim())
+          ) as HTMLElement | undefined;
+          if (liveBtn) {
+            liveBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+            liveBtn.style.outline = "3px solid #f59e0b";
+            liveBtn.style.outlineOffset = "3px";
+            setTimeout(() => {
+              liveBtn.style.outline = "";
+              liveBtn.style.outlineOffset = "";
+            }, 3500);
+            return;
+          }
+        }
+
+        // यदि किसी खास टेस्ट नंबर (#1, #2, #3...) का नोटिस है -> ठीक उसी टेस्ट कार्ड को ढूँढकर खोलें/हाइलाइट करें
+        if (targetTestNum) {
+          const allCards = Array.from(document.querySelectorAll("div, section, article"));
+          const exactCard = allCards.find((el) => {
+            const t = (el.textContent || "").trim();
+            if (t.length > 280 || t.length < 10) return false;
+            return (
+              new RegExp(`(?:#|Test\\s*|Set\\s*|Mock\\s*|टेस्ट\\s*|सेट\\s*|मॉक\\s*)0*${targetTestNum}(?:\\b|\\s|$)`, "i").test(t) &&
+              /(?:Start|Resume|Attempt|शुरू|जारी|Practice|Mock|Test|प्रैक्टिस)/i.test(t)
+            );
+          }) as HTMLElement | undefined;
+
+          if (exactCard) {
+            exactCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            exactCard.style.outline = "3px solid #f59e0b";
+            exactCard.style.outlineOffset = "3px";
+            setTimeout(() => {
+              exactCard.style.outline = "";
+              exactCard.style.outlineOffset = "";
+            }, 3500);
+            const startBtn = exactCard.querySelector("button") as HTMLElement | null;
+            if (startBtn && /start|resume|attempt|शुरू|जारी/i.test(startBtn.textContent || "")) {
+              startBtn.click();
+            }
+            return;
+          }
+        }
+
+        window.scrollTo({ top: 380, behavior: "smooth" });
+      } catch {}
+    }, 250);
+  };
+
+
   const triggerDeviceSystemNotification = async (titleText: string, bodyText: string) => {
     try {
       if (typeof window === "undefined" || !("Notification" in window)) return;
