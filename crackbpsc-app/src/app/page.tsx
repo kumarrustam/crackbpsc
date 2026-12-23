@@ -3724,7 +3724,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               </div>
             </div>
 
-            {/* Top Student Profile Strip */}
+            
+            {/* Top Student Profile Strip (Device-Only Local Avatar + Permanent Profile Vault) */}
             <button
               type="button"
               onClick={() => {
@@ -3734,30 +3735,45 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               }}
               className="w-full px-4 py-3 bg-[#222426] hover:bg-white/5 border-b border-white/10 flex items-center justify-between gap-2.5 text-left transition"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                {(studentProfile as any)?.photoUrl ? (
-                  <img
-                    src={(studentProfile as any).photoUrl}
-                    alt="Profile"
-                    className="w-10 h-10 rounded-full object-cover border border-white/30 shrink-0"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-[#3B82F6] border border-white/25 flex items-center justify-center text-white font-bold text-base shrink-0">
-                    {((studentProfile?.name || user || "S").trim()[0] || "S").toUpperCase()}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="text-white font-semibold text-[14px] truncate">
-                    {studentProfile?.name || user || "Student Guest"}
-                  </div>
-                  <div className="text-[11px] text-amber-300 font-medium truncate flex items-center gap-1 mt-0.5">
-                    <span>🎯</span>
-                    <span className="truncate">{selSubExam || "72वीं BPSC CCE"}</span>
-                  </div>
-                </div>
-              </div>
-              <span className="text-[#9AA0A6] text-sm font-semibold shrink-0">›</span>
+              {(() => {
+                let vault: any = {};
+                let localPic = "";
+                if (typeof window !== "undefined") {
+                  try { vault = JSON.parse(localStorage.getItem("cb_permanent_profile_vault_v1") || "{}"); } catch {}
+                  try { localPic = localStorage.getItem("cb_device_only_avatar_v1") || ""; } catch {}
+                }
+                const dispName = vault.name || studentProfile?.name || user || "Student Guest";
+                return (
+                  <>
+                    <div className="flex items-center gap-3 min-w-0">
+                      {localPic ? (
+                        <img
+                          src={localPic}
+                          alt="Profile"
+                          className="w-10 h-10 rounded-full object-cover border border-white/30 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#3B82F6] border border-white/25 flex items-center justify-center text-white font-bold text-base shrink-0">
+                          {(dispName.trim()[0] || "S").toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-white font-semibold text-[14px] truncate">
+                          {dispName}
+                        </div>
+                        <div className="text-[11px] text-amber-300 font-medium truncate flex items-center gap-1 mt-0.5">
+                          <span>🎯</span>
+                          <span className="truncate">{selSubExam || "72वीं BPSC CCE"}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-[#9AA0A6] text-sm font-semibold shrink-0">›</span>
+                  </>
+                );
+              })()}
             </button>
+
+
 
             {/* Scrollable Exact Menu List */}
             <div className="flex-1 overflow-y-auto py-2 text-[13.5px] font-medium">
@@ -4085,120 +4101,203 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               ))}
             </div>
 
-            {selSection === "SETTINGS_PROFILE" && (
-              <div className="mt-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 sm:p-8">
-                <div className="flex justify-end mb-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextName = window.prompt("Full Name:", studentProfile?.name || user || "");
-                      if (nextName === null) return;
-                      const nextDob = window.prompt("Date of Birth (e.g. 15 Aug 1998):", (studentProfile as any)?.dob || "");
-                      const nextEdu = window.prompt("Education (e.g. Graduate / B.Ed / Post Graduate):", (studentProfile as any)?.education || "");
-                      const nextCat = window.prompt("Category (General / OBC / EWS / SC / ST):", (studentProfile as any)?.category || "General");
-                      const nextLoc = window.prompt("Location (District, State):", studentProfile?.district || "Patna, Bihar");
-                      const nextLang = window.prompt("Default Language (English / Hindi):", (studentProfile as any)?.language || "English");
-                      const updated: any = {
-                        ...(studentProfile || {}),
-                        loggedIn: true,
-                        name: nextName.trim() || studentProfile?.name || "Student",
-                        dob: nextDob !== null ? nextDob.trim() : (studentProfile as any)?.dob || "",
-                        education: nextEdu !== null ? nextEdu.trim() : (studentProfile as any)?.education || "",
-                        category: nextCat !== null ? nextCat.trim() : (studentProfile as any)?.category || "General",
-                        district: nextLoc !== null ? nextLoc.trim() : studentProfile?.district || "Patna, Bihar",
-                        language: nextLang !== null ? nextLang.trim() : (studentProfile as any)?.language || "English",
-                      };
-                      setStudentProfile(updated);
-                      try {
-                        localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
-                      } catch {}
-                    }}
-                    className="text-xs font-bold text-[#0EA5E9] hover:underline"
-                  >
-                    Edit
-                  </button>
-                </div>
+           
+            {selSection === "SETTINGS_PROFILE" && (() => {
+              let vault: any = {};
+              let localPic = "";
+              if (typeof window !== "undefined") {
+                try { vault = JSON.parse(localStorage.getItem("cb_permanent_profile_vault_v1") || "{}"); } catch {}
+                try { localPic = localStorage.getItem("cb_device_only_avatar_v1") || ""; } catch {}
+              }
+              const saveTextVault = (patch: any) => {
+                const nextVault = { ...vault, ...patch };
+                try {
+                  localStorage.setItem("cb_permanent_profile_vault_v1", JSON.stringify(nextVault));
+                } catch {}
+                const updated: any = {
+                  ...(studentProfile || { loggedIn: true }),
+                  name: nextVault.name || studentProfile?.name || "Student",
+                  dob: nextVault.dob || "",
+                  education: nextVault.education || "",
+                  category: nextVault.category || "General",
+                  district: nextVault.district || "Nawada, Bihar",
+                  language: nextVault.language || "Hindi",
+                };
+                setStudentProfile(updated);
+                try {
+                  localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
+                } catch {}
+              };
 
-                <div className="space-y-5 max-w-md mx-auto text-xs sm:text-sm">
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Profile Picture :</span>
-                    <div className="flex items-center gap-3">
-                      {(studentProfile as any)?.photoUrl ? (
-                        <img
-                          src={(studentProfile as any).photoUrl}
-                          alt="Profile"
-                          className="w-12 h-12 rounded-full object-cover border border-slate-300"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-full bg-indigo-600 text-white font-black text-lg flex items-center justify-center">
-                          {((studentProfile?.name || user || "S").trim()[0] || "S").toUpperCase()}
-                        </div>
-                      )}
-                      <label className="text-xs font-bold text-[#0EA5E9] cursor-pointer hover:underline">
-                        Change
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              const updated: any = {
-                                ...(studentProfile || { name: user || "Student", loggedIn: true }),
-                                photoUrl: String(reader.result || ""),
+              const pName = vault.name || studentProfile?.name || user || "Student Guest";
+              const pDob = vault.dob || (studentProfile as any)?.dob || "";
+              const pEdu = vault.education || (studentProfile as any)?.education || "";
+              const pCat = vault.category || (studentProfile as any)?.category || "General";
+              const pLoc = vault.district || studentProfile?.district || "";
+              const pLang = vault.language || (studentProfile as any)?.language || "Hindi";
+
+              return (
+                <div className="mt-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 sm:p-8">
+                  <div className="flex justify-end mb-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextName = window.prompt("Full Name:", pName);
+                        if (nextName === null) return;
+                        const nextDob = window.prompt("Date of Birth (e.g. 15 Aug 1998):", pDob);
+                        const nextEdu = window.prompt("Education (e.g. Graduate / B.Ed / Post Graduate):", pEdu);
+                        const nextCat = window.prompt("Category (General / OBC / EWS / SC / ST):", pCat);
+                        const nextLoc = window.prompt("Location (District, State):", pLoc || "Nawada, Bihar");
+                        const nextLang = window.prompt("Default Language (Hindi / English):", pLang);
+                        saveTextVault({
+                          loggedIn: true,
+                          name: nextName.trim() || pName,
+                          dob: nextDob !== null ? nextDob.trim() : pDob,
+                          education: nextEdu !== null ? nextEdu.trim() : pEdu,
+                          category: nextCat !== null ? nextCat.trim() : pCat,
+                          district: nextLoc !== null ? nextLoc.trim() : pLoc,
+                          language: nextLang !== null ? nextLang.trim() : pLang,
+                        });
+                      }}
+                      className="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-xs font-bold text-[#0EA5E9]"
+                    >
+                      ✏️ Edit
+                    </button>
+                  </div>
+
+                  <div className="space-y-5 max-w-md mx-auto text-xs sm:text-sm">
+                    {/* Device-Only Local Photo (0 Bytes Sent to Server) + Click to Zoom Large */}
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Profile Picture :</span>
+                      <div className="flex items-center gap-3">
+                        {localPic ? (
+                          <img
+                            src={localPic}
+                            alt="Profile"
+                            onClick={() => {
+                              const bigImg = document.getElementById("cb-full-avatar-overlay");
+                              if (bigImg) bigImg.style.display = "flex";
+                            }}
+                            title="बड़ी फ़ोटो देखने के लिए क्लिक करें"
+                            className="w-14 h-14 rounded-full object-cover border-2 border-sky-400 cursor-zoom-in hover:scale-105 transition shadow-sm"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-full bg-indigo-600 text-white font-black text-lg flex items-center justify-center">
+                            {(pName.trim()[0] || "S").toUpperCase()}
+                          </div>
+                        )}
+                        <label className="text-xs font-bold text-[#0EA5E9] cursor-pointer hover:underline">
+                          Change
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (!f) return;
+                              const reader = new FileReader();
+                              reader.onload = () => {
+                                const img = new Image();
+                                img.onload = () => {
+                                  const canvas = document.createElement("canvas");
+                                  const size = 480;
+                                  canvas.width = size;
+                                  canvas.height = size;
+                                  const ctx = canvas.getContext("2d");
+                                  if (ctx) {
+                                    const minSide = Math.min(img.width, img.height);
+                                    const sx = (img.width - minSide) / 2;
+                                    const sy = (img.height - minSide) / 2;
+                                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                                    const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+                                    try {
+                                      localStorage.setItem("cb_device_only_avatar_v1", compressedDataUrl);
+                                    } catch {}
+                                    setSelSection("ALL");
+                                    setTimeout(() => setSelSection("SETTINGS_PROFILE"), 20);
+                                  }
+                                };
+                                img.src = String(reader.result || "");
                               };
-                              setStudentProfile(updated);
-                              try {
-                                localStorage.setItem("crackbpsc_student_profile_v1", JSON.stringify(updated));
-                              } catch {}
-                            };
-                            reader.readAsDataURL(f);
-                          }}
-                        />
-                      </label>
+                              reader.readAsDataURL(f);
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Full Name :</span>
+                      <span className="font-semibold text-slate-900">{pName}</span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Date of Birth :</span>
+                      <span className={`font-medium ${pDob ? "text-slate-900 font-semibold" : "text-[#0EA5E9]"}`}>
+                        {pDob || "Add Date Of Birth"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Education :</span>
+                      <span className={`font-medium ${pEdu ? "text-slate-900 font-semibold" : "text-[#0EA5E9]"}`}>
+                        {pEdu || "Add Education"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Category :</span>
+                      <span className="font-semibold text-slate-800">{pCat}</span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Location :</span>
+                      <span className={`font-medium ${pLoc ? "text-slate-900 font-semibold" : "text-[#0EA5E9]"}`}>
+                        {pLoc || "Add Location"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span className="w-36 text-right text-slate-500 font-medium">Default Language :</span>
+                      <span className="font-semibold text-slate-800">{pLang}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Full Name :</span>
-                    <span className="font-semibold text-slate-900">{studentProfile?.name || user || "Student Guest"}</span>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Date of Birth :</span>
-                    <span className="font-medium text-[#0EA5E9]">
-                      {(studentProfile as any)?.dob || "Add Date Of Birth"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Education :</span>
-                    <span className="font-medium text-[#0EA5E9]">
-                      {(studentProfile as any)?.education || "Add Education"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Category :</span>
-                    <span className="font-semibold text-slate-800">{(studentProfile as any)?.category || "General"}</span>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Location :</span>
-                    <span className="font-medium text-[#0EA5E9]">
-                      {studentProfile?.district || "Add Location"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span className="w-36 text-right text-slate-500 font-medium">Default Language :</span>
-                    <span className="font-semibold text-slate-800">{(studentProfile as any)?.language || "English"}</span>
-                  </div>
+                  {/* Full-Screen Zoomed Photo Lightbox */}
+                  {localPic && (
+                    <div
+                      id="cb-full-avatar-overlay"
+                      style={{ display: "none" }}
+                      onClick={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="fixed inset-0 z-[999] bg-black/85 backdrop-blur-sm items-center justify-center p-4"
+                    >
+                      <div className="relative max-w-sm w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const bigImg = document.getElementById("cb-full-avatar-overlay");
+                            if (bigImg) bigImg.style.display = "none";
+                          }}
+                          className="self-end mb-2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center"
+                        >
+                          ✕
+                        </button>
+                        <img
+                          src={localPic}
+                          alt="Full Profile Photo"
+                          className="w-72 h-72 sm:w-80 sm:h-80 rounded-2xl object-cover border-2 border-white/30 shadow-2xl"
+                        />
+                        <div className="mt-3 text-white font-bold text-sm">{pName}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
+
+ 
 
             {selSection === "SETTINGS_EXAMS" && (
               <div className="mt-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
@@ -4445,14 +4544,79 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 </div>
               ) : (
                 visitHistory.map((item, idx) => (
+                  
                   <div
                     key={idx}
                     onClick={() => {
                       setHistoryOpen(false);
-                      if (item.actionType === "PASS") setBottomTab("PASS");
-                      else if (item.actionType === "CA") setBottomTab("CA");
-                      else if (item.actionType === "HOME") setBottomTab("HOME");
-                      else setBottomTab("TESTS");
+                      const tLow = (item.title || "").toLowerCase();
+                      const act = (item.actionType || "").toUpperCase();
+
+                      if (act === "PROFILE" || tLow.includes("profile") || tLow.includes("settings")) {
+                        setSelSection("SETTINGS_PROFILE");
+                        return;
+                      }
+                      if (act === "PASS" || tLow.includes("pass") || tLow.includes("superpass")) {
+                        setBottomTab("PASS");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                      }
+                      if (act === "CA" || tLow.includes("current") || tLow.includes("gk")) {
+                        setBottomTab("CA");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                      }
+                      if (act === "EXAMS" || tLow.includes("exam")) {
+                        setMyExamsOpen(true);
+                        return;
+                      }
+                      if (act === "PYQ" || tLow.includes("previous") || tLow.includes("pyq")) {
+                        setBottomTab("TESTS");
+                        setSelSection("PYQ");
+                        setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 120);
+                        return;
+                      }
+                      if (act === "SAVED" || tLow.includes("saved") || tLow.includes("bookmark")) {
+                        setBottomTab("TESTS");
+                        setSelSection("SAVED");
+                        setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 120);
+                        return;
+                      }
+                      if (act === "REPORTED" || tLow.includes("reported")) {
+                        setBottomTab("TESTS");
+                        setSelSection("REPORTED");
+                        setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 120);
+                        return;
+                      }
+                      if (act === "REFER" || tLow.includes("refer")) {
+                        setReferModalOpen(true);
+                        return;
+                      }
+                      if (act === "HOME" || tLow === "home" || tLow.includes("crackbpsc home")) {
+                        setBottomTab("HOME");
+                        setDrillStep(1);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                      }
+
+                      setBottomTab("TESTS");
+                      setSelSection("ALL");
+                      setTimeout(() => {
+                        try {
+                          const cleanTitle = (item.title || "").trim();
+                          const matchBtn = Array.from(document.querySelectorAll("button, a")).find((el) => {
+                            const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                            return txt && cleanTitle && (txt === cleanTitle || txt.includes(cleanTitle.slice(0, 22)));
+                          }) as HTMLElement | undefined;
+                          if (matchBtn) {
+                            matchBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+                            matchBtn.style.outline = "3px solid #f59e0b";
+                            setTimeout(() => { matchBtn.style.outline = ""; }, 3000);
+                          } else {
+                            window.scrollTo({ top: 320, behavior: "smooth" });
+                          }
+                        } catch {}
+                      }, 180);
                     }}
                     className="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 cursor-pointer flex items-center justify-between gap-2 transition"
                   >
@@ -4462,6 +4626,7 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     </div>
                     <span className="text-[10px] font-black text-indigo-600 shrink-0">खोलें →</span>
                   </div>
+
                 ))
               )}
             </div>
