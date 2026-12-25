@@ -231,12 +231,16 @@ function SmartFlashcardsBox({ examId }: { examId?: string }) {
   );
 }
 export default function CrackBPSC() {
-  const [role, setRole] = useState("STUDENT");
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-const [syncTick, setSyncTick] = useState(0);
-const [analyticsTarget, setAnalyticsTarget] = useState<{ testTitle: string; examName: string; sectionTag: string } | null>(null); 
-const [showAddStaffForm, setShowAddStaffForm] = useState(false);
-const [newStaffForm, setNewStaffForm] = useState({ name: "", email: "", phone: "", role: "WRITER", pin: "4444" });
+  
+  const [sqMode, setSqMode] = useState<"list" | "detail">("list");
+  const [sqIdx, setSqIdx] = useState<number>(0);
+  const [sqSelectedOpt, setSqSelectedOpt] = useState<number | null>(null);
+  const [sqStart, setSqStart] = useState<number>(0);
+  const [sqEnd, setSqEnd] = useState<number>(50);
+  const [sqSearch, setSqSearch] = useState<string>("");
+  const [sqMenuId, setSqMenuId] = useState<string | null>(null);
+  const [sqSolReport, setSqSolReport] = useState<boolean>(false);
+
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
@@ -485,29 +489,57 @@ recordAppHistory(rawTxt, "TESTS", "TESTS");
       if (!btn) return;
       const btnText = (btn.innerText || "").replace(/\s+/g, " ").trim();
 
-      if (/^(☆\s*Save|★\s*Saved|Save|Bookmark)$/i.test(btnText)) {
+
+      if (/^(★\s*Save|★\s*Saved|Save|Bookmark)$/i.test(btnText)) {
         setTimeout(() => {
           try {
             const modalOrMain = (btn.closest("[role='dialog'], .fixed, main, body") || document.body) as HTMLElement;
+            const allTexts = Array.from(modalOrMain.querySelectorAll("div, p, h1, h2, h3, span, button"))
+              .map((el) => (el.textContent || "").replace(/\s+/g, " ").trim())
+              .filter((t) => t.length > 0);
+
+            // 1. प्रश्न का टेक्स्ट निकालें
             const qNode = Array.from(modalOrMain.querySelectorAll("div, p, h2, h3")).find((el) => {
               const t = (el.textContent || "").trim();
-              return t.length > 18 && t.length < 450 && !/Save|Report|Clear|Submit|Previous|Next/i.test(t);
+              return t.length > 18 && t.length < 500 && !/Save|Report|Clear|Submit|Previous|Next|व्याख्या|Explanation/i.test(t);
             });
             const qTitle = (qNode?.textContent || "").replace(/\s+/g, " ").trim();
             if (!qTitle) return;
 
+            // 2. टेस्ट / क्विज़ का नाम (Source) निकालें
+            const headerTitle = allTexts.find((t) => t.length > 4 && t.length < 80 && /BPSC|BPSSC|Test|Quiz|CCE|Prelims|Set|Practice|History|Polity|Geography|Science|Bihar/i.test(t) && t !== qTitle) || "BPSC Practice Test";
+
+            // 3. विकल्प (Options) निकालें
+            const optionEls = Array.from(modalOrMain.querySelectorAll("button, [role='radio'], label")).filter((el) => {
+              const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+              return t.length > 1 && t.length < 220 && t !== qTitle && !/Save|Saved|Report|Clear|Submit|Previous|Next|Solution|Explanation|व्याख्या/i.test(t);
+            });
+            const extractedOptions = Array.from(new Set(optionEls.map((el) => (el.textContent || "").replace(/\s+/g, " ").trim()))).slice(0, 5);
+
+            // 4. सही उत्तर और व्याख्या (Explanation) निकालें
+            const expNode = Array.from(modalOrMain.querySelectorAll("div, p")).find((el) => {
+              const t = (el.textContent || "").trim();
+              return t.length > 20 && (/व्याख्या|Explanation|Solution|सही उत्तर|Correct Answer/i.test(t)) && t !== qTitle;
+            });
+            const extractedExp = (expNode?.textContent || "व्याख्या उपलब्ध नहीं है।").replace(/\s+/g, " ").trim();
+
             const prevList: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
-            const exists = prevList.some((item: any) => item?.q === qTitle);
+            const exists = prevList.some((item: any) => item.q === qTitle);
             let nextList: any[];
+
             if (exists && /Saved/i.test(btnText)) {
-              nextList = prevList.filter((item: any) => item?.q !== qTitle);
+              nextList = prevList.filter((item: any) => item.q !== qTitle);
             } else if (!exists) {
               nextList = [
                 {
+                  id: `q_${Date.now()}`,
                   q: qTitle,
                   qIdx: 0,
-                  ans: "",
-                  exp: "Saved from Test / Weak Areas Practice",
+                  source: `Test > ${headerTitle}`,
+                  options: extractedOptions.length >= 2 ? extractedOptions : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"],
+                  correctIndex: 0,
+                  ans: extractedOptions[0] || "",
+                  exp: extractedExp,
                   savedAt: new Date().toLocaleDateString("en-IN"),
                 },
                 ...prevList,
@@ -515,6 +547,7 @@ recordAppHistory(rawTxt, "TESTS", "TESTS");
             } else {
               nextList = prevList;
             }
+
             localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
             setSavedBms(nextList);
           } catch {}
@@ -4114,6 +4147,297 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           </div>
         </div>
       )}
+
+      {selSection === "SAVED_QUESTIONS_VIEW" && (() => {
+        const list = Array.isArray(savedBms) ? savedBms : [];
+        const filtered = list.filter((item: any) =>
+          (item.q || "").toLowerCase().includes(sqSearch.toLowerCase()) ||
+          (item.source || "").toLowerCase().includes(sqSearch.toLowerCase())
+        );
+
+        const removeSavedItem = (qText: string, e?: React.MouseEvent) => {
+          if (e) e.stopPropagation();
+          const updated = list.filter((it: any) => it.q !== qText);
+          setSavedBms(updated);
+          localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(updated));
+          if (updated.length === 0) setSqMode("list");
+          else if (sqIdx >= updated.length) setSqIdx(updated.length - 1);
+        };
+
+        const reportSavedItem = (reason: string, e: React.MouseEvent) => {
+          e.stopPropagation();
+          setSqMenuId(null);
+          setSqSolReport(false);
+          alert(`रिपोर्ट दर्ज की गई: ${reason}`);
+        };
+
+        const stepBackHandler = () => {
+          if (sqMenuId || sqSolReport) {
+            setSqMenuId(null);
+            setSqSolReport(false);
+            return;
+          }
+          if (sqMode === "detail") {
+            const batchStart = Math.floor(sqIdx / 50) * 50;
+            setSqStart(batchStart);
+            setSqEnd(batchStart + 50);
+            setSqMode("list");
+          } else {
+            setSelSection("ALL");
+          }
+        };
+
+        const reasons = ["Wrong Question", "Wrong Answer", "Formatting Issue", "No Solution", "Wrong Translation", "Copyright Issue", "Others"];
+
+        return (
+          <div
+            onClick={() => { setSqMenuId(null); setSqSolReport(false); }}
+            className="fixed inset-0 z-50 bg-[#F4F6F8] text-slate-800 overflow-y-auto flex flex-col"
+          >
+            <div className="bg-white border-b border-slate-200 px-3 py-2.5 flex items-center gap-2.5 sticky top-0 z-30 shadow-sm">
+              <button
+                type="button"
+                onClick={stepBackHandler}
+                className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center font-bold text-lg text-slate-700"
+              >
+                ←
+              </button>
+              {sqMode === "list" ? (
+                <input
+                  type="text"
+                  placeholder="Search saved questions..."
+                  value={sqSearch}
+                  onChange={(e) => { setSqSearch(e.target.value); setSqStart(0); setSqEnd(50); }}
+                  className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded bg-slate-50 focus:outline-none focus:border-cyan-500"
+                />
+              ) : (
+                <span className="font-bold text-base text-slate-900">Saved Questions</span>
+              )}
+            </div>
+
+            {sqMode === "list" && (
+              <div className="max-w-3xl w-full mx-auto p-3 space-y-2.5 flex-1 pb-20">
+                <div className="text-xs font-semibold text-slate-500 px-1">
+                  Saved Questions ({list.length})
+                </div>
+
+                {sqStart > 0 && !sqSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setSqStart((p) => Math.max(0, p - 50))}
+                    className="w-full py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium rounded"
+                  >
+                    Load More
+                  </button>
+                )}
+
+                {list.length === 0 ? (
+                  <div className="bg-white p-8 rounded-lg border text-center text-sm text-slate-500">
+                    अभी कोई प्रश्न सेव नहीं है। क्विज़ के दौरान ★ Save पर क्लिक करें।
+                  </div>
+                ) : (
+                  filtered.slice(sqStart, sqEnd).map((item: any) => {
+                    const realIdx = list.findIndex((x: any) => x.q === item.q);
+                    return (
+                      <div
+                        key={realIdx}
+                        onClick={() => { setSqIdx(realIdx); setSqSelectedOpt(null); setSqMode("detail"); }}
+                        className="bg-white p-4 rounded border border-slate-200 shadow-sm hover:border-cyan-400 cursor-pointer relative"
+                      >
+                        <div className="flex justify-between items-start gap-2 text-xs text-slate-500 mb-1.5">
+                          <span>
+                            {realIdx + 1} of {list.length} - &gt; {item.source || "Test > BPSC Practice"}
+                          </span>
+                          <div className="flex items-center gap-2 shrink-0 relative">
+                            <button
+                              type="button"
+                              onClick={(e) => removeSavedItem(item.q, e)}
+                              className="text-sky-600 font-semibold"
+                            >
+                              🔖 Saved
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); setSqMenuId(sqMenuId === item.q ? null : item.q); }}
+                              className="px-1.5 py-0.5 text-slate-500 hover:bg-slate-100 rounded font-bold text-sm"
+                            >
+                              ⋮
+                            </button>
+                            {sqMenuId === item.q && (
+                              <div className="absolute right-0 top-6 w-44 bg-white border rounded shadow-lg z-40 py-1">
+                                {reasons.map((r) => (
+                                  <button
+                                    key={r}
+                                    type="button"
+                                    onClick={(e) => reportSavedItem(r, e)}
+                                    className="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+                                  >
+                                    {r}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-slate-800 text-sm font-medium leading-relaxed">{item.q}</p>
+                      </div>
+                    );
+                  })
+                )}
+
+                {sqEnd < filtered.length && (
+                  <button
+                    type="button"
+                    onClick={() => setSqEnd((p) => p + 50)}
+                    className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-600 text-white text-sm font-medium rounded"
+                  >
+                    Load More
+                  </button>
+                )}
+              </div>
+            )}
+
+            {sqMode === "detail" && list[sqIdx] && (() => {
+              const cur = list[sqIdx];
+              const opts = Array.isArray(cur.options) && cur.options.length > 0
+                ? cur.options
+                : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
+              const cIdx = typeof cur.correctIndex === "number" ? cur.correctIndex : 0;
+              const answered = sqSelectedOpt !== null;
+
+              return (
+                <div className="max-w-3xl w-full mx-auto bg-white flex-1 flex flex-col pb-24">
+                  <div className="p-4 border-b bg-slate-50 flex justify-between items-start gap-2">
+                    <div>
+                      <span className="text-xs text-slate-500 block">{sqIdx + 1} of {list.length} -</span>
+                      <span className="text-xs text-slate-600 font-medium">&gt; {cur.source || "Test > BPSC Practice"}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => removeSavedItem(cur.q, e)}
+                      className="text-xs text-sky-600 font-semibold px-2 py-1 rounded bg-sky-50 border border-sky-200"
+                    >
+                      🔖 Saved
+                    </button>
+                  </div>
+
+                  <div className="p-4 flex-1">
+                    <p className="text-slate-900 font-semibold text-base mb-5 leading-relaxed">{cur.q}</p>
+
+                    <div className="space-y-3">
+                      {opts.map((optText: string, i: number) => {
+                        const isCorr = i === cIdx;
+                        const isSel = i === sqSelectedOpt;
+                        let boxCls = "border-slate-200 bg-white text-slate-800";
+                        let numCls = "border-slate-400 text-slate-700 bg-white";
+
+                        if (answered) {
+                          if (isCorr) {
+                            boxCls = "border-green-500 bg-green-100/80 text-slate-900";
+                            numCls = "border-green-600 bg-green-600 text-white";
+                          } else if (isSel) {
+                            boxCls = "border-red-400 bg-red-100/70 text-slate-900";
+                            numCls = "border-red-600 bg-red-600 text-white";
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => setSqSelectedOpt(i)}
+                            className={`w-full text-left p-3.5 rounded-lg border flex items-center justify-between gap-3 transition ${boxCls}`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${numCls}`}>
+                                {i + 1}
+                              </span>
+                              <span className="text-sm font-medium">{optText}</span>
+                            </div>
+                            {answered && isCorr && (
+                              <span className="px-2.5 py-0.5 rounded bg-green-600 text-white text-[11px] font-semibold shrink-0">
+                                ✓ Correct Answer
+                              </span>
+                            )}
+                            {answered && isSel && !isCorr && (
+                              <span className="px-2.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-semibold shrink-0">
+                                ✗ Incorrect Answer
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {answered && (
+                      <div className="mt-6 pt-4 border-t border-slate-200">
+                        <div className="flex justify-between items-center mb-2 relative">
+                          <h3 className="text-base font-bold text-slate-900">Solution: {cIdx + 1}</h3>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); setSqSolReport(!sqSolReport); }}
+                            className="text-xs text-slate-600 font-medium"
+                          >
+                            ⓘ Report
+                          </button>
+                          {sqSolReport && (
+                            <div className="absolute right-0 top-6 w-44 bg-white border rounded shadow-lg z-40 py-1">
+                              {reasons.map((r) => (
+                                <button
+                                  key={r}
+                                  type="button"
+                                  onClick={(e) => reportSavedItem(r, e)}
+                                  className="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+                                >
+                                  {r}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                          {cur.exp || "व्याख्या उपलब्ध नहीं है।"}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="fixed bottom-0 left-0 right-0 bg-slate-800 text-white px-4 py-3 flex items-center justify-between max-w-3xl mx-auto z-30">
+                    <button
+                      type="button"
+                      disabled={sqIdx === 0}
+                      onClick={() => { setSqIdx((p) => p - 1); setSqSelectedOpt(null); }}
+                      className="px-4 py-1.5 rounded bg-slate-700 disabled:opacity-40 text-sm"
+                    >
+                      ‹ Previous
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={stepBackHandler}
+                      className="w-12 h-12 -mt-6 rounded-full bg-cyan-500 border-4 border-slate-800 flex items-center justify-center shadow-lg hover:bg-cyan-400"
+                    >
+                      <span className="text-xl font-bold leading-none">≡</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={sqIdx === list.length - 1}
+                      onClick={() => { setSqIdx((p) => p + 1); setSqSelectedOpt(null); }}
+                      className="px-4 py-1.5 rounded bg-slate-700 disabled:opacity-40 text-sm"
+                    >
+                      Next ›
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        );
+      })()}
+
+
+
 
       {(selSection === "SETTINGS_PROFILE" ||
         selSection === "SETTINGS_EXAMS" ||
