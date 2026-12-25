@@ -231,7 +231,13 @@ function SmartFlashcardsBox({ examId }: { examId?: string }) {
   );
 }
 export default function CrackBPSC() {
-  
+ 
+  const [role, setRole] = useState<string>("STUDENT");
+  const [syncTick, setSyncTick] = useState<number>(0);
+  const [checkoutOpen, setCheckoutOpen] = useState<boolean>(false);
+  const [analyticsTarget, setAnalyticsTarget] = useState<any>(null);
+  const [showAddStaffForm, setShowAddStaffForm] = useState<boolean>(false);
+  const [newStaffForm, setNewStaffForm] = useState<any>({ name: "", email: "", role: "STAFF" });
   const [sqMode, setSqMode] = useState<"list" | "detail">("list");
   const [sqIdx, setSqIdx] = useState<number>(0);
   const [sqSelectedOpt, setSqSelectedOpt] = useState<number | null>(null);
