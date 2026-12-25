@@ -2940,20 +2940,64 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 )}
                 <button
                   type="button"
-                  onClick={() => {
-                    if (bookmarkedQs.includes(safeIdx)) {
-                      setBookmarkedQs(bookmarkedQs.filter((b: number) => b !== safeIdx));
-                    } else {
-                      setBookmarkedQs([...bookmarkedQs, safeIdx]);
-                    }
-                  }}
-                  className={`px-2 py-1 rounded border text-xs font-bold transition ${
-                    bookmarkedQs.includes(safeIdx)
-                      ? "bg-amber-50 border-amber-400 text-amber-600"
-                      : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  {bookmarkedQs.includes(safeIdx) ? "★ Saved" : "☆ Save"}
+                  
+            onClick={() => {
+              const qText = renderBilingualQ(q);
+              const testName = sessionStorage.getItem("cb_active_test_title") || selSubExam || "BPSC Practice Test";
+              const cleanOpts = (Array.isArray(optsList) ? optsList : []).map((o: any) => renderBilingualOpt(o));
+              const cIdx = typeof q?.correct === "number" ? q.correct : 0;
+              const expText = String(q?.exp || q?.explanation || "व्याख्या उपलब्ध नहीं है।");
+
+              const prevList: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
+              const alreadySaved = prevList.some((item: any) => item.q === qText);
+
+              if (alreadySaved) {
+                setBookmarkedQs(bookmarkedQs.filter((b: number) => b !== safeIdx));
+                const nextList = prevList.filter((item: any) => item.q !== qText);
+                localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
+                setSavedBms(nextList);
+              } else {
+                if (!bookmarkedQs.includes(safeIdx)) {
+                  setBookmarkedQs([...bookmarkedQs, safeIdx]);
+                }
+                const nextList = [
+                  {
+                    id: `q_${Date.now()}_${safeIdx}`,
+                    q: qText,
+                    qIdx: safeIdx,
+                    source: `Test > ${testName}`,
+                    options: cleanOpts.length >= 2 ? cleanOpts : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"],
+                    correctIndex: cIdx,
+                    ans: cleanOpts[cIdx] || "",
+                    exp: expText,
+                    savedAt: new Date().toLocaleDateString("en-IN"),
+                  },
+                  ...prevList,
+                ];
+                localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
+                setSavedBms(nextList);
+              }
+            }}
+            className={`px-2.5 py-1 rounded border text-xs font-bold transition flex items-center gap-1 ${
+              Array.isArray(savedBms) && savedBms.some((item: any) => item.q === renderBilingualQ(q))
+                ? "bg-amber-400 border-amber-500 text-slate-950 shadow-sm"
+                : "bg-white border-amber-300 text-slate-700 hover:bg-amber-50"
+            }`}
+          >
+            <span
+              className={`text-sm leading-none ${
+                Array.isArray(savedBms) && savedBms.some((item: any) => item.q === renderBilingualQ(q))
+                  ? "text-slate-950"
+                  : "text-amber-500"
+              }`}
+            >
+              {Array.isArray(savedBms) && savedBms.some((item: any) => item.q === renderBilingualQ(q)) ? "★" : "☆"}
+            </span>
+            <span>
+              {Array.isArray(savedBms) && savedBms.some((item: any) => item.q === renderBilingualQ(q)) ? "Saved" : "Save"}
+            </span>
+
+
                 </button>
                 <button
                   type="button"
@@ -4259,8 +4303,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                               type="button"
                               onClick={(e) => removeSavedItem(item.q, e)}
                               className="text-sky-600 font-semibold"
-                            >
-                              🔖 Saved
+                            >                             
+<span className="text-amber-500 text-sm">★</span> Saved                           
                             </button>
                             <button
                               type="button"
@@ -4323,7 +4367,10 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                       onClick={(e) => removeSavedItem(cur.q, e)}
                       className="text-xs text-sky-600 font-semibold px-2 py-1 rounded bg-sky-50 border border-sky-200"
                     >
-                      🔖 Saved
+                      
+<span className="text-amber-500 text-sm">★</span> Saved
+
+                      
                     </button>
                   </div>
 
