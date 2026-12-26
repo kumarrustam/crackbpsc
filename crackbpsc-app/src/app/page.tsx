@@ -4310,94 +4310,138 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           }
         };
         const reasons = ["Wrong Question", "Wrong Answer", "Formatting Issue", "No Solution", "Wrong Translation", "Copyright Issue", "Others"];
-      
+
         const renderCompiledQuestion = (rawText: string) => {
           const text = String(rawText || "").trim();
-          const hasList1 = /(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i.test(text);
-          const hasList2 = /(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i.test(text);
 
-          if (hasList1 && hasList2) {
-            const m1 = text.match(/(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i);
-            const m2 = text.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
-            if (m1 && m2 && m1.index !== undefined && m2.index !== undefined) {
-              const intro = text.slice(0, m1.index).trim();
-              const part1 = text.slice(m1.index, m2.index).trim();
-              let part2 = text.slice(m2.index).trim();
-              let outro = "";
-              const outroMatch = part2.match(/(कूट\s*:?|Codes?\s*:?|नीचे दिए गए कूट.*)$/i);
-              if (outroMatch && outroMatch.index !== undefined) {
-                outro = outroMatch[0].trim();
-                part2 = part2.slice(0, outroMatch.index).trim();
-              }
-              const leftSplit = part1.split(/(?=\(?[a-dA-D][\.\)]\s*)/);
-              const leftHeader = (leftSplit[0] || "सूची - I").trim();
-              const leftRows = leftSplit.slice(1).map((s) => s.trim()).filter(Boolean);
+          const m1 = text.match(/(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i);
+          const m2 = text.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
+
+          if (m1 && m2 && m1.index !== undefined && m2.index !== undefined) {
+            const intro = text.slice(0, m1.index).trim();
+            let restAfterM1 = text.slice(m1.index).trim();
+            let outro = "";
+
+            const outroMatch = restAfterM1.match(/(कूट\s*:?|Codes?\s*:?|नीचे दिए गए कूट[\s\S]*|सूची के नीचे दिए गए[\s\S]*)$/i);
+            if (outroMatch && outroMatch.index !== undefined) {
+              outro = outroMatch[0].trim();
+              restAfterM1 = restAfterM1.slice(0, outroMatch.index).trim();
+            }
+
+            const relM2 = restAfterM1.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
+            const firstItemMatch = restAfterM1.match(/(?:^|\s)(\([a-dA-D]\)|[a-dA-D][\.\)])\s+/);
+
+            let leftHeader = "सूची - I";
+            let rightHeader = "सूची - II";
+            let leftRows: string[] = [];
+            let rightRows: string[] = [];
+
+            if (relM2 && relM2.index !== undefined && firstItemMatch && firstItemMatch.index !== undefined && relM2.index < firstItemMatch.index) {
+              leftHeader = restAfterM1.slice(0, relM2.index).trim();
+              rightHeader = restAfterM1.slice(relM2.index, firstItemMatch.index).trim();
+              const body = restAfterM1.slice(firstItemMatch.index).trim();
+
+              const normalizedBody = body.replace(/(?:^|\s)(\([a-dA-D]\)|[a-dA-D][\.\)])\s+/g, "\n$1 ");
+              const rowChunks = normalizedBody.split("\n").map((s) => s.trim()).filter(Boolean);
+
+              rowChunks.forEach((chunk) => {
+                const splitChunk = chunk.replace(/\s+(\([1-5ivxIVX]+\)|(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-5])[\.\)])\s+/, "\n$1 ").split("\n");
+                leftRows.push((splitChunk[0] || "").trim());
+                rightRows.push((splitChunk[1] || "").trim());
+              });
+            } else if (relM2 && relM2.index !== undefined) {
+              const part1 = restAfterM1.slice(0, relM2.index).trim();
+              const part2 = restAfterM1.slice(relM2.index).trim();
+
+              const normLeft = part1.replace(/(?:^|\s)(\([a-dA-D]\)|[a-dA-D][\.\)])\s+/g, "\n$1 ");
+              const leftParts = normLeft.split("\n").map((s) => s.trim()).filter(Boolean);
+              leftHeader = leftParts[0] || "सूची - I";
+              leftRows = leftParts.slice(1);
+
               const rightHeaderMatch = part2.match(/^((?:सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))(?:\s*\([^)]+\))?)/i);
-              const rightHeader = rightHeaderMatch ? rightHeaderMatch[1].trim() : "सूची - II";
+              rightHeader = rightHeaderMatch ? rightHeaderMatch[1].trim() : "सूची - II";
               const rightBody = rightHeaderMatch ? part2.slice(rightHeaderMatch[0].length).trim() : part2;
-              let rightRows = rightBody.split(/(?=(?:\b(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-4])\s*[\.\)]|\([1-4ivxIVX]+\))\s*)/).map((s) => s.trim()).filter(Boolean);
-              if (rightRows.length < 2 && leftRows.length > 0) {
-                const words = rightBody.split(/\s+/);
-                const chunkSize = Math.ceil(words.length / leftRows.length);
-                rightRows = Array.from({ length: leftRows.length }, (_, idx) =>
-                  `${idx + 1}. ${words.slice(idx * chunkSize, (idx + 1) * chunkSize).join(" ")}`
-                ).filter((r) => r.replace(/^\d+\.\s*/, "").trim().length > 0);
-              }
-              const maxRows = Math.max(leftRows.length, rightRows.length);
+
+              const normRight = rightBody.replace(/(?:^|\s)(\([1-5ivxIVX]+\)|(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-5])[\.\)])\s+/g, "\n$1 ");
+              rightRows = normRight.split("\n").map((s) => s.trim()).filter(Boolean);
+            }
+
+            const maxRows = Math.max(leftRows.length, rightRows.length);
+            if (maxRows > 0) {
               return (
-                <div className="space-y-3">
+                <div className="space-y-3 w-full">
                   {intro && <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed">{intro}</p>}
-                  {maxRows > 0 && (
-                    <div className="overflow-x-auto my-2">
-                      <table className="w-full max-w-md border-collapse border border-slate-500 text-xs sm:text-sm bg-[#F8FAFC]">
-                        <thead>
-                          <tr className="bg-slate-200/80 text-slate-900 font-bold">
-                            <th className="border border-slate-500 px-3 py-2 text-center w-1/2 whitespace-pre-line">{leftHeader.replace(/\s*\(/, "\n(")}</th>
-                            <th className="border border-slate-500 px-3 py-2 text-center w-1/2 whitespace-pre-line">{rightHeader.replace(/\s*\(/, "\n(")}</th>
+                  <div className="w-full my-2">
+                    <table className="w-full table-fixed border-collapse border border-slate-500 text-xs sm:text-sm bg-[#F8FAFC]">
+                      <thead>
+                        <tr className="bg-slate-200/90 text-slate-900 font-bold">
+                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words whitespace-pre-line">{leftHeader.replace(/\s*\(/, "\n(")}</th>
+                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words whitespace-pre-line">{rightHeader.replace(/\s*\(/, "\n(")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Array.from({ length: maxRows }).map((_, rIdx) => (
+                          <tr key={rIdx} className="bg-white">
+                            <td className="border border-slate-500 px-2.5 py-2 font-medium text-slate-800 align-top break-words whitespace-normal">{leftRows[rIdx] || ""}</td>
+                            <td className="border border-slate-500 px-2.5 py-2 font-medium text-slate-800 align-top break-words whitespace-normal">{rightRows[rIdx] || ""}</td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {Array.from({ length: maxRows }).map((_, rIdx) => (
-                            <tr key={rIdx} className="bg-white">
-                              <td className="border border-slate-500 px-3 py-2 font-medium text-slate-800 align-top">{leftRows[rIdx] || ""}</td>
-                              <td className="border border-slate-500 px-3 py-2 font-medium text-slate-800 align-top">{rightRows[rIdx] || ""}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                  {outro && <p className="text-slate-800 font-semibold text-xs sm:text-sm">{outro}</p>}
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {outro && <p className="text-slate-800 font-semibold text-xs sm:text-sm leading-relaxed">{outro}</p>}
                 </div>
               );
             }
           }
 
-          if (/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))/i.test(text) && /(कारण\s*\(R\)|Reason\s*\(R\))/i.test(text)) {
+ 
+          if (/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))\s*:/i.test(text) && /(कारण\s*\(R\)|Reason\s*\(R\))\s*:/i.test(text)) {
             const parts = text
-              .replace(/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))/i, "\n$1")
-              .replace(/(कारण\s*\(R\)|Reason\s*\(R\))/i, "\n$1")
-              .replace(/(कूट\s*:?|नीचे दिए गए कूट|Codes?\s*:?)/i, "\n$1")
+              .replace(/\s+(?=(?:कथन|अभिकथन|Assertion)\s*\(A\)\s*:)/gi, "\n")
+              .replace(/\s+(?=(?:कारण|Reason)\s*\(R\)\s*:)/gi, "\n")
+              .replace(/\s+(?=(?:कूट\s*:?|नीचे दिए गए कूट|Codes?\s*:?))/gi, "\n")
               .split("\n").map((l) => l.trim()).filter(Boolean);
+
             return (
               <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
                 {parts.map((line, i) => (
-                  <p key={i} className={i === 0 ? "font-semibold" : "font-medium text-slate-800"}>{line}</p>
+                  <p key={i} className={i === 0 ? "font-semibold text-slate-900" : "font-medium text-slate-800"}>{line}</p>
                 ))}
               </div>
             );
           }
 
-          if (/(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text)) {
-            const formattedLines = text
+          const hasIntroConsider = /(?:कथनों पर विचार कीजिए|statements?\s*:|विचार कीजिए\s*:)/i.test(text);
+          const hasNumberedStmts = /(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text);
+
+          if (hasNumberedStmts || (hasIntroConsider && text.includes("\n"))) {
+            const normalized = text
               .replace(/\s+(?=[1-5]\.\s+)/g, "\n")
-              .replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|Which of the above|Select the correct))/i, "\n")
-              .split("\n").map((l) => l.trim()).filter(Boolean);
+              .replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|कूट\b|Which of the above|Select the correct))/gi, "\n");
+
+            const rawLines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
+            let stmtCounter = 0;
+
             return (
               <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
-                {formattedLines.map((line, i) => (
-                  <p key={i} className={/^[1-5]\.\s+/.test(line) ? "font-medium text-slate-800" : "font-semibold text-slate-900"}>{line}</p>
-                ))}
+                {rawLines.map((line, i) => {
+                  const isIntro = i === 0;
+                  const isOutro = /^(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|कूट\b|Which of the above|Select the correct)/i.test(line);
+
+                  if (isIntro || isOutro) {
+                    return <p key={i} className="font-semibold text-slate-900">{line}</p>;
+                  }
+
+                  stmtCounter += 1;
+                  const cleanStmt = line.replace(/^[1-5][\.\)]\s*/, "");
+                  return (
+                    <p key={i} className="font-medium text-slate-800">
+                      <span className="font-bold text-slate-900 mr-1.5">{stmtCounter}.</span>
+                      {cleanStmt}
+                    </p>
+                  );
+                })}
               </div>
             );
           }
@@ -4405,6 +4449,9 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           return <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed whitespace-pre-line">{text}</p>;
         };
 
+     
+        
+                      
         return (
           <div
             onClick={() => { setSqMenuId(null); setSqSolReport(false); }}
