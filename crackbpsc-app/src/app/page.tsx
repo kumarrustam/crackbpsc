@@ -247,69 +247,7 @@ export default function CrackBPSC() {
   const [sqSolReport, setSqSolReport] = useState<boolean>(false);  
   const [sqLang, setSqLang] = useState<"HI" | "EN" | "BOTH">("HI");      
   const [sqTranslatedCache, setSqTranslatedCache] = useState<Record<string, { q: string; opts: string[]; exp: string }>>({});
-  useEffect(() => {
-    if (selSection !== "SAVED_QUESTIONS_VIEW" || sqMode !== "detail" || sqLang === "HI") return;
-    const cur = Array.isArray(savedBms) ? savedBms[sqIdx] : null;
-    if (!cur || !cur.q) return;
-    if (cur.q_en && cur.q_en !== cur.q) return;
-    if (sqTranslatedCache[cur.q]) return;
-    const translateToEn = async (txt: string) => {
-      if (!txt || !/[\u0900-\u097F]/.test(txt)) return txt;
-      try {
-        const res = await fetch(       
-          ["https://", "translate.", "googleapis.com", "/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=", encodeURIComponent(txt)].join("")
-        );
-        const data = await res.json();
-        return Array.isArray(data?.[0]) ? data[0].map((s: any) => s[0]).join("") : txt;
-      } catch {
-        return txt;
-      }
-    };
-    (async () => {
-      const enQ = await translateToEn(cur.q);
-      const rawOpts = Array.isArray(cur.options) ? cur.options : [];
-      const enOpts = await Promise.all(rawOpts.map((o: string) => translateToEn(o)));
-      const enExp = await translateToEn(cur.exp || "");
-      setSqTranslatedCache((prev) => ({ ...prev, [cur.q]: { q: enQ, opts: enOpts, exp: enExp } }));
-    })();
-  }, [selSection, sqMode, sqLang, sqIdx, savedBms]);
-  useEffect(() => {
-    const syncCloudSaved = async () => {
-      try {
-        const localSaved = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
-        if (Array.isArray(localSaved) && localSaved.length > 0) {
-          setSavedBms(localSaved);
-        }
-        const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
-        const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
-        const res = await fetch(
-          `${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&order=created_at.desc`,
-          {
-            headers: {
-              apikey: SB_KEY,
-              Authorization: `Bearer ${SB_KEY}`,
-            },
-          }
-        );
-        if (res.ok) {
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
-            const mapped = rows.map((r: any) => ({
-              id: r.id,
-              q: r.question_text,
-              source: r.source || "Test > BPSC Practice",
-              options: r.options || [],
-              correctIndex: r.correct_index ?? 0,
-              exp: r.explanation || "व्याख्या उपलब्ध नहीं है।",
-            }));
-            setSavedBms(mapped);
-            localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(mapped));
-          }
-        }
-      } catch {}
-    };
-    syncCloudSaved();
-  }, []);
+          
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
