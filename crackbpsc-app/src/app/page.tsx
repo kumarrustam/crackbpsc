@@ -247,6 +247,37 @@ export default function CrackBPSC() {
   const [sqSolReport, setSqSolReport] = useState<boolean>(false);  
   const [sqLang, setSqLang] = useState<"HI" | "EN" | "BOTH">("HI");
   useEffect(() => {
+    
+  const [sqTranslatedCache, setSqTranslatedCache] = useState<Record<string, { q: string; opts: string[]; exp: string }>>({});
+
+  useEffect(() => {
+    if (selSection !== "SAVED_QUESTIONS_VIEW" || sqMode !== "detail" || sqLang === "HI") return;
+    const cur = Array.isArray(savedBms) ? savedBms[sqIdx] : null;
+    if (!cur || !cur.q) return;
+    if (cur.q_en && cur.q_en !== cur.q) return;
+    if (sqTranslatedCache[cur.q]) return;
+
+    const translateToEn = async (txt: string) => {
+      if (!txt || !/[\u0900-\u097F]/.test(txt)) return txt;
+      try {
+        const res = await fetch(
+          `https://googleapis.com{encodeURIComponent(txt)}`
+        );
+        const data = await res.json();
+        return Array.isArray(data?.[0]) ? data[0].map((s: any) => s[0]).join("") : txt;
+      } catch {
+        return txt;
+      }
+    };
+
+    (async () => {
+      const enQ = await translateToEn(cur.q);
+      const rawOpts = Array.isArray(cur.options) ? cur.options : [];
+      const enOpts = await Promise.all(rawOpts.map((o: string) => translateToEn(o)));
+      const enExp = await translateToEn(cur.exp || "");
+      setSqTranslatedCache((prev) => ({ ...prev, [cur.q]: { q: enQ, opts: enOpts, exp: enExp } }));
+    })();
+  }, [selSection, sqMode, sqLang, sqIdx, savedBms]);
     const syncCloudSaved = async () => {
       try {
         const localSaved = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
@@ -2973,51 +3004,77 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 )}
                 <button
                   type="button"
-            
+        
             onClick={async () => {
-              const qText = renderBilingualQ(q);
+              const splitBi = (raw: any) => {
+                if (!raw) return { hi: "", en: "" };
+                if (typeof raw === "object") {
+                  return {
+                    hi: String(raw.hi || raw.text_hi || raw.q_hi || raw.text || raw.q || "").trim(),
+                    en: String(raw.en || raw.text_en || raw.q_en || raw.text || raw.q || "").trim(),
+                  };
+                }
+                const str = String(raw).trim();
+                if (str.includes("|")) {
+                  const parts = str.split("|").map((p) => p.trim());
+                  return { hi: parts[0] || str, en: parts[1] || parts[0] || str };
+                }
+                return { hi: str, en: str };
+              };
+
+              const qBi = splitBi(q?.q || q?.text || q);
+              const qHi = q?.q_hi || q?.hi || qBi.hi || renderBilingualQ(q);
+              const qEn = q?.q_en || q?.en || qBi.en || qHi;
               const testName = sessionStorage.getItem("cb_active_test_title") || selSubExam || "BPSC Practice Test";
-              const cleanOpts = (Array.isArray(optsList) ? optsList : []).map((o: any) => renderBilingualOpt(o));
+
+              const rawOpts = Array.isArray(optsList) ? optsList : [];
+              const optsHi = rawOpts.map((o: any) => o?.hi || o?.text_hi || splitBi(o).hi || renderBilingualOpt(o));
+              const optsEn = rawOpts.map((o: any) => o?.en || o?.text_en || splitBi(o).en || renderBilingualOpt(o));
+
               const cIdx = typeof q?.correct === "number" ? q.correct : 0;
-              const expText = String(q?.exp || q?.explanation || "व्याख्या उपलब्ध नहीं है।");
+              const expBi = splitBi(q?.exp || q?.explanation);
+              const expHi = String(q?.exp_hi || expBi.hi || "व्याख्या उपलब्ध नहीं है।");
+              const expEn = String(q?.exp_en || expBi.en || expHi);
 
               const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
               const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
 
               const prevList: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
-              const alreadySaved = prevList.some((item: any) => item.q === qText);
+              const alreadySaved = prevList.some((item: any) => item.q === qHi || item.q_hi === qHi);
 
               if (alreadySaved) {
                 setBookmarkedQs(bookmarkedQs.filter((b: number) => b !== safeIdx));
-                const nextList = prevList.filter((item: any) => item.q !== qText);
+                const nextList = prevList.filter((item: any) => item.q !== qHi && item.q_hi !== qHi);
                 localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
                 setSavedBms(nextList);
 
                 try {
                   await fetch(
-                    `${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&question_text=eq.${encodeURIComponent(qText)}`,
-                    {
-                      method: "DELETE",
-                      headers: {
-                        apikey: SB_KEY,
-                        Authorization: `Bearer ${SB_KEY}`,
-                      },
-                    }
+                    `${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&question_text=eq.${encodeURIComponent(qHi)}`,
+                    { method: "DELETE", headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
                   );
                 } catch {}
               } else {
                 if (!bookmarkedQs.includes(safeIdx)) setBookmarkedQs([...bookmarkedQs, safeIdx]);
-                const finalOpts = cleanOpts.length >= 2 ? cleanOpts : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
+                const finalOptsHi = optsHi.length >= 2 ? optsHi : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
+                const finalOptsEn = optsEn.length >= 2 ? optsEn : finalOptsHi;
+
                 const nextList = [
                   {
                     id: `q_${Date.now()}_${safeIdx}`,
-                    q: qText,
+                    q: qHi,
+                    q_hi: qHi,
+                    q_en: qEn,
                     qIdx: safeIdx,
                     source: `Test > ${testName}`,
-                    options: finalOpts,
+                    options: finalOptsHi,
+                    options_hi: finalOptsHi,
+                    options_en: finalOptsEn,
                     correctIndex: cIdx,
-                    ans: finalOpts[cIdx] || "",
-                    exp: expText,
+                    ans: finalOptsHi[cIdx] || "",
+                    exp: expHi,
+                    exp_hi: expHi,
+                    exp_en: expEn,
                   },
                   ...prevList,
                 ];
@@ -3035,16 +3092,16 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     },
                     body: JSON.stringify({
                       user_id: uid,
-                      question_text: qText,
+                      question_text: qHi,
                       source: `Test > ${testName}`,
-                      options: finalOpts,
+                      options: finalOptsHi,
                       correct_index: cIdx,
-                      explanation: expText,
+                      explanation: expHi,
                     }),
                   });
                 } catch {}
               }
-            }}
+            }}                    
                   
             className={`px-2.5 py-1 rounded border text-xs font-bold transition flex items-center gap-1 ${
               Array.isArray(savedBms) && savedBms.some((item: any) => item.q === renderBilingualQ(q))
@@ -4585,11 +4642,16 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               </div>
             )}
 
-            {sqMode === "detail" && list[sqIdx] && (() => {
+            {sqMode === "detail" && list[sqIdx] && (() => {     
               const cur = list[sqIdx];
-              const opts = Array.isArray(cur.options) && cur.options.length > 0
-                ? cur.options
-                : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
+              const cachedEn = sqTranslatedCache[cur.q];
+              const qHiFinal = cur.q_hi || cur.q;
+              const qEnFinal = (cur.q_en && cur.q_en !== cur.q) ? cur.q_en : (cachedEn?.q || qHiFinal);
+              const optsHi = Array.isArray(cur.options_hi) ? cur.options_hi : (Array.isArray(cur.options) && cur.options.length > 0 ? cur.options : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"]);
+              const optsEn = (Array.isArray(cur.options_en) && cur.options_en[0] !== optsHi[0]) ? cur.options_en : (cachedEn?.opts || optsHi);
+              const opts = sqLang === "EN" ? optsEn : optsHi;
+              const expHiFinal = cur.exp_hi || cur.exp || "व्याख्या उपलब्ध नहीं है।";
+              const expEnFinal = (cur.exp_en && cur.exp_en !== cur.exp) ? cur.exp_en : (cachedEn?.exp || expHiFinal);
               const cIdx = typeof cur.correctIndex === "number" ? cur.correctIndex : 0;
               const answered = sqSelectedOpt !== null;
 
@@ -4603,22 +4665,19 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     <button
                       type="button"
                       onClick={(e) => removeSavedItem(cur.q, e)}
-                      className="text-xs text-sky-600 font-semibold px-2 py-1 rounded bg-sky-50 border border-sky-200"
+                      className="text-xs text-sky-600 font-semibold px-2.5 py-1 rounded bg-sky-50 border border-sky-200 flex items-center gap-1"
                     >
-                      
-<span className="text-amber-500 text-sm">★</span> Saved
-                     
+                      <span className="text-amber-500 text-sm">★</span> Saved
                     </button>
                   </div>
 
                   <div className="p-4 flex-1">
-                    
                     <div className="mb-5 space-y-4">
-                      {sqLang !== "EN" && renderCompiledQuestion(cur.q_hi || cur.q)}
-                      {sqLang === "BOTH" && cur.q_en && cur.q_en !== cur.q && (
-                        <div className="pt-3 border-t border-dashed border-slate-300">{renderCompiledQuestion(cur.q_en)}</div>
+                      {sqLang !== "EN" && renderCompiledQuestion(qHiFinal)}
+                      {sqLang === "BOTH" && (
+                        <div className="pt-3 border-t border-dashed border-slate-300">{renderCompiledQuestion(qEnFinal)}</div>
                       )}
-                      {sqLang === "EN" && renderCompiledQuestion(cur.q_en || cur.q)}
+                      {sqLang === "EN" && renderCompiledQuestion(qEnFinal)}
                     </div>
 
                     <div className="space-y-3">
@@ -4692,9 +4751,16 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                             </div>
                           )}
                         </div>
-                        <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">
-                          {cur.exp || "व्याख्या उपलब्ध नहीं है।"}
-                        </p>
+                        
+                        <div className="text-sm text-slate-800 leading-relaxed whitespace-pre-line space-y-2">
+                          {sqLang !== "EN" && <p>{expHiFinal}</p>}
+                          {sqLang === "BOTH" && (
+                            <p className="pt-2 border-t border-dashed border-slate-300 text-slate-700">{expEnFinal}</p>
+                          )}
+                          {sqLang === "EN" && <p>{expEnFinal}</p>}
+                        </div>
+
+
                       </div>
                     )}
                   </div>
