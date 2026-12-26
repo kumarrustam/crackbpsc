@@ -245,23 +245,19 @@ export default function CrackBPSC() {
   const [sqSearch, setSqSearch] = useState<string>("");
   const [sqMenuId, setSqMenuId] = useState<string | null>(null);
   const [sqSolReport, setSqSolReport] = useState<boolean>(false);  
-  const [sqLang, setSqLang] = useState<"HI" | "EN" | "BOTH">("HI");
-  useEffect(() => {
-    
+  const [sqLang, setSqLang] = useState<"HI" | "EN" | "BOTH">("HI");      
   const [sqTranslatedCache, setSqTranslatedCache] = useState<Record<string, { q: string; opts: string[]; exp: string }>>({});
-
   useEffect(() => {
     if (selSection !== "SAVED_QUESTIONS_VIEW" || sqMode !== "detail" || sqLang === "HI") return;
     const cur = Array.isArray(savedBms) ? savedBms[sqIdx] : null;
     if (!cur || !cur.q) return;
     if (cur.q_en && cur.q_en !== cur.q) return;
     if (sqTranslatedCache[cur.q]) return;
-
     const translateToEn = async (txt: string) => {
       if (!txt || !/[\u0900-\u097F]/.test(txt)) return txt;
       try {
-        const res = await fetch(
-          `https://googleapis.com{encodeURIComponent(txt)}`
+        const res = await fetch(       
+          ["https://", "translate.", "googleapis.com", "/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=", encodeURIComponent(txt)].join("")
         );
         const data = await res.json();
         return Array.isArray(data?.[0]) ? data[0].map((s: any) => s[0]).join("") : txt;
@@ -269,7 +265,6 @@ export default function CrackBPSC() {
         return txt;
       }
     };
-
     (async () => {
       const enQ = await translateToEn(cur.q);
       const rawOpts = Array.isArray(cur.options) ? cur.options : [];
@@ -278,6 +273,7 @@ export default function CrackBPSC() {
       setSqTranslatedCache((prev) => ({ ...prev, [cur.q]: { q: enQ, opts: enOpts, exp: enExp } }));
     })();
   }, [selSection, sqMode, sqLang, sqIdx, savedBms]);
+  useEffect(() => {
     const syncCloudSaved = async () => {
       try {
         const localSaved = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
