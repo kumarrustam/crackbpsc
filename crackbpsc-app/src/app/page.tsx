@@ -246,6 +246,47 @@ export default function CrackBPSC() {
   const [sqSearch, setSqSearch] = useState<string>("");
   const [sqMenuId, setSqMenuId] = useState<string | null>(null);
   const [sqSolReport, setSqSolReport] = useState<boolean>(false);
+  useEffect(() => {
+    const syncCloudSaved = async () => {
+      try {
+        const localSaved = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
+        if (Array.isArray(localSaved) && localSaved.length > 0) {
+          setSavedBms(localSaved);
+        }
+
+        const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
+        const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
+
+        const res = await fetch(
+          `${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&order=created_at.desc`,
+          {
+            headers: {
+              apikey: SB_KEY,
+              Authorization: `Bearer ${SB_KEY}`,
+            },
+          }
+        );
+
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            const mapped = rows.map((r: any) => ({
+              id: r.id,
+              q: r.question_text,
+              source: r.source || "Test > BPSC Practice",
+              options: r.options || [],
+              correctIndex: r.correct_index ?? 0,
+              exp: r.explanation || "व्याख्या उपलब्ध नहीं है।",
+            }));
+            setSavedBms(mapped);
+            localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(mapped));
+          }
+        }
+      } catch {}
+    };
+    syncCloudSaved();
+  }, []);
+
 
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
@@ -2922,8 +2963,6 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 </div>
               </div>
 
-
-
               <div className="flex items-center gap-2">
                 {ans[safeIdx] !== undefined && (
                   <button
@@ -2940,13 +2979,16 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 )}
                 <button
                   type="button"
-                  
-            onClick={() => {
+            
+            onClick={async () => {
               const qText = renderBilingualQ(q);
               const testName = sessionStorage.getItem("cb_active_test_title") || selSubExam || "BPSC Practice Test";
               const cleanOpts = (Array.isArray(optsList) ? optsList : []).map((o: any) => renderBilingualOpt(o));
               const cIdx = typeof q?.correct === "number" ? q.correct : 0;
               const expText = String(q?.exp || q?.explanation || "व्याख्या उपलब्ध नहीं है।");
+
+              const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
+              const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
 
               const prevList: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
               const alreadySaved = prevList.some((item: any) => item.q === qText);
@@ -2956,28 +2998,60 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                 const nextList = prevList.filter((item: any) => item.q !== qText);
                 localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
                 setSavedBms(nextList);
+
+                try {
+                  await fetch(
+                    `${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&question_text=eq.${encodeURIComponent(qText)}`,
+                    {
+                      method: "DELETE",
+                      headers: {
+                        apikey: SB_KEY,
+                        Authorization: `Bearer ${SB_KEY}`,
+                      },
+                    }
+                  );
+                } catch {}
               } else {
-                if (!bookmarkedQs.includes(safeIdx)) {
-                  setBookmarkedQs([...bookmarkedQs, safeIdx]);
-                }
+                if (!bookmarkedQs.includes(safeIdx)) setBookmarkedQs([...bookmarkedQs, safeIdx]);
+                const finalOpts = cleanOpts.length >= 2 ? cleanOpts : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
                 const nextList = [
                   {
                     id: `q_${Date.now()}_${safeIdx}`,
                     q: qText,
                     qIdx: safeIdx,
                     source: `Test > ${testName}`,
-                    options: cleanOpts.length >= 2 ? cleanOpts : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"],
+                    options: finalOpts,
                     correctIndex: cIdx,
-                    ans: cleanOpts[cIdx] || "",
+                    ans: finalOpts[cIdx] || "",
                     exp: expText,
-                    savedAt: new Date().toLocaleDateString("en-IN"),
                   },
                   ...prevList,
                 ];
                 localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
                 setSavedBms(nextList);
+
+                try {
+                  await fetch(`${SB_URL}/rest/v1/user_saved_questions?on_conflict=user_id,question_text`, {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      apikey: SB_KEY,
+                      Authorization: `Bearer ${SB_KEY}`,
+                      Prefer: "resolution=merge-duplicates",
+                    },
+                    body: JSON.stringify({
+                      user_id: uid,
+                      question_text: qText,
+                      source: `Test > ${testName}`,
+                      options: finalOpts,
+                      correct_index: cIdx,
+                      explanation: expText,
+                    }),
+                  });
+                } catch {}
               }
             }}
+                  
             className={`px-2.5 py-1 rounded border text-xs font-bold transition flex items-center gap-1 ${
               Array.isArray(savedBms) && savedBms.some((item: any) => item.q === renderBilingualQ(q))
                 ? "bg-amber-400 border-amber-500 text-slate-950 shadow-sm"
@@ -4210,17 +4284,22 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           const updated = list.filter((it: any) => it.q !== qText);
           setSavedBms(updated);
           localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(updated));
+          
+          const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
+          const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
+          fetch(`${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&question_text=eq.${encodeURIComponent(qText)}`, {
+            method: "DELETE",
+            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+          }).catch(() => {});
           if (updated.length === 0) setSqMode("list");
           else if (sqIdx >= updated.length) setSqIdx(updated.length - 1);
         };
-
         const reportSavedItem = (reason: string, e: React.MouseEvent) => {
           e.stopPropagation();
           setSqMenuId(null);
           setSqSolReport(false);
           alert(`रिपोर्ट दर्ज की गई: ${reason}`);
         };
-
         const stepBackHandler = () => {
           if (sqMenuId || sqSolReport) {
             setSqMenuId(null);
@@ -4236,9 +4315,7 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             setSelSection("ALL");
           }
         };
-
         const reasons = ["Wrong Question", "Wrong Answer", "Formatting Issue", "No Solution", "Wrong Translation", "Copyright Issue", "Others"];
-
         return (
           <div
             onClick={() => { setSqMenuId(null); setSqSolReport(false); }}
