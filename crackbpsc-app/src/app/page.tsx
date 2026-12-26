@@ -230,8 +230,7 @@ function SmartFlashcardsBox({ examId }: { examId?: string }) {
     </div>
   );
 }
-export default function CrackBPSC() {
- 
+export default function CrackBPSC() { 
   const [role, setRole] = useState<string>("STUDENT");
   const [syncTick, setSyncTick] = useState<number>(0);
   const [checkoutOpen, setCheckoutOpen] = useState<boolean>(false);
@@ -245,7 +244,8 @@ export default function CrackBPSC() {
   const [sqEnd, setSqEnd] = useState<number>(50);
   const [sqSearch, setSqSearch] = useState<string>("");
   const [sqMenuId, setSqMenuId] = useState<string | null>(null);
-  const [sqSolReport, setSqSolReport] = useState<boolean>(false);
+  const [sqSolReport, setSqSolReport] = useState<boolean>(false);  
+  const [sqLang, setSqLang] = useState<"HI" | "EN" | "BOTH">("HI");
   useEffect(() => {
     const syncCloudSaved = async () => {
       try {
@@ -253,10 +253,8 @@ export default function CrackBPSC() {
         if (Array.isArray(localSaved) && localSaved.length > 0) {
           setSavedBms(localSaved);
         }
-
         const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
         const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
-
         const res = await fetch(
           `${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&order=created_at.desc`,
           {
@@ -266,7 +264,6 @@ export default function CrackBPSC() {
             },
           }
         );
-
         if (res.ok) {
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0) {
@@ -286,14 +283,11 @@ export default function CrackBPSC() {
     };
     syncCloudSaved();
   }, []);
-
-
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
   return () => window.removeEventListener('crackbpscSync', refresh);
 }, []);
-
   useEffect(() => {
     const onSearchExamPick = (e: any) => {
       const exName = e?.detail?.examName;
@@ -4316,6 +4310,101 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
           }
         };
         const reasons = ["Wrong Question", "Wrong Answer", "Formatting Issue", "No Solution", "Wrong Translation", "Copyright Issue", "Others"];
+      
+        const renderCompiledQuestion = (rawText: string) => {
+          const text = String(rawText || "").trim();
+          const hasList1 = /(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i.test(text);
+          const hasList2 = /(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i.test(text);
+
+          if (hasList1 && hasList2) {
+            const m1 = text.match(/(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i);
+            const m2 = text.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
+            if (m1 && m2 && m1.index !== undefined && m2.index !== undefined) {
+              const intro = text.slice(0, m1.index).trim();
+              const part1 = text.slice(m1.index, m2.index).trim();
+              let part2 = text.slice(m2.index).trim();
+              let outro = "";
+              const outroMatch = part2.match(/(कूट\s*:?|Codes?\s*:?|नीचे दिए गए कूट.*)$/i);
+              if (outroMatch && outroMatch.index !== undefined) {
+                outro = outroMatch[0].trim();
+                part2 = part2.slice(0, outroMatch.index).trim();
+              }
+              const leftSplit = part1.split(/(?=\(?[a-dA-D][\.\)]\s*)/);
+              const leftHeader = (leftSplit[0] || "सूची - I").trim();
+              const leftRows = leftSplit.slice(1).map((s) => s.trim()).filter(Boolean);
+              const rightHeaderMatch = part2.match(/^((?:सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))(?:\s*\([^)]+\))?)/i);
+              const rightHeader = rightHeaderMatch ? rightHeaderMatch[1].trim() : "सूची - II";
+              const rightBody = rightHeaderMatch ? part2.slice(rightHeaderMatch[0].length).trim() : part2;
+              let rightRows = rightBody.split(/(?=(?:\b(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-4])\s*[\.\)]|\([1-4ivxIVX]+\))\s*)/).map((s) => s.trim()).filter(Boolean);
+              if (rightRows.length < 2 && leftRows.length > 0) {
+                const words = rightBody.split(/\s+/);
+                const chunkSize = Math.ceil(words.length / leftRows.length);
+                rightRows = Array.from({ length: leftRows.length }, (_, idx) =>
+                  `${idx + 1}. ${words.slice(idx * chunkSize, (idx + 1) * chunkSize).join(" ")}`
+                ).filter((r) => r.replace(/^\d+\.\s*/, "").trim().length > 0);
+              }
+              const maxRows = Math.max(leftRows.length, rightRows.length);
+              return (
+                <div className="space-y-3">
+                  {intro && <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed">{intro}</p>}
+                  {maxRows > 0 && (
+                    <div className="overflow-x-auto my-2">
+                      <table className="w-full max-w-md border-collapse border border-slate-500 text-xs sm:text-sm bg-[#F8FAFC]">
+                        <thead>
+                          <tr className="bg-slate-200/80 text-slate-900 font-bold">
+                            <th className="border border-slate-500 px-3 py-2 text-center w-1/2 whitespace-pre-line">{leftHeader.replace(/\s*\(/, "\n(")}</th>
+                            <th className="border border-slate-500 px-3 py-2 text-center w-1/2 whitespace-pre-line">{rightHeader.replace(/\s*\(/, "\n(")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Array.from({ length: maxRows }).map((_, rIdx) => (
+                            <tr key={rIdx} className="bg-white">
+                              <td className="border border-slate-500 px-3 py-2 font-medium text-slate-800 align-top">{leftRows[rIdx] || ""}</td>
+                              <td className="border border-slate-500 px-3 py-2 font-medium text-slate-800 align-top">{rightRows[rIdx] || ""}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {outro && <p className="text-slate-800 font-semibold text-xs sm:text-sm">{outro}</p>}
+                </div>
+              );
+            }
+          }
+
+          if (/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))/i.test(text) && /(कारण\s*\(R\)|Reason\s*\(R\))/i.test(text)) {
+            const parts = text
+              .replace(/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))/i, "\n$1")
+              .replace(/(कारण\s*\(R\)|Reason\s*\(R\))/i, "\n$1")
+              .replace(/(कूट\s*:?|नीचे दिए गए कूट|Codes?\s*:?)/i, "\n$1")
+              .split("\n").map((l) => l.trim()).filter(Boolean);
+            return (
+              <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
+                {parts.map((line, i) => (
+                  <p key={i} className={i === 0 ? "font-semibold" : "font-medium text-slate-800"}>{line}</p>
+                ))}
+              </div>
+            );
+          }
+
+          if (/(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text)) {
+            const formattedLines = text
+              .replace(/\s+(?=[1-5]\.\s+)/g, "\n")
+              .replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|Which of the above|Select the correct))/i, "\n")
+              .split("\n").map((l) => l.trim()).filter(Boolean);
+            return (
+              <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
+                {formattedLines.map((line, i) => (
+                  <p key={i} className={/^[1-5]\.\s+/.test(line) ? "font-medium text-slate-800" : "font-semibold text-slate-900"}>{line}</p>
+                ))}
+              </div>
+            );
+          }
+
+          return <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed whitespace-pre-line">{text}</p>;
+        };
+
         return (
           <div
             onClick={() => { setSqMenuId(null); setSqSolReport(false); }}
@@ -4340,6 +4429,14 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               ) : (
                 <span className="font-bold text-base text-slate-900">Saved Questions</span>
               )}
+              
+              <div className="ml-auto flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-300 text-[11px] font-bold shrink-0">
+                <button type="button" onClick={() => setSqLang("HI")} className={`px-2 py-1 rounded ${sqLang === "HI" ? "bg-cyan-600 text-white" : "text-slate-600"}`}>हिन्दी</button>
+                <button type="button" onClick={() => setSqLang("EN")} className={`px-2 py-1 rounded ${sqLang === "EN" ? "bg-cyan-600 text-white" : "text-slate-600"}`}>English</button>
+                <button type="button" onClick={() => setSqLang("BOTH")} className={`px-2 py-1 rounded ${sqLang === "BOTH" ? "bg-cyan-600 text-white" : "text-slate-600"}`}>Both</button>
+              </div>
+
+
             </div>
 
             {sqMode === "list" && (
@@ -4446,13 +4543,19 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     >
                       
 <span className="text-amber-500 text-sm">★</span> Saved
-
-                      
+                     
                     </button>
                   </div>
 
                   <div className="p-4 flex-1">
-                    <p className="text-slate-900 font-semibold text-base mb-5 leading-relaxed">{cur.q}</p>
+                    
+                    <div className="mb-5 space-y-4">
+                      {sqLang !== "EN" && renderCompiledQuestion(cur.q_hi || cur.q)}
+                      {sqLang === "BOTH" && cur.q_en && cur.q_en !== cur.q && (
+                        <div className="pt-3 border-t border-dashed border-slate-300">{renderCompiledQuestion(cur.q_en)}</div>
+                      )}
+                      {sqLang === "EN" && renderCompiledQuestion(cur.q_en || cur.q)}
+                    </div>
 
                     <div className="space-y-3">
                       {opts.map((optText: string, i: number) => {
