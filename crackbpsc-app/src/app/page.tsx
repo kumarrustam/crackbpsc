@@ -496,70 +496,6 @@ recordAppHistory(rawTxt, "TESTS", "TESTS");
       const btnText = (btn.innerText || "").replace(/\s+/g, " ").trim();
 
 
-      if (/^(★\s*Save|★\s*Saved|Save|Bookmark)$/i.test(btnText)) {
-        setTimeout(() => {
-          try {
-            const modalOrMain = (btn.closest("[role='dialog'], .fixed, main, body") || document.body) as HTMLElement;
-            const allTexts = Array.from(modalOrMain.querySelectorAll("div, p, h1, h2, h3, span, button"))
-              .map((el) => (el.textContent || "").replace(/\s+/g, " ").trim())
-              .filter((t) => t.length > 0);
-
-            // 1. प्रश्न का टेक्स्ट निकालें
-            const qNode = Array.from(modalOrMain.querySelectorAll("div, p, h2, h3")).find((el) => {
-              const t = (el.textContent || "").trim();
-              return t.length > 18 && t.length < 500 && !/Save|Report|Clear|Submit|Previous|Next|व्याख्या|Explanation/i.test(t);
-            });
-            const qTitle = (qNode?.textContent || "").replace(/\s+/g, " ").trim();
-            if (!qTitle) return;
-
-            // 2. टेस्ट / क्विज़ का नाम (Source) निकालें
-            const headerTitle = allTexts.find((t) => t.length > 4 && t.length < 80 && /BPSC|BPSSC|Test|Quiz|CCE|Prelims|Set|Practice|History|Polity|Geography|Science|Bihar/i.test(t) && t !== qTitle) || "BPSC Practice Test";
-
-            // 3. विकल्प (Options) निकालें
-            const optionEls = Array.from(modalOrMain.querySelectorAll("button, [role='radio'], label")).filter((el) => {
-              const t = (el.textContent || "").replace(/\s+/g, " ").trim();
-              return t.length > 1 && t.length < 220 && t !== qTitle && !/Save|Saved|Report|Clear|Submit|Previous|Next|Solution|Explanation|व्याख्या/i.test(t);
-            });
-            const extractedOptions = Array.from(new Set(optionEls.map((el) => (el.textContent || "").replace(/\s+/g, " ").trim()))).slice(0, 5);
-
-            // 4. सही उत्तर और व्याख्या (Explanation) निकालें
-            const expNode = Array.from(modalOrMain.querySelectorAll("div, p")).find((el) => {
-              const t = (el.textContent || "").trim();
-              return t.length > 20 && (/व्याख्या|Explanation|Solution|सही उत्तर|Correct Answer/i.test(t)) && t !== qTitle;
-            });
-            const extractedExp = (expNode?.textContent || "व्याख्या उपलब्ध नहीं है।").replace(/\s+/g, " ").trim();
-
-            const prevList: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
-            const exists = prevList.some((item: any) => item.q === qTitle);
-            let nextList: any[];
-
-            if (exists && /Saved/i.test(btnText)) {
-              nextList = prevList.filter((item: any) => item.q !== qTitle);
-            } else if (!exists) {
-              nextList = [
-                {
-                  id: `q_${Date.now()}`,
-                  q: qTitle,
-                  qIdx: 0,
-                  source: `Test > ${headerTitle}`,
-                  options: extractedOptions.length >= 2 ? extractedOptions : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"],
-                  correctIndex: 0,
-                  ans: extractedOptions[0] || "",
-                  exp: extractedExp,
-                  savedAt: new Date().toLocaleDateString("en-IN"),
-                },
-                ...prevList,
-              ];
-            } else {
-              nextList = prevList;
-            }
-
-            localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextList));
-            setSavedBms(nextList);
-          } catch {}
-        }, 80);
-      }
-
       if (/^(⚠️\s*Report|▲\s*Report|Report|Report Question)$/i.test(btnText)) {
         setTimeout(() => {
           try {
@@ -917,19 +853,27 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
     if (!cur || !cur.q) return;
     if (cur.q_en && cur.q_en !== cur.q) return;
     if (sqTranslatedCache[cur.q]) return;
-
+    
     const translateToEn = async (txt: string) => {
       if (!txt || !/[\u0900-\u097F]/.test(txt)) return txt;
       try {
-        const res = await fetch(
-          ["https://", "translate.", "googleapis.com", "/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=", encodeURIComponent(txt)].join("")
+        const lines = txt.split("\n");
+        const translatedLines = await Promise.all(
+          lines.map(async (line) => {
+            if (!line.trim() || !/[\u0900-\u097F]/.test(line)) return line;
+            const res = await fetch(
+              ["https://", "translate.", "googleapis.com", "/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=", encodeURIComponent(line)].join("")
+            );
+            const data = await res.json();
+            return Array.isArray(data?.[0]) ? data[0].map((s: any) => s[0]).join("") : line;
+          })
         );
-        const data = await res.json();
-        return Array.isArray(data?.[0]) ? data[0].map((s: any) => s[0]).join("") : txt;
+        return translatedLines.join("\n");
       } catch {
         return txt;
       }
     };
+
 
     (async () => {
       const enQ = await translateToEn(cur.q);
@@ -939,8 +883,6 @@ const [newSub, setNewSub] = useState("बिहार विशेष");
       setSqTranslatedCache((prev) => ({ ...prev, [cur.q]: { q: enQ, opts: enOpts, exp: enExp } }));
     })();
   }, [selSection, sqMode, sqLang, sqIdx, savedBms]);
-
- 
   const [showBms, setShowBms] = useState<boolean>(false);
   const [catOrder, setCatOrder] = useState<string[]>([]);
   const [hiddenCats, setHiddenCats] = useState<string[]>([]);
@@ -4476,30 +4418,33 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             }
           }
 
+          
+          // 2. कथन (A) और कारण (R) — पहली लाइन हमेशा एक ही सीधी लाइन में रहेगी
           if (/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))\s*:/i.test(text) && /(कारण\s*\(R\)|Reason\s*\(R\))\s*:/i.test(text)) {
             const parts = text
-              .replace(/\s+(?=(?:कथन|अभिकथन|Assertion)\s*\(A\)\s*:)/gi, "\n")
-              .replace(/\s+(?=(?:कारण|Reason)\s*\(R\)\s*:)/gi, "\n")
-              .replace(/\s+(?=(?:कूट\s*:?|नीचे दिए गए कूट|Codes?\s*:?))/gi, "\n")
-              .split("\n").map((l) => l.trim()).filter(Boolean);
-
+              .replace(/(?:^|\n|\s+)(?=(?:कथन|अभिकथन|Assertion)\s*\(A\)\s*:)/gi, "\n")
+              .replace(/(?:^|\n|\s+)(?=(?:कारण|Reason)\s*\(R\)\s*:)/gi, "\n")
+              .replace(/(?:^|\n|\s+)(?=(?:कूट\s*:?|नीचे दिए गए कूट|Codes?\s*:?))/gi, "\n")
+              .split("\n")
+              .map((l) => l.trim())
+              .filter(Boolean);
             return (
               <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
                 {parts.map((line, i) => (
-                  <p key={i} className={i === 0 ? "font-semibold text-slate-900" : "font-medium text-slate-800"}>{line}</p>
+                  <p key={i} className={i === 0 ? "font-semibold text-slate-900" : "font-medium text-slate-800"}>
+                    {line}
+                  </p>
                 ))}
               </div>
             );
           }
-
-          const hasMultiLineList = text.includes("\n") && /(?:विचार कीजिए|कालानुक्रम|क्रम में|व्यवस्थित|निम्नलिखित|statements?|chronological|arrange)/i.test(text);
+          // 3. कथन और कालानुक्रम (Chronology) — हिंदी और English दोनों में 1, 2, 3, 4 ऑटो-नंबरिंग
+          const hasMultiLineList = text.includes("\n") && /(?:विचार कीजिए|कालानुक्रम|क्रम में|व्यवस्थित|निम्नलिखित|statements?|chronology|chronological|arrange|consider the following)/i.test(text);
           const hasNumberedStmts = /(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text);
-
           if (hasNumberedStmts || hasMultiLineList) {
             const normalized = text
               .replace(/\s+(?=[1-5]\.\s+)/g, "\n")
               .replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|कूट\b|Which of the above|Select the correct))/gi, "\n");
-
             const rawLines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
             if (rawLines.length >= 3) {
               let stmtCounter = 0;
@@ -4512,7 +4457,6 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     if (isIntro || isOutro) {
                       return <p key={i} className="font-semibold text-slate-900">{line}</p>;
                     }
-
                     stmtCounter += 1;
                     const cleanStmt = line.replace(/^[1-5][\.\)]\s*/, "");
                     return (
@@ -4526,9 +4470,11 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               );
             }
           }
-
+          // 4. सामान्य प्रश्न
           return <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed whitespace-pre-line">{text}</p>;
         };
+
+
 
                      
         return (
