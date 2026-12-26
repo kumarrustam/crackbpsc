@@ -4311,8 +4311,19 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
         };
         const reasons = ["Wrong Question", "Wrong Answer", "Formatting Issue", "No Solution", "Wrong Translation", "Copyright Issue", "Others"];
 
+     
         const renderCompiledQuestion = (rawText: string) => {
           const text = String(rawText || "").trim();
+
+          const formatSubHeader = (hdr: string) => {
+            const clean = hdr.replace(/\s*\(/, "\n(").trim();
+            const lines = clean.split("\n");
+            if (lines.length > 1) {
+              const sub = lines[1].trim();
+              lines[1] = sub.endsWith(")") ? sub : `${sub})`;
+            }
+            return lines.join("\n");
+          };
 
           const m1 = text.match(/(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i);
           const m2 = text.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
@@ -4366,6 +4377,14 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
               rightRows = normRight.split("\n").map((s) => s.trim()).filter(Boolean);
             }
 
+            rightRows = rightRows.map((row, idx) => {
+              const cleanR = row.trim();
+              if (/^(?:\(?[1-5ivxIVX]+\)|(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-5])[\.\)])\s*/.test(cleanR)) {
+                return cleanR;
+              }
+              return `${idx + 1}. ${cleanR}`;
+            });
+
             const maxRows = Math.max(leftRows.length, rightRows.length);
             if (maxRows > 0) {
               return (
@@ -4375,8 +4394,8 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                     <table className="w-full table-fixed border-collapse border border-slate-500 text-xs sm:text-sm bg-[#F8FAFC]">
                       <thead>
                         <tr className="bg-slate-200/90 text-slate-900 font-bold">
-                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words whitespace-pre-line">{leftHeader.replace(/\s*\(/, "\n(")}</th>
-                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words whitespace-pre-line">{rightHeader.replace(/\s*\(/, "\n(")}</th>
+                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words whitespace-pre-line">{formatSubHeader(leftHeader)}</th>
+                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words whitespace-pre-line">{formatSubHeader(rightHeader)}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -4395,7 +4414,6 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             }
           }
 
- 
           if (/(कथन\s*\(A\)|अभिकथन\s*\(A\)|Assertion\s*\(A\))\s*:/i.test(text) && /(कारण\s*\(R\)|Reason\s*\(R\))\s*:/i.test(text)) {
             const parts = text
               .replace(/\s+(?=(?:कथन|अभिकथन|Assertion)\s*\(A\)\s*:)/gi, "\n")
@@ -4412,46 +4430,45 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             );
           }
 
-          const hasIntroConsider = /(?:कथनों पर विचार कीजिए|statements?\s*:|विचार कीजिए\s*:)/i.test(text);
+          const hasMultiLineList = text.includes("\n") && /(?:विचार कीजिए|कालानुक्रम|क्रम में|व्यवस्थित|निम्नलिखित|statements?|chronological|arrange)/i.test(text);
           const hasNumberedStmts = /(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text);
 
-          if (hasNumberedStmts || (hasIntroConsider && text.includes("\n"))) {
+          if (hasNumberedStmts || hasMultiLineList) {
             const normalized = text
               .replace(/\s+(?=[1-5]\.\s+)/g, "\n")
               .replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|कूट\b|Which of the above|Select the correct))/gi, "\n");
 
             const rawLines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
-            let stmtCounter = 0;
+            if (rawLines.length >= 3) {
+              let stmtCounter = 0;
+              return (
+                <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
+                  {rawLines.map((line, i) => {
+                    const isIntro = i === 0;
+                    const isOutro = /^(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|कूट\b|Which of the above|Select the correct)/i.test(line);
 
-            return (
-              <div className="space-y-2.5 text-slate-900 text-sm sm:text-base leading-relaxed">
-                {rawLines.map((line, i) => {
-                  const isIntro = i === 0;
-                  const isOutro = /^(?:ऊपर दिए गए|उपरोक्त|उपर्युक्त|नीचे दिए गए|कूट\b|Which of the above|Select the correct)/i.test(line);
+                    if (isIntro || isOutro) {
+                      return <p key={i} className="font-semibold text-slate-900">{line}</p>;
+                    }
 
-                  if (isIntro || isOutro) {
-                    return <p key={i} className="font-semibold text-slate-900">{line}</p>;
-                  }
-
-                  stmtCounter += 1;
-                  const cleanStmt = line.replace(/^[1-5][\.\)]\s*/, "");
-                  return (
-                    <p key={i} className="font-medium text-slate-800">
-                      <span className="font-bold text-slate-900 mr-1.5">{stmtCounter}.</span>
-                      {cleanStmt}
-                    </p>
-                  );
-                })}
-              </div>
-            );
+                    stmtCounter += 1;
+                    const cleanStmt = line.replace(/^[1-5][\.\)]\s*/, "");
+                    return (
+                      <p key={i} className="font-medium text-slate-800">
+                        <span className="font-bold text-slate-900 mr-1.5">{stmtCounter}.</span>
+                        {cleanStmt}
+                      </p>
+                    );
+                  })}
+                </div>
+              );
+            }
           }
 
           return <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed whitespace-pre-line">{text}</p>;
         };
 
-     
-        
-                      
+                     
         return (
           <div
             onClick={() => { setSqMenuId(null); setSqSolReport(false); }}
