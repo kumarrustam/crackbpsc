@@ -23,6 +23,7 @@ import HeroBannerSlider from "../components/HeroBannerSlider";
 import AdminHeroBannerEditor from "../components/AdminHeroBannerEditor";
 import { SuggestedLiveTestSection, AdminLiveMiniTestEditor, RealTimeExamPulseBadge } from "../components/LiveMiniTestSystem";
 import AdminReportDesk from "../components/AdminReportDesk";
+import StudentReportedView from "../components/StudentReportedView";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -3834,10 +3835,10 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                       exp_hi: expHi,
                       exp_en: expEn,
                       reason: reasonLabel,
-                      userComment: noteText || reasonLabel,
-                      status: "Resolved",
-                      expertReply: "Thanks for reporting. Our academic team has reviewed this question and verified the solution.",
-                      referenceText: "Standard NCERT & Bihar Samagra Reference.",
+                      userComment: noteText || reasonLabel,                      
+    status: "Under Review",
+    expertReply: "",
+    referenceText: "",
                       reportedAt: dateStr,
                       time: dateStr,
                     };
@@ -3868,7 +3869,7 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
                           exp_en: expEn,
                           reason: reasonLabel,
                           user_comment: newRep.userComment,
-                          status: "Resolved",
+                          status: "Under Review",
                           expert_reply: newRep.expertReply,
                           reference_text: newRep.referenceText,
                           reported_at: dateStr,
@@ -4436,491 +4437,31 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
             </div>
           </div>
         </div>
-      )}
-      {selSection === "REPORTED_QUESTIONS_VIEW" && (() => {
-        const list = Array.isArray(qReports) ? qReports : [];
-
-        const toggleSaveFromReport = async (item: any, e: React.MouseEvent) => {
-          e.stopPropagation();
-          const qHi = item.q_hi || item.q || item.qText;
-          const qEn = item.q_en || qHi;
-          const optsHi = Array.isArray(item.options_hi) && item.options_hi.length > 0 ? item.options_hi : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
-          const optsEn = Array.isArray(item.options_en) && item.options_en.length > 0 ? item.options_en : optsHi;
-          const cIdx = typeof item.correctIndex === "number" ? item.correctIndex : 0;
-          const expHi = item.exp_hi || "व्याख्या उपलब्ध नहीं है।";
-          const expEn = item.exp_en || expHi;
-
-          const profile = JSON.parse(localStorage.getItem("cb_student_profile_v1") || "{}");
-          const uid = profile?.email || profile?.phone || localStorage.getItem("cb_user_email") || "global_crackbpsc_user";
-
-          const prevSaved: any[] = JSON.parse(localStorage.getItem("cb_permanent_saved_bms_v1") || "[]");
-          const exists = prevSaved.some((s: any) => s.q === qHi || s.q_hi === qHi);
-
-          if (exists) {
-            const nextSaved = prevSaved.filter((s: any) => s.q !== qHi && s.q_hi !== qHi);
-            localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextSaved));
-            setSavedBms(nextSaved);
-            fetch(`${SB_URL}/rest/v1/user_saved_questions?user_id=eq.${encodeURIComponent(uid)}&question_text=eq.${encodeURIComponent(qHi)}`, {
-              method: "DELETE",
-              headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
-            }).catch(() => {});
-          } else {
-            const nextSaved = [
-              { id: `q_${Date.now()}`, q: qHi, q_hi: qHi, q_en: qEn, source: item.source || "Test > BPSC", options: optsHi, options_hi: optsHi, options_en: optsEn, correctIndex: cIdx, exp: expHi, exp_hi: expHi, exp_en: expEn },
-              ...prevSaved,
-            ];
-            localStorage.setItem("cb_permanent_saved_bms_v1", JSON.stringify(nextSaved));
-            setSavedBms(nextSaved);
-            fetch(`${SB_URL}/rest/v1/user_saved_questions?on_conflict=user_id,question_text`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, Prefer: "resolution=merge-duplicates" },
-              body: JSON.stringify({ user_id: uid, question_text: qHi, source: item.source || "Test > BPSC", options: optsHi, correct_index: cIdx, explanation: expHi }),
-            }).catch(() => {});
-          }
-        };
-
-        const rqStepBack = () => {
-          if (rqMode === "detail") {
-            setRqMode("list");
-            setRqSelectedOpt(null);
-          } else {
-            setSelSection("ALL");
-          }
-        };
-
-        const scrollRqEdge = (dir: "top" | "bottom") => {
-          const el = document.getElementById("cb_rq_scroll_box");
-          if (!el) return;
-          el.scrollTo({ top: dir === "top" ? 0 : el.scrollHeight, behavior: "smooth" });
-        };
-
-        const renderRqFormattedQ = (rawText: string) => {
-          const text = String(rawText || "").trim();
-          const m1 = text.match(/(सूची\s*[-–—]?\s*(?:I|1)|List\s*[-–—]?\s*(?:I|1))/i);
-          const m2 = text.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
-          if (m1 && m2 && m1.index !== undefined && m2.index !== undefined) {
-            const intro = text.slice(0, m1.index).trim();
-            let rest = text.slice(m1.index).trim();
-            let outro = "";
-            const outroM = rest.match(/(कूट\s*:?|Codes?\s*:?|नीचे दिए गए कूट[\s\S]*)$/i);
-            if (outroM && outroM.index !== undefined) {
-              outro = outroM[0].trim();
-              rest = rest.slice(0, outroM.index).trim();
-            }
-            const relM2 = rest.match(/(सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))/i);
-            if (relM2 && relM2.index !== undefined) {
-              const p1 = rest.slice(0, relM2.index).trim();
-              const p2 = rest.slice(relM2.index).trim();
-              const leftParts = p1.replace(/(?:^|\s)(\([a-dA-D]\)|[a-dA-D][\.\)])\s+/g, "\n$1 ").split("\n").map((s) => s.trim()).filter(Boolean);
-              const rHdrM = p2.match(/^((?:सूची\s*[-–—]?\s*(?:II|2)|List\s*[-–—]?\s*(?:II|2))(?:\s*\([^)]+\))?)/i);
-              const rHdr = rHdrM ? rHdrM[1].trim() : "सूची - II";
-              const rBody = rHdrM ? p2.slice(rHdrM[0].length).trim() : p2;
-              const rightRows = rBody.replace(/(?:^|\s)(\([1-5ivxIVX]+\)|(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-5])[\.\)])\s+/g, "\n$1 ").split("\n").map((s) => s.trim()).filter(Boolean).map((r, idx) => (/^(?:\(?[1-5ivxIVX]+\)|(?:i{1,3}|iv|v|I{1,3}|IV|V|[1-5])[\.\)])\s*/.test(r) ? r : `${idx + 1}. ${r}`));
-              const leftRows = leftParts.slice(1);
-              const maxR = Math.max(leftRows.length, rightRows.length);
-              if (maxR > 0) {
-                return (
-                  <div className="space-y-3 w-full">
-                    {intro && <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed">{intro}</p>}
-                    <table className="w-full table-fixed border-collapse border border-slate-500 text-xs sm:text-sm bg-[#F8FAFC]">
-                      <thead>
-                        <tr className="bg-slate-200/90 text-slate-900 font-bold">
-                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words">{leftParts[0] || "सूची - I"}</th>
-                          <th className="border border-slate-500 px-2.5 py-2 text-center w-1/2 break-words">{rHdr}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Array.from({ length: maxR }).map((_, rIdx) => (
-                          <tr key={rIdx} className="bg-white">
-                            <td className="border border-slate-500 px-2.5 py-2 font-medium text-slate-800 align-top break-words">{leftRows[rIdx] || ""}</td>
-                            <td className="border border-slate-500 px-2.5 py-2 font-medium text-slate-800 align-top break-words">{rightRows[rIdx] || ""}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {outro && <p className="text-slate-800 font-semibold text-xs sm:text-sm">{outro}</p>}
-                  </div>
-                );
-              }
-            }
-          }
-          if (/(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text)) {
-            const lines = text.replace(/\s+(?=[1-5]\.\s+)/g, "\n").replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|नीचे दिए गए|Which of the above))/gi, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
-            return (
-              <div className="space-y-2 text-slate-900 text-sm sm:text-base leading-relaxed">
-                {lines.map((l, i) => <p key={i} className={/^[1-5]\.\s+/.test(l) ? "font-medium text-slate-800" : "font-semibold"}>{l}</p>)}
-              </div>
-            );
-          }
-          return <p className="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed whitespace-pre-line">{text}</p>;
-        };
-
-        return (
-          <div
-            id="cb_rq_scroll_box"
-            className="fixed inset-0 z-50 bg-[#F4F6F8] text-slate-800 overflow-y-auto flex flex-col"
-          >
-            {/* किनारे पर सटे दोनों स्टाइलिश गोल स्क्रॉल बटन (↑ ऊपर और ↓ नीचे) */}
-            <button
-              type="button"
-              onClick={() => scrollRqEdge("top")}
-              title="सबसे ऊपर जाएं"
-              className="fixed right-2.5 top-28 z-40 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm border border-blue-200 text-blue-600 hover:bg-blue-50 active:scale-95 shadow-[0_3px_10px_rgba(37,99,235,0.18)] flex items-center justify-center transition-all"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 19V5" />
-                <path d="M5 12l7-7 7 7" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollRqEdge("bottom")}
-              title="सबसे नीचे जाएं"
-              className="fixed right-2.5 bottom-16 z-40 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm border border-blue-200 text-blue-600 hover:bg-blue-50 active:scale-95 shadow-[0_3px_10px_rgba(37,99,235,0.18)] flex items-center justify-center transition-all"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 5v14" />
-                <path d="M19 12l-7 7-7-7" />
-              </svg>
-            </button>
-
-            {/* Top Bar */}
-            <div className="bg-white border-b border-slate-200 px-3 py-2.5 flex items-center gap-2 sticky top-0 z-30 shadow-sm">
-              <button
-                type="button"
-                onClick={rqStepBack}
-                className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center font-bold text-lg text-slate-700 shrink-0"
-              >
-                ←
-              </button>
-              <span className="font-bold text-base text-slate-900 truncate">
-                {sqLang === "EN" ? "Reported Questions" : "रिपोर्ट किये हुए प्रश्न"}
-              </span>
-
-              <div className="ml-auto flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-300 text-[11px] font-bold shrink-0">
-                <button type="button" onClick={() => setSqLang("HI")} className={`px-2 py-1 rounded ${sqLang === "HI" ? "bg-[#2563EB] text-white" : "text-slate-600"}`}>हिन्दी</button>
-                <button type="button" onClick={() => setSqLang("EN")} className={`px-2 py-1 rounded ${sqLang === "EN" ? "bg-[#2563EB] text-white" : "text-slate-600"}`}>English</button>
-                <button type="button" onClick={() => setSqLang("BOTH")} className={`px-2 py-1 rounded ${sqLang === "BOTH" ? "bg-[#2563EB] text-white" : "text-slate-600"}`}>Both</button>
-              </div>
-            </div>
-
-            {/* 1. LIST VIEW (हूबहू Testbook कार्ड + ब्लू थीम) */}
-            {rqMode === "list" && (
-              <div className="max-w-3xl w-full mx-auto p-3 space-y-3 flex-1 pb-20">
-                {list.length === 0 ? (
-                  <div className="bg-white p-8 rounded-lg border text-center text-sm text-slate-500">
-                    अभी कोई प्रश्न रिपोर्ट नहीं किया गया है। क्विज़ के दौरान ▲ Report पर क्लिक करें।
-                  </div>
-                ) : (
-                  list.map((item: any, idx: number) => {
-                    const qHi = item.q_hi || item.q || item.qText || "";
-                    const displayQ = sqLang === "EN" ? (item.q_en || qHi) : qHi;
-                    const isSaved = Array.isArray(savedBms) && savedBms.some((s: any) => s.q === qHi || s.q_hi === qHi);
-                    const itemKey = String(item.id || idx);
-                    const isExpanded = rqExpandedId === itemKey;
-
-                    return (
-                      <div
-                        key={itemKey}
-                        onClick={() => { setRqIdx(idx); setRqSelectedOpt(null); setRqMode("detail"); }}
-                        className="bg-white p-4 rounded-md border border-slate-200 shadow-sm hover:border-blue-400 cursor-pointer"
-                      >
-                        <div className="flex justify-between items-start gap-2 text-xs text-slate-500 mb-1.5">
-                          <span className="truncate">
-                            {idx + 1} of {list.length} - &gt; {item.source || `BPSC > Test > ${item.exam || "Practice"}`}
-                          </span>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={(e) => toggleSaveFromReport(item, e)}
-                              className={`font-semibold flex items-center gap-1 ${isSaved ? "text-[#2563EB]" : "text-slate-600"}`}
-                            >
-                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={isSaved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2">
-                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                              </svg>
-                              <span>{sqLang === "EN" ? (isSaved ? "Saved" : "Save") : "सेव"}</span>
-                            </button>
-                            <span
-                              onClick={(e) => { e.stopPropagation(); alert("यह प्रश्न रिपोर्ट सूची में सुरक्षित है।"); }}
-                              className="text-slate-400 hover:text-slate-700 px-1 font-bold"
-                            >
-                              ⋮
-                            </span>
-                          </div>
-                        </div>
-
-                        <p className="text-slate-800 text-sm font-medium leading-relaxed line-clamp-3 mb-3">
-                          {displayQ}
-                        </p>
-
-                        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); setRqExpandedId(isExpanded ? null : itemKey); }}
-                            className="text-slate-700 font-semibold flex items-center gap-1.5 hover:text-blue-700"
-                          >
-                            <svg className="w-4 h-4 text-[#2563EB] shrink-0 overflow-visible" viewBox="0 0 24 24" fill="none">
-                              <path d="M21.2 12A9.2 9.2 0 1 1 18.4 5.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                              <path d="M8.5 12.2L11.6 15.3L22.5 4.2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                            <span>Expert&apos;s reply available</span>
-                            <span>{isExpanded ? "⌃" : "⌄"}</span>
-                          </button>
-
-                          <span className="px-2.5 py-0.5 rounded bg-[#2563EB] text-white font-bold flex items-center gap-1">
-                            ✓ {item.status || "Resolved"}
-                          </span>
-                        </div>
-
-                        {isExpanded && (
-                          <div onClick={(e) => e.stopPropagation()} className="mt-2.5 p-3 rounded bg-blue-50/60 border border-blue-200/80 text-xs text-slate-700 space-y-1">
-                            <p className="font-semibold text-blue-900">Expert&apos;s reply:</p>
-                            <p>{item.expertReply || "After thorough review of the questions and options, we have verified the correct answer."}</p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-
-
-            {/* 2. DETAIL VIEW (100% Testbook स्ट्रक्चर + CRACKBPSC Blue Theme) */}
-            {rqMode === "detail" && list[rqIdx] && (() => {
-              const cur = list[rqIdx];
-              const qHi = cur.q_hi || cur.q || cur.qText || "";
-              const cachedEn = rqTranslatedCache[qHi];
-              const qEn = (cur.q_en && cur.q_en !== qHi) ? cur.q_en : (cachedEn?.q || qHi);
-              const optsHi = Array.isArray(cur.options_hi) && cur.options_hi.length > 0 ? cur.options_hi : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"];
-              const optsEn = (Array.isArray(cur.options_en) && cur.options_en[0] !== optsHi[0]) ? cur.options_en : (cachedEn?.opts || optsHi);
-              const activeOpts = sqLang === "EN" ? optsEn : optsHi;
-              const expHi = cur.exp_hi || "व्याख्या उपलब्ध नहीं है।";
-              const expEn = (cur.exp_en && cur.exp_en !== expHi) ? cur.exp_en : (cachedEn?.exp || expHi);
-              const cIdx = typeof cur.correctIndex === "number" ? cur.correctIndex : 0;
-              const answered = rqSelectedOpt !== null;
-              const isSaved = Array.isArray(savedBms) && savedBms.some((s: any) => s.q === qHi || s.q_hi === qHi);
-              const curKey = String(cur.id || rqIdx);
-              const replyOpen = rqExpandedId !== `hide_${curKey}`;
-
-              return (
-                <div className="max-w-3xl w-full mx-auto bg-white flex-1 flex flex-col pb-24">
-                  {/* बाहरी ग्रे डब्बा + गोले से बाहर निकलता स्टाइलिश ब्लू चेक + उभरी नोक वाला व्हाइट डब्बा */}
-                  <div className="p-3 bg-white">
-                    <div className="p-4 rounded-md bg-[#EAECEF] border border-slate-300/80 space-y-3 text-xs">
-                      <div className="flex justify-between items-center gap-2">
-                        <span className="font-bold text-slate-900 text-sm">Your Comments</span>
-                        <span className="text-[11px] text-slate-500">Reported on: {cur.reportedAt || cur.time || "Recent"}</span>
-                      </div>
-
-                      <div className="space-y-1.5 text-slate-800 text-xs sm:text-sm leading-relaxed">
-                        <p>
-                          <span className="font-bold">1. {cur.reason || "Other"}:</span> {qHi}
-                        </p>
-                        {cur.userComment && cur.userComment !== cur.reason && (
-                          <p>
-                            <span className="font-bold">2. {cur.reason || "Other"}:</span> {cur.userComment}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="pt-2 flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setRqExpandedId(replyOpen ? `hide_${curKey}` : null)}
-                          className="text-slate-700 font-semibold flex items-center gap-2 text-xs hover:text-blue-700"
-                        >
-                          <svg className="w-5 h-5 text-[#2563EB] shrink-0 overflow-visible" viewBox="0 0 24 24" fill="none">
-                            <path d="M21.2 12A9.2 9.2 0 1 1 18.4 5.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                            <path d="M8.5 12.2L11.6 15.3L22.5 4.2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                          <span>Expert&apos;s reply available</span>
-                          <span className="text-sm leading-none">{replyOpen ? "⌃" : "⌄"}</span>
-                        </button>
-
-                        <span className="px-3 py-1 rounded bg-[#2563EB] text-white font-bold text-xs flex items-center gap-1 shadow-sm">
-                          ✓ {cur.status || "Resolved"}
-                        </span>
-                      </div>
-
-                      {replyOpen && (
-                        <div className="relative mt-2 pt-1.5">
-                          <div className="w-3.5 h-3.5 bg-white border-l border-t border-slate-200 rotate-45 absolute left-11 -top-0 z-10" />
-                          <div className="relative p-4 rounded-md bg-white border border-slate-200/90 shadow-sm space-y-3 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                            <p>
-                              {cur.expertReply || "After thorough review of the questions and the options given, we have verified that the information shared is correct."}
-                            </p>
-                            <p className="text-slate-700 whitespace-pre-line">
-                              {expEn !== expHi ? expEn : expHi}
-                            </p>
-                            <div>
-                              <p className="font-semibold text-slate-900 mb-1">Reference:</p>
-                              <ul className="list-disc pl-5 space-y-1 text-slate-700 text-xs">
-                                <li>{cur.referenceText || "NCERT & Standard Reference Book."}</li>
-                                <li>Verified by CRACKBPSC Academic & Content Review Team</li>
-                              </ul>
-                            </div>
-                            <div className="pt-2.5 border-t border-slate-100 flex items-center gap-3 text-xs text-slate-600">
-                              <span>Was this helpful?</span>
-                              <button
-                                type="button"
-                                onClick={() => setRqHelpfulMap((p) => ({ ...p, [curKey]: "up" }))}
-                                className={`px-2 py-0.5 rounded transition ${rqHelpfulMap[curKey] === "up" ? "bg-blue-100 text-blue-800 font-bold" : "hover:bg-slate-100"}`}
-                              >
-                                👍
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setRqHelpfulMap((p) => ({ ...p, [curKey]: "down" }))}
-                                className={`px-2 py-0.5 rounded transition ${rqHelpfulMap[curKey] === "down" ? "bg-rose-100 text-rose-800 font-bold" : "hover:bg-slate-100"}`}
-                              >
-                                👎
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* नीचे प्रश्न, नीला बुकमार्क सेव ⋮, विकल्प, Solution और बॉटम बार */}
-                  <div className="p-4 flex-1">
-                    <div className="flex justify-between items-start gap-2 mb-3">
-                      <div>
-                        <span className="text-xs text-slate-500 block">{rqIdx + 1} of {list.length} -</span>
-                        <span className="text-xs text-slate-700 font-semibold">&gt; {cur.source || `BPSC > Test > ${cur.exam || "Practice"}`}</span>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => toggleSaveFromReport(cur, e)}
-                          className={`text-xs font-semibold flex items-center gap-1 ${isSaved ? "text-[#2563EB]" : "text-slate-600"}`}
-                        >
-                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill={isSaved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2">
-                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                          </svg>
-                          <span>{sqLang === "EN" ? (isSaved ? "Saved" : "Save") : "सेव"}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => alert("आपकी प्रतिक्रिया दर्ज कर ली गई है।")}
-                          className="text-slate-400 hover:text-slate-700 px-1 font-bold text-sm"
-                        >
-                          ⋮
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="mb-5 space-y-4">
-                      {sqLang !== "EN" && renderRqFormattedQ(qHi)}
-                      {sqLang === "BOTH" && (
-                        <div className="pt-3 border-t border-dashed border-slate-300">{renderRqFormattedQ(qEn)}</div>
-                      )}
-                      {sqLang === "EN" && renderRqFormattedQ(qEn)}
-                    </div>
-
-                    <div className="space-y-3">
-                      {activeOpts.map((optText: string, i: number) => {
-                        const isCorr = i === cIdx;
-                        const isSel = i === rqSelectedOpt;
-                        let boxCls = "border-slate-200 bg-white text-slate-800";
-                        let numCls = "border-slate-400 text-slate-700 bg-white";
-
-                        if (answered) {
-                          if (isCorr) {
-                            boxCls = "border-blue-500 bg-blue-50/90 text-slate-900";
-                            numCls = "border-[#2563EB] bg-[#2563EB] text-white";
-                          } else if (isSel) {
-                            boxCls = "border-red-400 bg-red-100/70 text-slate-900";
-                            numCls = "border-red-600 bg-red-600 text-white";
-                          }
-                        }
-
-                        const label = sqLang === "BOTH" && optsEn[i] && optsEn[i] !== optText ? `${optText} / ${optsEn[i]}` : optText;
-
-                        return (
-                          <button
-                            key={i}
-                            type="button"
-                            onClick={() => setRqSelectedOpt(i)}
-                            className={`w-full text-left p-3.5 rounded-lg border flex items-center justify-between gap-3 transition ${boxCls}`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${numCls}`}>
-                                {i + 1}
-                              </span>
-                              <span className="text-sm font-medium">{label}</span>
-                            </div>
-                            {answered && isCorr && (
-                              <span className="px-2.5 py-0.5 rounded bg-[#2563EB] text-white text-[11px] font-semibold shrink-0">
-                                ✓ Correct Answer
-                              </span>
-                            )}
-                            {answered && isSel && !isCorr && (
-                              <span className="px-2.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-semibold shrink-0">
-                                ✗ Incorrect Answer
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-200">
-                      <div className="flex justify-between items-center mb-2">
-                        <h3 className="text-base font-bold text-slate-900">Solution: {cIdx + 1}</h3>
-                        <button
-                          type="button"
-                          onClick={() => alert("आपकी प्रतिक्रिया दर्ज कर ली गई है।")}
-                          className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1"
-                        >
-                          <span>ⓘ</span>
-                          <span>{sqLang === "EN" ? "Report" : "सूचित करें"}</span>
-                        </button>
-                      </div>
-                      <div className="text-sm text-slate-800 leading-relaxed whitespace-pre-line space-y-2">
-                        {sqLang !== "EN" && <p>{expHi}</p>}
-                        {sqLang === "BOTH" && <p className="pt-2 border-t border-dashed border-slate-300 text-slate-700">{expEn}</p>}
-                        {sqLang === "EN" && <p>{expEn}</p>}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="fixed bottom-0 left-0 right-0 bg-slate-800 text-white px-4 py-3 flex items-center justify-between max-w-3xl mx-auto z-30">
-                    <button
-                      type="button"
-                      disabled={rqIdx === 0}
-                      onClick={() => { setRqIdx((p) => p - 1); setRqSelectedOpt(null); }}
-                      className="px-4 py-1.5 rounded bg-slate-700 disabled:opacity-40 text-sm"
-                    >
-                      {sqLang === "EN" ? "‹ Previous" : "‹ पीछे जाएं"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={rqStepBack}
-                      className="w-12 h-12 -mt-6 rounded-full bg-[#2563EB] border-4 border-slate-800 flex items-center justify-center shadow-lg hover:bg-blue-500"
-                    >
-                      <span className="text-xl font-bold leading-none">≡</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={rqIdx === list.length - 1}
-                      onClick={() => { setRqIdx((p) => p + 1); setRqSelectedOpt(null); }}
-                      className="px-4 py-1.5 rounded bg-slate-700 disabled:opacity-40 text-sm"
-                    >
-                      {sqLang === "EN" ? "Next ›" : "अगला ›"}
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        );
-      })()}
-      
-                    
+      )}  
+    {selSection === "REPORTED_QUESTIONS_VIEW" && (
+      <StudentReportedView
+        qReports={qReports}
+        setQReports={setQReports}
+        savedBms={savedBms}
+        setSavedBms={setSavedBms}
+        sqLang={sqLang}
+        setSqLang={setSqLang}
+        rqMode={rqMode}
+        setRqMode={setRqMode}
+        rqIdx={rqIdx}
+        setRqIdx={setRqIdx}
+        rqSelectedOpt={rqSelectedOpt}
+        setRqSelectedOpt={setRqSelectedOpt}
+        rqExpandedId={rqExpandedId}
+        setRqExpandedId={setRqExpandedId}
+        rqHelpfulMap={rqHelpfulMap}
+        setRqHelpfulMap={setRqHelpfulMap}
+        rqTranslatedCache={rqTranslatedCache}
+        onBackToHome={() => setSelSection("ALL")}
+        sbUrl={SB_URL}
+        sbKey={SB_KEY}
+      />
+    )}                                                                                            
       {selSection === "SAVED_QUESTIONS_VIEW" && (() => {
         const list = Array.isArray(savedBms) ? savedBms : [];
         const filtered = list.filter((item: any) =>
