@@ -24,6 +24,7 @@ import AdminHeroBannerEditor from "../components/AdminHeroBannerEditor";
 import { SuggestedLiveTestSection, AdminLiveMiniTestEditor, RealTimeExamPulseBadge } from "../components/LiveMiniTestSystem";
 import AdminReportDesk from "../components/AdminReportDesk";
 import StudentReportedView from "../components/StudentReportedView";
+import StudentSavedView from "../components/StudentSavedView";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -4462,6 +4463,32 @@ const optsList = Array.isArray(q?.opts) ? q.opts : Array.isArray(q?.options) ? q
         sbKey={SB_KEY}
       />
     )}                                                                                                                         
+
+    {selSection === "SAVED_QUESTIONS_VIEW" && (
+      <StudentSavedView
+        savedBms={savedBms}
+        setSavedBms={setSavedBms}
+        sqLang={sqLang}
+        setSqLang={setSqLang}
+        sqMode={sqMode}
+        setSqMode={setSqMode}
+        sqIdx={sqIdx}
+        setSqIdx={setSqIdx}
+        sqSearch={sqSearch}
+        setSqSearch={setSqSearch}
+        sqMenuId={sqMenuId}
+        setSqMenuId={setSqMenuId}
+        sqSelectedOpt={sqSelectedOpt}
+        setSqSelectedOpt={setSqSelectedOpt}
+        sqSolReport={sqSolReport}
+        setSqSolReport={setSqSolReport}
+        sqTranslatedCache={sqTranslatedCache}
+        onBackToHome={() => setSelSection("ALL")}
+        sbUrl={SB_URL}
+        sbKey={SB_KEY}
+      />
+    )}
+
 
       {(selSection === "SETTINGS_PROFILE" ||
         selSection === "SETTINGS_EXAMS" ||
