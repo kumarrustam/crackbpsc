@@ -138,18 +138,22 @@ export default function StudentSavedView({
     } 
     
     if (/(?:कथन\s*\(?A\)?|Assertion\s*\(?A\)?)/i.test(text) && /(?:कारण\s*\(?R\)?|Reason\s*\(?R\)?)/i.test(text)) {
-      const arLines = text
-        .replace(/\s+(?=(?:कथन\s*\(?A\)?|Assertion\s*\(?A\)?)\s*:?)/gi, "\n")
-        .replace(/\s+(?=(?:कारण\s*\(?R\)?|Reason\s*\(?R\)?)\s*:?)/gi, "\n")
+      const protectedHdr = text
+        .replace(/कथन\s*\(?A\)?\s*(?:और|एवं|तथा)\s*कारण\s*\(?R\)?/gi, "__HDR_HI__")
+        .replace(/Assertion\s*\(?A\)?\s*and\s*Reason\s*\(?R\)?/gi, "__HDR_EN__");
+      const arLines = protectedHdr
+        .replace(/\s+(?=(?:कथन\s*\(?A\)?|Assertion\s*\(?A\)?)\s*:)/gi, "\n")
+        .replace(/\s+(?=(?:कारण\s*\(?R\)?|Reason\s*\(?R\)?)\s*:)/gi, "\n")
         .replace(/\s+(?=(?:कूट\b|नीचे दिए गए|उपर्युक्त|उपरोक्त|Select the correct|Codes?\b))/gi, "\n")
-        .split("\n").map((l) => l.trim()).filter(Boolean);
+        .split("\n")
+        .map((l) => l.replace(/__HDR_HI__/g, "कथन (A) और कारण (R)").replace(/__HDR_EN__/g, "Assertion (A) and Reason (R)").trim())
+        .filter(Boolean);
       return (
         <div className="space-y-2 text-slate-900 text-sm sm:text-base leading-relaxed">
           {arLines.map((l, i) => <p key={i} className={i === 0 ? "font-semibold" : "font-medium text-slate-800"}>{l}</p>)}
         </div>
       );
     }
-
 
     if ((/(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text)) || (text.includes("\n") && /(?:विचार कीजिए|कालानुक्रम|क्रम में|निम्नलिखित|statements?|chronology)/i.test(text))) {
       const lines = text.replace(/\s+(?=[1-5]\.\s+)/g, "\n").replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|नीचे दिए गए|कूट\b|Which of the above))/gi, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
@@ -234,14 +238,22 @@ export default function StudentSavedView({
         const qHi = cur.q_hi || cur.q || "";
         const cachedEn = sqTranslatedCache[qHi];
         const qEn = (cur.q_en && cur.q_en !== qHi) ? cur.q_en : (cachedEn?.q || qHi);
-        const optsHi = Array.isArray(cur.options_hi) && cur.options_hi.length > 0 ? cur.options_hi : (Array.isArray(cur.options) ? cur.options : ["विकल्प 1", "विकल्प 2", "विकल्प 3", "विकल्प 4"]);
-        const optsEn = (Array.isArray(cur.options_en) && cur.options_en[0] !== optsHi[0]) ? cur.options_en : (cachedEn?.opts || optsHi);
+        
+        const rawHi = Array.isArray(cur.options_hi) && cur.options_hi.length > 0 ? cur.options_hi : (Array.isArray(cur.options) ? cur.options : []);
+        const optsHi = rawHi.map((x: any) => String(x || "").trim()).filter(Boolean);
+        const rawEn = Array.isArray(cur.options_en) ? cur.options_en : (cachedEn?.opts || []);
+        const optsEn = optsHi.map((hVal: string, idx: number) => {
+          const eVal = String(rawEn[idx] || "").trim();
+          return eVal || hVal;
+        });
         const activeOpts = sqLang === "EN" ? optsEn : optsHi;
         const expHi = cur.exp_hi || cur.exp || "व्याख्या उपलब्ध नहीं है।";
         const expEn = (cur.exp_en && cur.exp_en !== expHi) ? cur.exp_en : (cachedEn?.exp || expHi);
         const cIdx = typeof cur.correctIndex === "number" ? cur.correctIndex : 0;
         const answered = sqSelectedOpt !== null;
-        const reportItems = ["गलत प्रश्न", "गलत उत्तर", "फॉर्मेटिंग समस्या", "कोई हल नहीं", "गलत अनुवाद", "अन्य"];
+        const reportItems = sqLang === "EN"
+          ? ["Wrong Question", "Wrong Answer", "Formatting Issue", "No Solution", "Wrong Translation", "Other"]
+          : ["गलत प्रश्न", "गलत उत्तर", "फॉर्मेटिंग समस्या", "कोई हल नहीं", "गलत अनुवाद", "अन्य"];
 
         return (
           <div className="max-w-3xl w-full mx-auto bg-white flex-1 flex flex-col pb-24">
