@@ -22,6 +22,7 @@ import ExamCatalogSection from "../components/ExamCatalogSection";
 import HeroBannerSlider from "../components/HeroBannerSlider";
 import AdminHeroBannerEditor from "../components/AdminHeroBannerEditor";
 import { SuggestedLiveTestSection, AdminLiveMiniTestEditor, RealTimeExamPulseBadge } from "../components/LiveMiniTestSystem";
+import AdminReportDesk from "../components/AdminReportDesk";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -252,7 +253,8 @@ export default function CrackBPSC() {
   const [rqSelectedOpt, setRqSelectedOpt] = useState<number | null>(null);
   const [rqExpandedId, setRqExpandedId] = useState<string | null>(null);
   const [rqHelpfulMap, setRqHelpfulMap] = useState<Record<string, "up" | "down">>({});
-  const [rqTranslatedCache, setRqTranslatedCache] = useState<Record<string, { q: string; opts: string[]; exp: string }>>({});
+  const [rqTranslatedCache, setRqTranslatedCache] = useState<Record<string, { q: string; opts: string[]; exp: string }>>({});  
+  const [adminReportDeskOpen, setAdminReportDeskOpen] = useState<boolean>(false);
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
@@ -9671,6 +9673,66 @@ const subs = getExamSyllabusSubjects(exName);
       {role === "ADMIN" && (
         <div className={(enableDesktopView ? (enableMobileView ? "max-w-md md:max-w-7xl " : "max-w-7xl ") : "max-w-md ") + "mx-auto p-3 sm:p-5 bg-white mt-3 rounded-xl border-2 border-indigo-200 space-y-3 text-xs"}>
          
+            {/* 📅 अलग AdminReportDesk पेज खोलने का बटन और कंपोनेंट */}
+            <div className="p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border border-emerald-300 flex items-center justify-between gap-3 mb-3">
+              <div>
+                <h4 className="font-extrabold text-sm text-emerald-950">📅 Student Reports Calendar &amp; History Desk</h4>
+                <p className="text-[11px] text-emerald-800">हर तारीख पर Reported/Resolved देखें • किसने कब रिज़ॉल्व किया उसकी पूरी Date-wise हिस्ट्री</p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  setAdminReportDeskOpen(true);
+                  try {
+                    const res = await fetch(`${SB_URL}/rest/v1/user_reported_questions?order=created_at.desc`, {
+                      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+                    });
+                    if (res.ok) {
+                      const rows = await res.json();
+                      if (Array.isArray(rows)) {
+                        setQReports(rows.map((r: any) => ({
+                          id: r.id,
+                          q: r.question_text,
+                          q_hi: r.question_text,
+                          q_en: r.q_en || r.question_text,
+                          qText: r.question_text,
+                          source: r.source || "BPSC > Test > Practice",
+                          options_hi: r.options_hi || [],
+                          options_en: r.options_en || r.options_hi || [],
+                          correctIndex: r.correct_index ?? 0,
+                          exp_hi: r.exp_hi || "",
+                          exp_en: r.exp_en || "",
+                          reason: r.reason || "Other",
+                          userComment: r.user_comment || r.reason || "",
+                          studentName: r.student_name || r.user_id || "Student",
+                          status: r.status || "Under Review",
+                          expertReply: r.expert_reply || "",
+                          referenceText: r.reference_text || "",
+                          resolvedBy: r.resolved_by || "Academic Team",
+                          resolvedAt: r.resolved_at || r.reported_at || "",
+                          likesCount: r.likes_count ?? 0,
+                          dislikesCount: r.dislikes_count ?? 0,
+                          reportedAt: r.reported_at || "Recent",
+                        })));
+                      }
+                    }
+                  } catch {}
+                }}
+                className="px-4 py-2 rounded-lg bg-[#27AE60] hover:bg-emerald-700 text-white font-bold text-xs shadow-sm shrink-0"
+              >
+                Open Desk →
+              </button>
+            </div>
+
+            <AdminReportDesk
+              open={adminReportDeskOpen}
+              onClose={() => setAdminReportDeskOpen(false)}
+              qReports={qReports}
+              setQReports={setQReports}
+              sbUrl={SB_URL}
+              sbKey={SB_KEY}
+              role={role}
+            />
     
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
             <span className="font-extrabold text-sm text-indigo-950">👑 Head Admin Command Center</span>
