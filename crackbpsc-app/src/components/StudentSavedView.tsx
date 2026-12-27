@@ -135,7 +135,22 @@ export default function StudentSavedView({
           );
         }
       }
+    } 
+    
+    if (/(?:कथन\s*\(?A\)?|Assertion\s*\(?A\)?)/i.test(text) && /(?:कारण\s*\(?R\)?|Reason\s*\(?R\)?)/i.test(text)) {
+      const arLines = text
+        .replace(/\s+(?=(?:कथन\s*\(?A\)?|Assertion\s*\(?A\)?)\s*:?)/gi, "\n")
+        .replace(/\s+(?=(?:कारण\s*\(?R\)?|Reason\s*\(?R\)?)\s*:?)/gi, "\n")
+        .replace(/\s+(?=(?:कूट\b|नीचे दिए गए|उपर्युक्त|उपरोक्त|Select the correct|Codes?\b))/gi, "\n")
+        .split("\n").map((l) => l.trim()).filter(Boolean);
+      return (
+        <div className="space-y-2 text-slate-900 text-sm sm:text-base leading-relaxed">
+          {arLines.map((l, i) => <p key={i} className={i === 0 ? "font-semibold" : "font-medium text-slate-800"}>{l}</p>)}
+        </div>
+      );
     }
+
+
     if ((/(?:^|\s)1\.\s+/.test(text) && /(?:^|\s)2\.\s+/.test(text)) || (text.includes("\n") && /(?:विचार कीजिए|कालानुक्रम|क्रम में|निम्नलिखित|statements?|chronology)/i.test(text))) {
       const lines = text.replace(/\s+(?=[1-5]\.\s+)/g, "\n").replace(/\s+(?=(?:ऊपर दिए गए|उपरोक्त|नीचे दिए गए|कूट\b|Which of the above))/gi, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
       let cnt = 0;
