@@ -25,6 +25,7 @@ import { SuggestedLiveTestSection, AdminLiveMiniTestEditor, RealTimeExamPulseBad
 import AdminReportDesk from "../components/AdminReportDesk";
 import StudentReportedView from "../components/StudentReportedView";
 import StudentSavedView from "../components/StudentSavedView";
+import MasterBankStudio from "../components/MasterBankStudio";
 const SB_URL = "https://ffarodxdqwxtjfvuylsj" + ".supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmYXJvZHhkcXd4dGpmdnV5bHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2Mzc2MjQsImV4cCI6MjExMDIxMzYyNH0.cz7lgLllFdEHEMrA9B_PYauYBUWyxHMCW8lA7VipqlE";
 const CENTRAL_EXAM_CATALOG: Record<string, string[]> = {
@@ -257,6 +258,7 @@ export default function CrackBPSC() {
   const [rqHelpfulMap, setRqHelpfulMap] = useState<Record<string, "up" | "down">>({});
   const [rqTranslatedCache, setRqTranslatedCache] = useState<Record<string, { q: string; opts: string[]; exp: string }>>({});  
   const [adminReportDeskOpen, setAdminReportDeskOpen] = useState<boolean>(false);
+  const [masterBankOpen, setMasterBankOpen] = useState<boolean>(false);
 useEffect(() => {
   const refresh = () => setSyncTick((t) => t + 1);
   window.addEventListener('crackbpscSync', refresh);
