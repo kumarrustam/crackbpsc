@@ -8824,6 +8824,27 @@ const subs = getExamSyllabusSubjects(exName);
               role={role}
             />
     
+          <div className="p-3.5 bg-gradient-to-r from-indigo-50 to-sky-50 rounded-xl border border-indigo-300 flex items-center justify-between gap-3 mb-3">
+            <div>
+              <h4 className="font-extrabold text-sm text-indigo-950">📚 1 Lakh Master Question Bank &amp; 68-Exam Studio</h4>
+              <p className="text-[11px] text-indigo-800">BPSC 5th Option (E=अनुत्तरित) • Smart Keyword PYQ • Custom Set Builder</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMasterBankOpen(true)}
+              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm shrink-0"
+            >
+              Open Bank →
+            </button>
+          </div>
+
+          <MasterBankStudio
+            open={masterBankOpen}
+            onClose={() => setMasterBankOpen(false)}
+            sbUrl={SB_URL}
+            sbKey={SB_KEY}
+          />
+
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
             <span className="font-extrabold text-sm text-indigo-950">👑 Head Admin Command Center</span>
             <div className="flex gap-1.5">
