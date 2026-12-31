@@ -4503,7 +4503,7 @@ export const HIST_A01_BATCH1: MasterQuestionItem[] = [
     examPointHi: "भीमबेटका में चित्रकला के कुल 7 ऐतिहासिक स्तर (Levels) पहचाने गए हैं।",
     examPointEn: "Seven distinct chronological levels of rock art have been identified at Bhimbetka.",
     referenceSource: "NCERT Class 11 Introduction to Indian Art"
-  }, 
+  }
   ];
 
 
