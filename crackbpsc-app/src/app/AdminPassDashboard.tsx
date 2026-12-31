@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import AdminToppersManager from "./Admin Toppers Manager";
+import AdminToppersManager from "./Admin toppers manager";
 type UserPassRow = {
   id: string;
   user_id?: string;
