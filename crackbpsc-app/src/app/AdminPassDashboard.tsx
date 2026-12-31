@@ -257,10 +257,12 @@ const ALL_STATES_AZ = Object.keys(INDIA_DATA).sort((a, b) => a.localeCompare(b))
 
 export function AdminPassDashboard() {
   const [tab, setTab] = useState<"students" | "plans" | "coupons">("students");
-  const [drillView, setDrillView] = useState<"overview" | "states" | "districts" | "exams">("overview");
+  const [drillView, setDrillView] = useState< "calendar"|"overview" | "states" | "districts" | "exams">("calendar");
   const [selectedState, setSelectedState] = useState<string>("");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("");
-
+const [calendarMonth, setCalendarMonth] = useState("2026-12");
+const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
+const [calendarPeriodTab, setCalendarPeriodTab] = useState<"daily" | "month" | "year">("daily");
   const [passes, setPasses] = useState<UserPassRow[]>([]);
   const [plans, setPlans] = useState<PassPlanRow[]>([]);
   const [coupons, setCoupons] = useState<PassCouponRow[]>([]);
@@ -655,23 +657,27 @@ export function AdminPassDashboard() {
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Pass & Analytics Admin</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
-            All-India District Analytics, Pass Plans, Coupons & Tax Controls
-          </p>
+
+      {/* पतली पट्टी (Compact Admin Top Bar) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2 rounded-xl border shadow-sm">
+        <div className="flex items-center gap-2">
+          <h1 className="text-base font-bold text-gray-900">
+            Pass & Analytics Admin
+          </h1>
+          <span className="hidden md:inline text-xs text-gray-400">
+            • All-India Controls
+          </span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
+            type="button"
             onClick={() => {
               setTab("students");
-              setDrillView("overview");
-              setSelectedState("");
-              setSelectedDistrict("");
+              setDrillView("calendar");
+              setSelectedCalendarDate(null);
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
               tab === "students"
                 ? "bg-indigo-600 text-white shadow-sm"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -679,9 +685,11 @@ export function AdminPassDashboard() {
           >
             Students & Analytics ({activePasses.length})
           </button>
+
           <button
+            type="button"
             onClick={() => setTab("plans")}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
               tab === "plans"
                 ? "bg-indigo-600 text-white shadow-sm"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -689,9 +697,11 @@ export function AdminPassDashboard() {
           >
             Pass Plans ({plans.length})
           </button>
+
           <button
+            type="button"
             onClick={() => setTab("coupons")}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
               tab === "coupons"
                 ? "bg-indigo-600 text-white shadow-sm"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -699,23 +709,378 @@ export function AdminPassDashboard() {
           >
             Coupons & Tax ({coupons.length})
           </button>
-        
+
           <button
             type="button"
             onClick={() => setTab("platform_fee" as any)}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
               (tab as string) === "platform_fee"
                 ? "bg-indigo-600 text-white shadow-sm"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
             Platform Fee
-          </button>      
+          </button>
         </div>
       </div>
 
       {tab === "students" && (
         <div className="space-y-6">
+          {/* कैलेंडर, पूरा महीना और पूरा साल / अब तक का सेक्शन */}
+          {drillView === "calendar" && !selectedCalendarDate && (() => {
+            const [yr, mo] = calendarMonth.split("-").map(Number);
+            const totalDaysInMonth = new Date(yr, mo, 0).getDate();
+            const firstDayOfWeek = new Date(yr, mo - 1, 1).getDay();
+            const weekDays = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+            const yearStr = String(yr);
+
+            const changeMonth = (offset: number) => {
+              const d = new Date(yr, mo - 1 + offset, 1);
+              setCalendarMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+            };
+
+            const monthTitle = new Date(yr, mo - 1, 1).toLocaleDateString("hi-IN", {
+              month: "long",
+              year: "numeric",
+            });
+
+            const monthRows = passes.filter((p) => (p.created_at || "").startsWith(calendarMonth));
+            const monthRevenue = monthRows.reduce((sum, r) => sum + getRowAmount(r), 0);
+
+            const yearRows = passes.filter((p) => (p.created_at || "").startsWith(yearStr));
+            const yearRevenue = yearRows.reduce((sum, r) => sum + getRowAmount(r), 0);
+
+            const allTimeRevenue = passes.reduce((sum, r) => sum + getRowAmount(r), 0);
+
+            return (
+              <div className="bg-white p-4 rounded-xl border shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setCalendarPeriodTab("daily")}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
+                        calendarPeriodTab === "daily"
+                          ? "bg-indigo-600 text-white"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      📅 तारीख कैलेंडर
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCalendarPeriodTab("month")}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
+                        calendarPeriodTab === "month"
+                          ? "bg-indigo-600 text-white"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      📆 पूरा महीना ({monthRows.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCalendarPeriodTab("year")}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
+                        calendarPeriodTab === "year"
+                          ? "bg-indigo-600 text-white"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      📊 पूरा साल व अब तक ({passes.length})
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => changeMonth(-1)}
+                      className="px-2.5 py-1 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg"
+                    >
+                      ◀
+                    </button>
+                    <input
+                      type="month"
+                      value={calendarMonth}
+                      onChange={(e) => setCalendarMonth(e.target.value)}
+                      className="text-xs border rounded-lg px-2 py-1 font-semibold text-gray-800 bg-gray-50"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => changeMonth(1)}
+                      className="px-2.5 py-1 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg"
+                    >
+                      ▶
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDrillView("overview")}
+                      className="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100"
+                    >
+                      Overview →
+                    </button>
+                  </div>
+                </div>
+
+                {/* सेक्शन 1: तारीख कैलेंडर */}
+                {calendarPeriodTab === "daily" && (
+                  <div className="space-y-3">
+                    <div className="text-xs font-semibold text-gray-600">
+                      {monthTitle} — किसी भी तारीख पर क्लिक करके उस दिन की पूरी लिस्ट देखें:
+                    </div>
+                    <div className="grid grid-cols-7 gap-1.5 text-center">
+                      {weekDays.map((w) => (
+                        <div key={w} className="text-[11px] font-bold text-gray-500 py-1 bg-gray-50 rounded">
+                          {w}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
+                        <div key={`empty-${idx}`} className="min-h-[76px]" />
+                      ))}
+                      {Array.from({ length: totalDaysInMonth }, (_, i) => i + 1).map((day) => {
+                        const dateStr = `${calendarMonth}-${String(day).padStart(2, "0")}`;
+                        const dayRows = passes.filter((p) => (p.created_at || "").startsWith(dateStr));
+                        const dayRevenue = dayRows.reduce((sum, r) => sum + getRowAmount(r), 0);
+
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            onClick={() => setSelectedCalendarDate(dateStr)}
+                            className={`p-2 rounded-xl border text-left transition flex flex-col justify-between min-h-[76px] ${
+                              dayRows.length > 0
+                                ? "bg-indigo-50/80 border-indigo-300 hover:bg-indigo-100 shadow-xs"
+                                : "bg-white border-gray-200 hover:bg-gray-50"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between w-full">
+                              <span className={`text-xs font-extrabold ${dayRows.length > 0 ? "text-indigo-900" : "text-gray-700"}`}>
+                                {day}
+                              </span>
+                              {dayRows.length > 0 && <span className="w-2 h-2 rounded-full bg-emerald-500" />}
+                            </div>
+                            {dayRows.length > 0 ? (
+                              <div className="mt-1 space-y-0.5 w-full">
+                                <div className="text-[10px] font-bold bg-indigo-600 text-white px-1.5 py-0.5 rounded text-center">
+                                  {dayRows.length} Pass
+                                </div>
+                                <div className="text-[10px] font-bold text-emerald-700 text-center">
+                                  ₹{dayRevenue}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-[10px] text-gray-400 text-center w-full">—</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* सेक्शन 2: पूरा महीना */}
+                {calendarPeriodTab === "month" && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                        <div className="text-xs text-indigo-700 font-medium">{monthTitle} के कुल पास</div>
+                        <div className="text-2xl font-extrabold text-indigo-950">{monthRows.length}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div className="text-xs text-emerald-700 font-medium">{monthTitle} की कुल कमाई</div>
+                        <div className="text-2xl font-extrabold text-emerald-950">₹{monthRevenue.toLocaleString("en-IN")}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <div className="text-xs text-amber-700 font-medium">कवर किए गए जिले</div>
+                        <div className="text-2xl font-extrabold text-amber-950">
+                          {new Set(monthRows.map((r) => r.district).filter(Boolean)).size}
+                        </div>
+                      </div>
+                    </div>
+
+                    {monthRows.length === 0 ? (
+                      <div className="text-center py-8 text-xs text-gray-500">
+                        {monthTitle} में कोई पास नहीं लिया गया है।
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto border rounded-lg">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-gray-50 border-b text-gray-600">
+                            <tr>
+                              <th className="p-2.5">तारीख</th>
+                              <th className="p-2.5">छात्र का नाम</th>
+                              <th className="p-2.5">जिला / राज्य</th>
+                              <th className="p-2.5">एग्जाम / प्लान</th>
+                              <th className="p-2.5">राशि</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y">
+                            {monthRows.map((row) => (
+                              <tr key={row.id} className="hover:bg-gray-50">
+                                <td className="p-2.5 font-medium text-gray-600">{(row.created_at || "").slice(0, 10)}</td>
+                                <td className="p-2.5 font-semibold text-gray-900">{row.user_name || row.user_email || "Student"}</td>
+                                <td className="p-2.5 text-gray-700">{row.district || "-"}, {row.state || "-"}</td>
+                                <td className="p-2.5 text-gray-700">{row.exam_name || "-"} ({row.pass_name || "Pass"})</td>
+                                <td className="p-2.5 font-bold text-emerald-700">₹{getRowAmount(row)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* सेक्शन 3: पूरा साल और अब तक का कुल */}
+                {calendarPeriodTab === "year" && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                        <div className="text-xs text-blue-700 font-medium">साल {yearStr} के कुल पास</div>
+                        <div className="text-2xl font-extrabold text-blue-950">{yearRows.length}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div className="text-xs text-emerald-700 font-medium">साल {yearStr} की कमाई</div>
+                        <div className="text-2xl font-extrabold text-emerald-950">₹{yearRevenue.toLocaleString("en-IN")}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
+                        <div className="text-xs text-purple-700 font-medium">अब तक कुल पास (All-Time)</div>
+                        <div className="text-2xl font-extrabold text-purple-950">{passes.length}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <div className="text-xs text-amber-700 font-medium">अब तक कुल कमाई (All-Time)</div>
+                        <div className="text-2xl font-extrabold text-amber-950">₹{allTimeRevenue.toLocaleString("en-IN")}</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {Array.from({ length: 12 }, (_, mIdx) => {
+                        const mCode = `${yearStr}-${String(mIdx + 1).padStart(2, "0")}`;
+                        const mRows = passes.filter((p) => (p.created_at || "").startsWith(mCode));
+                        const mRev = mRows.reduce((sum, r) => sum + getRowAmount(r), 0);
+                        const mLabel = new Date(yr, mIdx, 1).toLocaleDateString("hi-IN", { month: "long" });
+
+                        return (
+                          <button
+                            key={mCode}
+                            type="button"
+                            onClick={() => {
+                              setCalendarMonth(mCode);
+                              setCalendarPeriodTab("month");
+                            }}
+                            className={`p-3 rounded-xl border text-left transition ${
+                              mRows.length > 0
+                                ? "bg-indigo-50/70 border-indigo-300 hover:bg-indigo-100"
+                                : "bg-gray-50 border-gray-200 hover:bg-gray-100"
+                            }`}
+                          >
+                            <div className="text-xs font-bold text-gray-800">{mLabel} {yearStr}</div>
+                            <div className="mt-1 flex items-center justify-between">
+                              <span className="text-xs font-extrabold text-indigo-700">{mRows.length} Pass</span>
+                              <span className="text-xs font-bold text-emerald-700">₹{mRev}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* तारीख पर क्लिक करने के बाद खुलने वाला डेली विवरण पैनल */}
+          {selectedCalendarDate && (() => {
+            const selectedRows = passes.filter((p) =>
+              (p.created_at || "").startsWith(selectedCalendarDate)
+            );
+            const totalDayRev = selectedRows.reduce((sum, r) => sum + getRowAmount(r), 0);
+            const districtsSet = new Set(selectedRows.map((r) => r.district).filter(Boolean));
+
+            return (
+              <div className="bg-white p-4 rounded-xl border shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <div>
+                    <h2 className="text-base font-bold text-gray-900">
+                      📊 तारीख {selectedCalendarDate} का पूरा लेखा-जोखा
+                    </h2>
+                    <p className="text-xs text-gray-500">
+                      इस तारीख को खरीदे गए पास, जिले और छात्रों की पूरी लिस्ट
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCalendarDate(null)}
+                    className="px-3 py-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg"
+                  >
+                    ← वापस कैलेंडर पर जाएं
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                    <div className="text-xs text-indigo-700 font-medium">इस दिन के कुल पास</div>
+                    <div className="text-xl font-extrabold text-indigo-950">{selectedRows.length}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div className="text-xs text-emerald-700 font-medium">इस दिन की कमाई</div>
+                    <div className="text-xl font-extrabold text-emerald-950">₹{totalDayRev}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                    <div className="text-xs text-amber-700 font-medium">सक्रिय जिले</div>
+                    <div className="text-xl font-extrabold text-amber-950">{districtsSet.size}</div>
+                  </div>
+                </div>
+
+                 {selectedRows.length === 0 ? (
+                  <div className="text-center py-8 text-xs text-gray-500">
+                    इस तारीख ({selectedCalendarDate}) को कोई पास नहीं खरीदा गया है।
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border rounded-lg">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-gray-50 border-b text-gray-600">
+                        <tr>
+                          <th className="p-2.5">छात्र का नाम</th>
+                          <th className="p-2.5">जिला / राज्य</th>
+                          <th className="p-2.5">एग्जाम / प्लान</th>
+                          <th className="p-2.5">राशि</th>
+                          <th className="p-2.5">समय</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {selectedRows.map((row) => (
+                          <tr key={row.id} className="hover:bg-gray-50">
+                            <td className="p-2.5 font-semibold text-gray-900">
+                              {row.user_name || row.user_email || "Student"}
+                              <div className="text-[10px] text-gray-400">
+                                {row.user_phone || row.user_email}
+                              </div>
+                            </td>
+                            <td className="p-2.5 text-gray-700">{row.district || "-"}, {row.state || "-"}</td>
+                            <td className="p-2.5 text-gray-700">{row.exam_name || "-"} ({row.pass_name || "Pass"})</td>
+                            <td className="p-2.5 font-bold text-emerald-700">₹{getRowAmount(row)}</td>
+                            <td className="p-2.5 text-gray-500">
+                              {row.created_at
+                                ? new Date(row.created_at).toLocaleTimeString("en-IN", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "-"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+                   
+          
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
               type="button"
