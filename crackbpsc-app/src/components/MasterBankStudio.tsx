@@ -1,14 +1,13 @@
 
 "use client";
 import React, { useState, useEffect } from "react";
-
+import { ALL_HISTORY_MASTER_QUESTIONS } from "../data/historyMasterBank";
 interface MasterBankStudioProps {
   open: boolean;
   onClose: () => void;
   sbUrl: string;
   sbKey: string;
 }
-
 const ALL_SUBJECTS = [
   { code: "History", label: "भारत एवं विश्व का इतिहास (History)", target: 18000, biharOnly: false },
   { code: "Science & Tech", label: "सामान्य विज्ञान एवं प्रौद्योगिकी (Science & Tech)", target: 22000, biharOnly: false },
@@ -20,9 +19,7 @@ const ALL_SUBJECTS = [
   { code: "National & Intl Current Affairs", label: "राष्ट्रीय एवं अंतरराष्ट्रीय करंट अफेयर्स (Jan–Dec 2026)", target: 4500, biharOnly: false },
   { code: "Bihar Current Affairs", label: "बिहार करंट अफेयर्स (2025–2026 Very Important)", target: 2000, biharOnly: true },
 ];
-
 const DIFFICULTY_LEVELS = ["Easy", "Moderate", "Tough", "Very Tough"];
-
 const PYQ_KEYWORD_DIRECTORY = [
   { exam: "BPSC CCE Prelims", years: ["72nd BPSC (2026)", "71st BPSC (2025)", "70th BPSC (2024)", "69th BPSC (2023)", "68th BPSC (2023)", "67th BPSC (2022)", "66th BPSC (2020)", "65th BPSC (2019)", "64th BPSC (2018)", "63rd BPSC (2018)", "60th-62nd BPSC (2017)", "56th-59th BPSC (2015)"] },
   { exam: "BPSC TRE 4.0 / 3.0", years: ["BPSC TRE 4.0 (2026)", "BPSC TRE 3.0 (2024)", "BPSC TRE 2.0 (2023)", "BPSC TRE 1.0 (2023)"] },
@@ -33,13 +30,11 @@ const PYQ_KEYWORD_DIRECTORY = [
   { exam: "RRB NTPC / ALP", years: ["RRB NTPC 2025", "RRB ALP 2024", "RRB Group-D 2022"] },
   { exam: "Defence (AFCAT / CDS / NDA)", years: ["AFCAT 1 2026", "CDS 1 2026", "NDA 1 2026", "Agniveer 2025"] },
 ];
-
 export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: MasterBankStudioProps) {
   const [tab, setTab] = useState<"DASHBOARD" | "UPLOAD" | "PYQ" | "BUILDER" | "EXAMS">("DASHBOARD");
   const [exams, setExams] = useState<any[]>([]);
   const [bankStats, setBankStats] = useState<{ total: number; bySubject: Record<string, number> }>({ total: 0, bySubject: {} });
   const [loadingStats, setLoadingStats] = useState(false);
-
   const [upSubject, setUpSubject] = useState("History");
   const [upPeriodTag, setUpPeriodTag] = useState("");
   const [upPyqExam, setUpPyqExam] = useState("");
@@ -47,12 +42,10 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
   const [jsonInput, setJsonInput] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
-
   const [pyqExamSel, setPyqExamSel] = useState("BPSC");
   const [pyqYearSel, setPyqYearSel] = useState("");
   const [pyqPreview, setPyqPreview] = useState<any[]>([]);
   const [buildingPyq, setBuildingPyq] = useState(false);
-
   const [selExamCode, setSelExamCode] = useState("BPSC_CCE");
   const [setNumber, setSetNumber] = useState(1);
   const [customTitle, setCustomTitle] = useState("");
