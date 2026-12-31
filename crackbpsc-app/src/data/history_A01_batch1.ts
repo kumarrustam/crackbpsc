@@ -1,6 +1,4 @@
-
 import { MasterQuestionItem } from "./historyMasterBank";
-
 export const HIST_A01_BATCH1: MasterQuestionItem[] = [
   {
     id: "HIST_A01_001",
@@ -253,8 +251,6 @@ export const HIST_A01_BATCH1: MasterQuestionItem[] = [
     examPointEn: "🎯 Exam Point: The Megalithic people of South India pioneered tank irrigation on hill slopes for large-scale paddy cultivation.",
     referenceSource: "NCERT Class 6 History Chapter 4 & R.S. Sharma",
   },
-];
-
   {
     id: "HIST_A01_011",
     examTags: ["BPSC_CCE", "UPSC_CSE", "UPPSC_PCS", "UGC_NET"],
