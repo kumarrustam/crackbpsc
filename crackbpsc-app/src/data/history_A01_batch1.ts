@@ -1265,6 +1265,7 @@ export const HIST_A01_BATCH1: MasterQuestionItem[] = [
     examPointHi: "🎯 Exam Point: पूर्वोत्तर भारत के नवपाषाण स्थलों (जैसे दाओजली हेडिंग) से प्राप्त 'जेडाइट' (Jadeite) नामक हरा पत्थर संभवतः चीन या म्यांमार से व्यापार के माध्यम से लाया गया था।",
     examPointEn: "🎯 Exam Point: The green stone 'Jadeite' found at Daojali Hading in Assam was likely imported through early exchange networks from China or Myanmar.",
     referenceSource: "NCERT Class 6 History Chapter 2 & R.S. Sharma",
+  },
     {
     id: "HIST_A01_048",
     examTags: ["BPSC_CCE", "UPSC_CSE", "UPPSC_PCS"],
