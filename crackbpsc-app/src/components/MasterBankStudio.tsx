@@ -35,6 +35,23 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
   const [exams, setExams] = useState<any[]>([]);
   const [bankStats, setBankStats] = useState<{ total: number; bySubject: Record<string, number> }>({ total: 0, bySubject: {} });
   const [loadingStats, setLoadingStats] = useState(false);
+  const [allQuestionsList, setAllQuestionsList] = useState<any[]>([]);
+  const [selectedSubjectCode, setSelectedSubjectCode] = useState<string | null>(null);
+  const [selectedChapterCode, setSelectedChapterCode] = useState<string | null>(null);
+  const [activeQuestion, setActiveQuestion] = useState<any | null>(null);
+  const [editingQuestion, setEditingQuestion] = useState<any | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [open]);  
   const [upSubject, setUpSubject] = useState("History");
   const [upPeriodTag, setUpPeriodTag] = useState("");
   const [upPyqExam, setUpPyqExam] = useState("");
