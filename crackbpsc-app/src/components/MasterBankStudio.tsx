@@ -395,74 +395,518 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
     setGeneratingSet(false);
   };
 
-  return (
-    <div className="fixed inset-0 z-[65] bg-[#F1F5F9] text-slate-800 overflow-y-auto flex flex-col">
-      <div className="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-md">
-        <div>
-          <h2 className="font-extrabold text-sm sm:text-base">📚 Master Question Bank &amp; 68-Exam Studio</h2>
-          <p className="text-[11px] text-emerald-300">
-            कुल बैंक प्रगति: {bankStats.total.toLocaleString()} / 1,00,000 प्रश्न • {exams.length || 68} परीक्षाएँ सक्रिय
-          </p>
+  return (      
+
+    <div
+      style={{ overscrollBehavior: "none", touchAction: "pan-y" }}
+      className="fixed inset-0 z-[65] bg-[#F1F5F9] text-slate-800 overflow-y-auto overscroll-none flex flex-col"
+    >
+      {/* टॉप हेडर + Back Button */}
+      <div className="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white flex items-center gap-1"
+          >
+            ← Back to Admin
+          </button>
+          <div>
+            <h2 className="font-extrabold text-sm sm:text-base">📚 Master Question Bank &amp; 68-Exam Studio</h2>
+            <p className="text-[11px] text-emerald-300">
+              कुल बैंक प्रगति: {bankStats.total.toLocaleString()} / 1,00,000 प्रश्न • {exams.length} परीक्षाएं सक्रिय
+            </p>
+          </div>
         </div>
-        <button type="button" onClick={onClose} className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-xs font-bold">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white"
+        >
           ✕ Close
         </button>
       </div>
 
-      <div className="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap gap-2 sticky top-[56px] z-20 shadow-xs text-xs font-extrabold">
-        <button type="button" onClick={() => setTab("DASHBOARD")} className={`px-3 py-2 rounded-lg ${tab === "DASHBOARD" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>
+      {/* टैब पट्टी */}
+      <div className="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap gap-2 sticky top-0 z-10">
+        <button
+          type="button"
+          onClick={() => {
+            setTab("DASHBOARD");
+            setSelectedSubjectCode(null);
+            setSelectedChapterCode(null);
+            setActiveQuestion(null);
+          }}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+            tab === "DASHBOARD" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+          }`}
+        >
           📊 1 Lakh Progress
         </button>
-        <button type="button" onClick={() => setTab("UPLOAD")} className={`px-3 py-2 rounded-lg ${tab === "UPLOAD" ? "bg-[#27AE60] text-white" : "bg-emerald-50 text-emerald-800"}`}>
-          📥 Bulk Batch Uploader
+        <button
+          type="button"
+          onClick={() => setTab("UPLOAD")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+            tab === "UPLOAD" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          📤 Bulk Batch Uploader
         </button>
-        <button type="button" onClick={() => setTab("PYQ")} className={`px-3 py-2 rounded-lg ${tab === "PYQ" ? "bg-indigo-600 text-white" : "bg-indigo-50 text-indigo-800"}`}>
-          📜 Keyword PYQ (2000–2026)
+        <button
+          type="button"
+          onClick={() => setTab("PYQ")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+            tab === "PYQ" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          🔑 Keyword PYQ (2000-2026)
         </button>
-        <button type="button" onClick={() => setTab("BUILDER")} className={`px-3 py-2 rounded-lg ${tab === "BUILDER" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-800"}`}>
+        <button
+          type="button"
+          onClick={() => setTab("BUILDER")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+            tab === "BUILDER" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+          }`}
+        >
           ⚙️ Custom Set Builder
         </button>
-        <button type="button" onClick={() => setTab("EXAMS")} className={`px-3 py-2 rounded-lg ${tab === "EXAMS" ? "bg-purple-700 text-white" : "bg-purple-50 text-purple-900"}`}>
-          🗂️ Exam Order ({exams.length})
+        <button
+          type="button"
+          onClick={() => setTab("EXAMS")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+            tab === "EXAMS" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          📋 Exam Order ({exams.length})
         </button>
       </div>
 
       <div className="max-w-4xl w-full mx-auto p-3 sm:p-4 space-y-4 flex-1 pb-24">
-        {tab === "DASHBOARD" && (
-          <div className="space-y-4">
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
-              <div className="flex justify-between items-center text-xs sm:text-sm font-extrabold">
-                <span>🎯 कुल 1,00,000 प्रश्न निर्माण प्रगति</span>
-                <span className="text-[#27AE60]">{((bankStats.total / 100000) * 100).toFixed(2)}% पूर्ण</span>
-              </div>
-              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                <div className="h-full bg-[#27AE60] transition-all" style={{ width: `${Math.min(100, (bankStats.total / 100000) * 100)}%` }} />
-              </div>
-            </div>
+        {tab === "DASHBOARD" && (() => {
+          const subjectQuestions = selectedSubjectCode
+            ? allQuestionsList.filter((q) => String(q.subject || "").toLowerCase() === selectedSubjectCode.toLowerCase())
+            : [];
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {ALL_SUBJECTS.map((s) => {
-                const curCnt = bankStats.bySubject[s.code] || 0;
-                const pct = Math.min(100, (curCnt / s.target) * 100);
+          const chapterGroups: Record<string, { code: string; name: string; subSubject: string; items: any[] }> = {};
+          subjectQuestions.forEach((q) => {
+            const cCode = String(q.chapterCode || q.chapter_code || "GENERAL");
+            const cName = String(q.chapterName || q.chapter_name || "सामान्य अध्याय");
+            const sSub = String(q.subSubject || q.sub_subject || "मुख्य सेक्शन");
+            if (!chapterGroups[cCode]) {
+              chapterGroups[cCode] = { code: cCode, name: cName, subSubject: sSub, items: [] };
+            }
+            chapterGroups[cCode].items.push(q);
+          });
+
+          const chapterQuestions = selectedChapterCode && chapterGroups[selectedChapterCode]
+            ? chapterGroups[selectedChapterCode].items
+            : [];
+
+          const handleSaveEditedQuestion = async () => {
+            if (!editingQuestion) return;
+            setSavingEdit(true);
+            const updatedList = allQuestionsList.map((item) =>
+              item.id === editingQuestion.id ? editingQuestion : item
+            );
+            setAllQuestionsList(updatedList);
+            setActiveQuestion(editingQuestion);
+
+            try {
+              await fetch(`${sbUrl}/rest/v1/master_question_bank?id=eq.${editingQuestion.id}`, {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  apikey: sbKey,
+                  Authorization: `Bearer ${sbKey}`,
+                },
+                body: JSON.stringify({
+                  question_hi: editingQuestion.q_hi || editingQuestion.question_hi,
+                  question_en: editingQuestion.q_en || editingQuestion.question_en,
+                  options_hi: editingQuestion.options_hi,
+                  options_en: editingQuestion.options_en,
+                  correct_index: Number(editingQuestion.correctIndex ?? editingQuestion.correct_index ?? 0),
+                  explanation_hi: editingQuestion.exp_hi || editingQuestion.explanation_hi,
+                  explanation_en: editingQuestion.exp_en || editingQuestion.explanation_en,
+                  difficulty: editingQuestion.difficulty,
+                }),
+              });
+            } catch {}
+
+            setSavingEdit(false);
+            setEditingQuestion(null);
+            alert("✅ प्रश्न सफलतापूर्वक अपडेट हो गया!");
+          };
+
+          return (
+            <div className="space-y-4">
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                <div className="flex justify-between items-center text-xs sm:text-sm font-extrabold">
+                  <span>🎯 कुल 1,00,000 प्रश्न निर्माण प्रगति</span>
+                  <span className="text-[#27AE60]">{((bankStats.total / 100000) * 100).toFixed(2)}% पूर्ण</span>
+                </div>
+                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border">
+                  <div
+                    className="h-full bg-[#27AE60] transition-all"
+                    style={{ width: `${Math.min(100, (bankStats.total / 100000) * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* 1. सभी विषयों के कार्ड्स */}
+              {!selectedSubjectCode && (
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-slate-600 px-1">
+                    👇 किसी भी विषय पर क्लिक करके देखें कि किस सेक्शन व चैप्टर में कितने प्रश्न सेव हैं:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {ALL_SUBJECTS.map((s) => {
+                      const curCnt = bankStats.bySubject[s.code] || 0;
+                      const pct = Math.min(100, (curCnt / s.target) * 100);
+                      return (
+                        <button
+                          key={s.code}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSubjectCode(s.code);
+                            setSelectedChapterCode(null);
+                            setActiveQuestion(null);
+                          }}
+                          className="bg-white p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 shadow-sm space-y-2 text-left transition"
+                        >
+                          <div className="flex justify-between items-center gap-2 text-xs font-extrabold">
+                            <span className="text-slate-900">{s.label}</span>
+                            <span className="text-emerald-700 shrink-0">
+                              {curCnt} / {s.target.toLocaleString()} →
+                            </span>
+                          </div>
+                          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                          </div>
+                          {s.biharOnly && (
+                            <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                              केवल बिहार राज्य परीक्षाओं हेतु
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* 2. विषय के अंदर सेक्शन और चैप्टर की लिस्ट */}
+              {selectedSubjectCode && !selectedChapterCode && (
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900">
+                        📂 {selectedSubjectCode} — सेक्शन और चैप्टर विवरण ({subjectQuestions.length} प्रश्न)
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        किसी भी चैप्टर पर क्लिक करके उसके सभी प्रश्न, उत्तर और एक्सप्लेनेशन देखें
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSubjectCode(null)}
+                      className="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg"
+                    >
+                      ← सभी विषय
+                    </button>
+                  </div>
+
+                  {Object.keys(chapterGroups).length === 0 ? (
+                    <div className="text-center py-8 text-xs text-slate-500">
+                      इस विषय में अभी कोई प्रश्न सेव नहीं है।
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {Object.values(chapterGroups).map((grp) => (
+                        <button
+                          key={grp.code}
+                          type="button"
+                          onClick={() => {
+                            setSelectedChapterCode(grp.code);
+                            setActiveQuestion(null);
+                          }}
+                          className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100/70 text-left space-y-1.5 transition"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-extrabold px-2 py-0.5 rounded bg-indigo-600 text-white">
+                              {grp.code}
+                            </span>
+                            <span className="text-xs font-extrabold text-emerald-700">
+                              {grp.items.length} प्रश्न →
+                            </span>
+                          </div>
+                          <div className="text-xs font-bold text-slate-900">{grp.name}</div>
+                          <div className="text-[11px] text-slate-600">सेक्शन: {grp.subSubject}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. चैप्टर के अंदर सभी प्रश्नों की लिस्ट */}
+              {selectedSubjectCode && selectedChapterCode && !activeQuestion && (
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900">
+                        📝 चैप्टर {selectedChapterCode} — कुल {chapterQuestions.length} प्रश्न
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        किसी भी प्रश्न पर क्लिक करके उसका सही उत्तर, एक्सप्लेनेशन देखें या एडिट करें
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedChapterCode(null)}
+                      className="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg"
+                    >
+                      ← सभी चैप्टर
+                    </button>
+                  </div>
+
+                  <div className="divide-y">
+                    {chapterQuestions.map((q, idx) => (
+                      <button
+                        key={q.id || idx}
+                        type="button"
+                        onClick={() => {
+                          setActiveQuestion(q);
+                          setEditingQuestion(null);
+                        }}
+                        className="w-full py-3 px-2 hover:bg-slate-50 text-left flex items-start justify-between gap-3 transition"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-extrabold text-indigo-700">
+                              Q.{idx + 1} ({q.id})
+                            </span>
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">
+                              {q.difficulty || "Moderate"}
+                            </span>
+                            {q.pyqExam && (
+                              <span className="text-[10px] px-2 py-0.5 rounded bg-amber-100 font-semibold text-amber-800">
+                                {q.pyqExam} {q.pyqYear}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs font-semibold text-slate-800 line-clamp-2">
+                            {q.q_hi || q.question_hi || q.q_en || q.question_en}
+                          </p>
+                        </div>
+                        <span className="text-xs font-bold text-indigo-600 shrink-0">देखें / Edit →</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+
+              {/* 4. चुने गए प्रश्न का पूरा विवरण + उत्तर + एक्सप्लेनेशन + एडिट एडिटर */}
+              {activeQuestion && (() => {
+                const qHi = activeQuestion.q_hi || activeQuestion.question_hi || "";
+                const qEn = activeQuestion.q_en || activeQuestion.question_en || "";
+                const optsHi: string[] = activeQuestion.options_hi || [];
+                const optsEn: string[] = activeQuestion.options_en || [];
+                const corrIdx = Number(activeQuestion.correctIndex ?? activeQuestion.correct_index ?? 0);
+                const expHi = activeQuestion.exp_hi || activeQuestion.explanation_hi || "";
+                const expEn = activeQuestion.exp_en || activeQuestion.explanation_en || "";
+
                 return (
-                  <div key={s.code} className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
-                    <div className="flex justify-between items-center gap-2 text-xs font-extrabold">
-                      <span className="text-slate-900">{s.label}</span>
-                      <span className="text-emerald-700 shrink-0">{curCnt} / {s.target.toLocaleString()}</span>
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-extrabold px-2.5 py-1 rounded bg-indigo-600 text-white">
+                          {activeQuestion.id}
+                        </span>
+                        <span className="text-xs font-bold text-slate-600">
+                          {activeQuestion.chapterCode || activeQuestion.chapter_code} • {activeQuestion.difficulty}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {!editingQuestion && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingQuestion({ ...activeQuestion })}
+                            className="px-3 py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-lg"
+                          >
+                            ✏️ Edit / सुधारें
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveQuestion(null);
+                            setEditingQuestion(null);
+                          }}
+                          className="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg"
+                        >
+                          ← प्रश्न सूची
+                        </button>
+                      </div>
                     </div>
-                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
-                    </div>
-                    {s.biharOnly && <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">केवल बिहार राज्य परीक्षाओं हेतु</span>}
+
+                    {editingQuestion ? (
+                      <div className="space-y-3 bg-amber-50/40 p-3 rounded-xl border border-amber-200">
+                        <h4 className="text-xs font-extrabold text-amber-900">✏️ प्रश्न एवं उत्तर कस्टमाइज करें</h4>
+
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-700 block mb-1">प्रश्न (हिंदी):</label>
+                          <textarea
+                            rows={3}
+                            value={editingQuestion.q_hi ?? editingQuestion.question_hi ?? ""}
+                            onChange={(e) =>
+                              setEditingQuestion({ ...editingQuestion, q_hi: e.target.value, question_hi: e.target.value })
+                            }
+                            className="w-full p-2 text-xs border rounded-lg bg-white"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-700 block mb-1">प्रश्न (English):</label>
+                          <textarea
+                            rows={2}
+                            value={editingQuestion.q_en ?? editingQuestion.question_en ?? ""}
+                            onChange={(e) =>
+                              setEditingQuestion({ ...editingQuestion, q_en: e.target.value, question_en: e.target.value })
+                            }
+                            className="w-full p-2 text-xs border rounded-lg bg-white"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-[11px] font-bold text-slate-700 block">विकल्प (Options - हिंदी):</label>
+                          {(editingQuestion.options_hi || []).map((opt: string, i: number) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <span className="text-xs font-bold w-6">({String.fromCharCode(65 + i)})</span>
+                              <input
+                                type="text"
+                                value={opt}
+                                onChange={(e) => {
+                                  const nextOpts = [...(editingQuestion.options_hi || [])];
+                                  nextOpts[i] = e.target.value;
+                                  setEditingQuestion({ ...editingQuestion, options_hi: nextOpts });
+                                }}
+                                className="flex-1 p-1.5 text-xs border rounded bg-white"
+                              />
+                            </div>
+                          ))}
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-700 block mb-1">सही उत्तर (Correct Option):</label>
+                          <select
+                            value={Number(editingQuestion.correctIndex ?? editingQuestion.correct_index ?? 0)}
+                            onChange={(e) =>
+                              setEditingQuestion({
+                                ...editingQuestion,
+                                correctIndex: Number(e.target.value),
+                                correct_index: Number(e.target.value),
+                              })
+                            }
+                            className="p-2 text-xs font-bold border rounded-lg bg-white"
+                          >
+                            {(editingQuestion.options_hi || []).map((_: any, i: number) => (
+                              <option key={i} value={i}>
+                                विकल्प ({String.fromCharCode(65 + i)}) सही है
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-700 block mb-1">एक्सप्लेनेशन (हिंदी):</label>
+                          <textarea
+                            rows={3}
+                            value={editingQuestion.exp_hi ?? editingQuestion.explanation_hi ?? ""}
+                            onChange={(e) =>
+                              setEditingQuestion({
+                                ...editingQuestion,
+                                exp_hi: e.target.value,
+                                explanation_hi: e.target.value,
+                              })
+                            }
+                            className="w-full p-2 text-xs border rounded-lg bg-white"
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2">
+                          <button
+                            type="button"
+                            disabled={savingEdit}
+                            onClick={handleSaveEditedQuestion}
+                            className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg"
+                          >
+                            {savingEdit ? "सेव हो रहा है..." : "✅ बदलाव सेव करें"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingQuestion(null)}
+                            className="px-3 py-2 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg"
+                          >
+                            रद्द करें
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 whitespace-pre-line">{qHi}</p>
+                          {qEn && <p className="text-xs text-slate-600 whitespace-pre-line pt-1 border-t">{qEn}</p>}
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="text-xs font-extrabold text-slate-700">विकल्प (Options):</div>
+                          {optsHi.map((opt, idx) => {
+                            const isCorrect = idx === corrIdx;
+                            return (
+                              <div
+                                key={idx}
+                                className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${
+                                  isCorrect
+                                    ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-bold"
+                                    : "bg-white border-slate-200 text-slate-700"
+                                }`}
+                              >
+                                <div>
+                                  <span className="font-extrabold mr-2">({String.fromCharCode(65 + idx)})</span>
+                                  <span>{opt}</span>
+                                  {optsEn[idx] && <span className="text-slate-500 ml-2">/ {optsEn[idx]}</span>}
+                                </div>
+                                {isCorrect && (
+                                  <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold shrink-0">
+                                    ✓ सही उत्तर
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+                          <div className="text-xs font-extrabold text-indigo-900">💡 विस्तृत व्याख्या (Explanation):</div>
+                          <p className="text-xs text-slate-800 whitespace-pre-line">{expHi || "उपलब्ध नहीं"}</p>
+                          {expEn && <p className="text-xs text-slate-600 whitespace-pre-line pt-1 border-t border-indigo-200">{expEn}</p>}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
-              })}
-            </div>
-            {loadingStats && <p className="text-center text-xs text-slate-500">डेटा लोड हो रहा है...</p>}
-          </div>
-        )}
+              })()}
 
-        {tab === "UPLOAD" && (
+              {loadingStats && <p className="text-center text-xs text-slate-500">डेटा लोड हो रहा है...</p>}
+            </div>
+          );
+        })()}
+
+
+    
+ 
+    {tab === "UPLOAD" && (
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <h3 className="font-extrabold text-sm sm:text-base text-slate-900">📥 द्विभाषी प्रश्न बैच अपलोड करें (JSON Batch Importer)</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
