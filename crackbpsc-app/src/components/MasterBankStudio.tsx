@@ -69,34 +69,65 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
   });
   const [generatingSet, setGeneratingSet] = useState(false);
 
+  
   const loadData = async () => {
     setLoadingStats(true);
+    const localHistCount = Array.isArray(ALL_HISTORY_MASTER_QUESTIONS)
+      ? ALL_HISTORY_MASTER_QUESTIONS.length
+      : 0;
+
+    const defaultExams = [
+      { exam_code: "BPSC_CCE", exam_name: "71st / 72nd BPSC CCE Prelims", exam_category: "Bihar State", total_questions: 150, duration_mins: 120, option_count: 5, fifth_option_mode: "E_UNATTEMPTED", negative_mark: 0.33, unattempted_penalty: 0.33 },
+      { exam_code: "BPSC_TRE", exam_name: "BPSC TRE 4.0 / 3.0", exam_category: "Bihar State", total_questions: 150, duration_mins: 150, option_count: 5, fifth_option_mode: "E_UNATTEMPTED", negative_mark: 0, unattempted_penalty: 0 },
+      { exam_code: "BIHAR_SI", exam_name: "Bihar Police SI Prelims", exam_category: "Bihar State", total_questions: 100, duration_mins: 120, option_count: 4, negative_mark: 0.2, unattempted_penalty: 0 },
+      { exam_code: "BSSC_CGL", exam_name: "BSSC CGL / Inter Level", exam_category: "Bihar State", total_questions: 150, duration_mins: 135, option_count: 4, negative_mark: 1.0, unattempted_penalty: 0 },
+      { exam_code: "UPSC_CSE", exam_name: "UPSC CSE Prelims GS-1", exam_category: "Central", total_questions: 100, duration_mins: 120, option_count: 4, negative_mark: 0.66, unattempted_penalty: 0 },
+      { exam_code: "UPPCS_PCS", exam_name: "UPPCS PCS Prelims", exam_category: "State PCS", total_questions: 150, duration_mins: 120, option_count: 4, negative_mark: 0.66, unattempted_penalty: 0 },
+      { exam_code: "SSC_CGL", exam_name: "SSC CGL / CHSL Tier-1", exam_category: "Central", total_questions: 100, duration_mins: 60, option_count: 4, negative_mark: 0.5, unattempted_penalty: 0 },
+      { exam_code: "RRB_NTPC", exam_name: "RRB NTPC / ALP CBT-1", exam_category: "Railway", total_questions: 100, duration_mins: 90, option_count: 4, negative_mark: 0.33, unattempted_penalty: 0 },
+    ];
+
     try {
-      const exRes = await fetch(`${sbUrl}/rest/v1/exam_profiles?order=display_order.asc,exam_title.asc`, {
+      const exRes = await fetch(`${sbUrl}/rest/v1/exam_profiles?order=display_order.asc,exam_name.asc`, {
         headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
       });
       if (exRes.ok) {
         const exRows = await exRes.json();
-        if (Array.isArray(exRows)) setExams(exRows);
+        setExams(Array.isArray(exRows) && exRows.length > 0 ? exRows : defaultExams);
+      } else {
+        setExams(defaultExams);
       }
 
       const qRes = await fetch(`${sbUrl}/rest/v1/master_question_bank?select=subject`, {
         headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
       });
+      const map: Record<string, number> = {
+        History: localHistCount,
+      };
+      let dbTotal = 0;
+
       if (qRes.ok) {
         const qRows = await qRes.json();
         if (Array.isArray(qRows)) {
-          const map: Record<string, number> = {};
+          dbTotal = qRows.length;
           qRows.forEach((r: any) => {
             const s = String(r.subject || "Other");
             map[s] = (map[s] || 0) + 1;
           });
-          setBankStats({ total: qRows.length, bySubject: map });
         }
       }
-    } catch {}
+      setBankStats({ total: dbTotal + localHistCount, bySubject: map });
+    } catch {
+      setExams(defaultExams);
+      setBankStats({
+        total: localHistCount,
+        bySubject: { History: localHistCount },
+      });
+    }
     setLoadingStats(false);
   };
+
+
 
   useEffect(() => {
     if (open) loadData();
