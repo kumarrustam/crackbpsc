@@ -482,26 +482,68 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
       </div>
 
       <div className="max-w-4xl w-full mx-auto p-3 sm:p-4 space-y-4 flex-1 pb-24">
+        
         {tab === "DASHBOARD" && (() => {
+          const mergedQuestions = (() => {
+            const localHist = Array.isArray(ALL_HISTORY_MASTER_QUESTIONS)
+              ? ALL_HISTORY_MASTER_QUESTIONS.map((q: any) => ({ ...q, _normSubject: "History" }))
+              : [];
+            const dbOthers = allQuestionsList
+              .filter((q: any) => !String(q.id || "").startsWith("HIST_"))
+              .map((q: any) => ({ ...q, _normSubject: String(q.subject || "Other") }));
+            return [...localHist, ...dbOthers];
+          })();
           const subjectQuestions = selectedSubjectCode
-            ? allQuestionsList.filter((q) => String(q.subject || "").toLowerCase() === selectedSubjectCode.toLowerCase())
+            ? mergedQuestions.filter(
+                (q) => q._normSubject.toLowerCase() === selectedSubjectCode.toLowerCase()
+              )
             : [];
-
-          const chapterGroups: Record<string, { code: string; name: string; subSubject: string; items: any[] }> = {};
+          const getSubSectionName = (q: any) => {
+            const raw = String(q.subSubject || q.sub_subject || q.chapterCode || q.id || "").toLowerCase();
+            if (raw.includes("ancient") || raw.includes("प्राचीन") || raw.includes("_a") || raw.includes("-a")) {
+              return "प्राचीन भारत का इतिहास (Ancient History)";
+            }
+            if (raw.includes("medieval") || raw.includes("मध्य") || raw.includes("_m") || raw.includes("-m")) {
+              return "मध्यकालीन भारत का इतिहास (Medieval History)";
+            }
+            if (raw.includes("modern") || raw.includes("आधुनिक") || raw.includes("_mod") || raw.includes("-mod")) {
+              return "आधुनिक भारत का इतिहास (Modern History)";
+            }
+            if (raw.includes("world") || raw.includes("विश्व") || raw.includes("_w") || raw.includes("-w")) {
+              return "विश्व इतिहास (World History)";
+            }
+            return String(q.subSubject || q.sub_subject || "मुख्य सेक्शन");
+          };
+          const sectionGroups: Record<string, any[]> = {
+            "प्राचीन भारत का इतिहास (Ancient History)": [],
+            "मध्यकालीन भारत का इतिहास (Medieval History)": [],
+            "आधुनिक भारत का इतिहास (Modern History)": [],
+            "विश्व इतिहास (World History)": [],
+          };
           subjectQuestions.forEach((q) => {
-            const cCode = String(q.chapterCode || q.chapter_code || "GENERAL");
-            const cName = String(q.chapterName || q.chapter_name || "सामान्य अध्याय");
-            const sSub = String(q.subSubject || q.sub_subject || "मुख्य सेक्शन");
+            const sec = selectedSubjectCode === "History" ? getSubSectionName(q) : String(q.subSubject || "मुख्य सेक्शन");
+            if (!sectionGroups[sec]) sectionGroups[sec] = [];
+            sectionGroups[sec].push(q);
+          });
+          const activeSectionQuestions =
+            selectedChapterCode && selectedChapterCode.startsWith("SEC:")
+              ? sectionGroups[selectedChapterCode.replace("SEC:", "")] || []
+              : subjectQuestions;
+          const chapterGroups: Record<string, { code: string; name: string; subSubject: string; items: any[] }> = {};
+          activeSectionQuestions.forEach((q) => {
+            const cCode = String(q.chapterCode || q.chapter_code || "HIST-A01");
+            const cName = String(q.chapterName || q.chapter_name || "पाषाण काल (Stone Age)");
+            const sSub = getSubSectionName(q);
             if (!chapterGroups[cCode]) {
               chapterGroups[cCode] = { code: cCode, name: cName, subSubject: sSub, items: [] };
             }
             chapterGroups[cCode].items.push(q);
           });
-
-          const chapterQuestions = selectedChapterCode && chapterGroups[selectedChapterCode]
-            ? chapterGroups[selectedChapterCode].items
-            : [];
-
+          const chapterQuestions =
+            selectedChapterCode && !selectedChapterCode.startsWith("SEC:") && chapterGroups[selectedChapterCode]
+              ? chapterGroups[selectedChapterCode].items
+              : [];
+      
           const handleSaveEditedQuestion = async () => {
             if (!editingQuestion) return;
             setSavingEdit(true);
@@ -594,16 +636,17 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
                 </div>
               )}
 
-              {/* 2. विषय के अंदर सेक्शन और चैप्टर की लिस्ट */}
-              {selectedSubjectCode && !selectedChapterCode && (
+              
+              {/* 2A. History के 4 मुख्य सेक्शन (प्राचीन, मध्यकालीन, आधुनिक, विश्व इतिहास) */}
+              {selectedSubjectCode === "History" && !selectedChapterCode && (
                 <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
                   <div className="flex items-center justify-between border-b pb-3">
                     <div>
                       <h3 className="text-sm font-extrabold text-slate-900">
-                        📂 {selectedSubjectCode} — सेक्शन और चैप्टर विवरण ({subjectQuestions.length} प्रश्न)
+                        📚 भारत एवं विश्व का इतिहास — सेक्शन चुनें ({subjectQuestions.length} प्रश्न)
                       </h3>
                       <p className="text-xs text-slate-500">
-                        किसी भी चैप्टर पर क्लिक करके उसके सभी प्रश्न, उत्तर और एक्सप्लेनेशन देखें
+                        किसी भी सेक्शन पर क्लिक करके उसके चैप्टर और सेव किए गए प्रश्न देखें
                       </p>
                     </div>
                     <button
@@ -615,9 +658,60 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
                     </button>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {Object.entries(sectionGroups).map(([secTitle, items]) => (
+                      <button
+                        key={secTitle}
+                        type="button"
+                        onClick={() => setSelectedChapterCode(`SEC:${secTitle}`)}
+                        className={`p-3.5 rounded-xl border text-left space-y-1.5 transition ${
+                          items.length > 0
+                            ? "border-indigo-300 bg-indigo-50/70 hover:bg-indigo-100"
+                            : "border-slate-200 bg-slate-50/50 hover:bg-slate-100"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-extrabold text-slate-900">{secTitle}</span>
+                          <span className="text-xs font-extrabold text-emerald-700 shrink-0">
+                            {items.length} प्रश्न →
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          {items.length > 0 ? "चैप्टर व प्रश्न देखने के लिए क्लिक करें" : "अभी कोई प्रश्न सेव नहीं है"}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 2B. सेक्शन के अंदर चैप्टर की लिस्ट */}
+              {selectedSubjectCode && (selectedSubjectCode !== "History" || (selectedChapterCode && selectedChapterCode.startsWith("SEC:"))) && (!selectedChapterCode || selectedChapterCode.startsWith("SEC:")) && (
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900">
+                        📂 {selectedChapterCode ? selectedChapterCode.replace("SEC:", "") : selectedSubjectCode} — चैप्टर विवरण ({activeSectionQuestions.length} प्रश्न)
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        किसी भी चैप्टर पर क्लिक करके उसके सभी प्रश्न, उत्तर और एक्सप्लेनेशन देखें
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedChapterCode && selectedChapterCode.startsWith("SEC:")) setSelectedChapterCode(null);
+                        else setSelectedSubjectCode(null);
+                      }}
+                      className="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg"
+                    >
+                      ← वापस जाएं
+                    </button>
+                  </div>
+
                   {Object.keys(chapterGroups).length === 0 ? (
                     <div className="text-center py-8 text-xs text-slate-500">
-                      इस विषय में अभी कोई प्रश्न सेव नहीं है।
+                      इस सेक्शन में अभी कोई प्रश्न सेव नहीं है।
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -647,9 +741,8 @@ export default function MasterBankStudio({ open, onClose, sbUrl, sbKey }: Master
                   )}
                 </div>
               )}
-
-              {/* 3. चैप्टर के अंदर सभी प्रश्नों की लिस्ट */}
-              {selectedSubjectCode && selectedChapterCode && !activeQuestion && (
+              {/* 3. चैप्टर के अंदर सभी प्रश्नों की लिस्ट */}                            
+{selectedSubjectCode && selectedChapterCode && !selectedChapterCode.startsWith("SEC:") && !activeQuestion && (            
                 <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
                   <div className="flex items-center justify-between border-b pb-3">
                     <div>
