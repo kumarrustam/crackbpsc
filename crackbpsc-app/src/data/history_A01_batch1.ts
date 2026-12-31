@@ -4504,7 +4504,7 @@ export const HIST_A01_BATCH1: MasterQuestionItem[] = [
     examPointEn: "Seven distinct chronological levels of rock art have been identified at Bhimbetka.",
     referenceSource: "NCERT Class 11 Introduction to Indian Art"
   }, 
-
+  ];
 
 
 
