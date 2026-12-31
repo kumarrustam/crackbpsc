@@ -61,3 +61,9 @@ export function adaptHistoryQuestionsForExam(
   });
 }
 
+import { HIST_A01_BATCH1 } from "./history_A01_batch1";
+
+export const ALL_HISTORY_MASTER_QUESTIONS: MasterQuestionItem[] = [
+  ...HIST_A01_BATCH1,
+];
+
