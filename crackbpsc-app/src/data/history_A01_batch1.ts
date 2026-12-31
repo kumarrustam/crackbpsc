@@ -1617,4 +1617,4 @@ export const HIST_A01_BATCH1: MasterQuestionItem[] = [
     examPointEn: "🎯 Exam Point: Burnt clay lumps bearing reed impressions from Neolithic wattle-and-daub huts have been excavated at Nagarjunakonda and Sanganakallu.",
     referenceSource: "NCERT Class 11 Ancient India & ASI Prehistory Glossary",
   },
-
+];
